@@ -151,6 +151,7 @@ La forma fácil, desde la carpeta del código:
 ./install.sh                  # compila e instala en /usr/local
 ./install.sh --deps           # además instala lo que falte (Debian/Ubuntu)
 ./install.sh --prefix /usr    # en otro lugar
+./install.sh --jobs 2         # compila de a dos archivos (por defecto, de a uno)
 ```
 
 `install.sh` detecta el sistema y revisa las dependencias. Si falta algo,
@@ -178,6 +179,11 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
 `owledit-0.1.0.tar.gz` en `slackbuild/`.
+
+Tanto `install.sh` como el SlackBuild compilan **de a un archivo**
+(`make -j1`): Scintilla está en C++ y compilar varios archivos a la vez en
+una máquina con poca RAM puede hacerla swapear o cortar el compilador. Con
+más memoria, `./install.sh --jobs 2` o `MAKEJOBS=2 ./owledit.SlackBuild`.
 
 ## Desinstalar
 

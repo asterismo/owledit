@@ -9,6 +9,8 @@
 #   ./install.sh --package        Slackware: arma un paquete con el SlackBuild
 #                                 y lo instala con upgradepkg (se quita con
 #                                 removepkg o con ./uninstall.sh)
+#   ./install.sh --jobs 2         compila con make -j2 (por defecto -j1, de a
+#                                 un archivo, para máquinas con poca RAM)
 #   ./install.sh --help
 #
 # Pide la contraseña de root (sudo o su) solo para el paso de instalar.
@@ -29,12 +31,13 @@ MENU="Accesorios"
 PREFIX=/usr/local
 WANT_DEPS=no
 WANT_PKG=no
+JOBS=1
 
 say() { printf '%s\n' "$*"; }
 die() { printf '\nError: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-    sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -44,6 +47,10 @@ while [ $# -gt 0 ]; do
         --prefix=*) PREFIX=${1#--prefix=} ;;
         --deps)     WANT_DEPS=yes ;;
         --package)  WANT_PKG=yes ;;
+        --jobs|-j)  case "$2" in ''|*[!0-9]*|0) die "--jobs necesita un número (1, 2...)" ;; esac
+                    JOBS=$2; shift ;;
+        --jobs=*)   JOBS=${1#--jobs=}
+                    case "$JOBS" in ''|*[!0-9]*|0) die "--jobs necesita un número (1, 2...)" ;; esac ;;
         -h|--help)  usage ;;
         *)          die "opción desconocida: $1 (ver --help)" ;;
     esac
@@ -139,8 +146,8 @@ if [ $WANT_PKG = yes ]; then
     exit 0
 fi
 
-JOBS=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
-say "La primera vez se compila también Scintilla (C++): puede tardar unos minutos."
+say "La primera vez se compila también Scintilla (C++): puede tardar unos minutos"
+say "(make -j$JOBS; con más memoria, ./install.sh --jobs 2 va más rápido)."
 make -j"$JOBS" PREFIX="$PREFIX"
 
 if [ -w "$PREFIX" ] || { [ ! -e "$PREFIX" ] && [ -w "$(dirname "$PREFIX")" ]; }; then
