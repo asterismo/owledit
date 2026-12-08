@@ -59,6 +59,7 @@ prefs_load(void)
     prefs.show_ws    = get_bool(kf, "show_whitespace", FALSE);
     prefs.indent_guides = get_bool(kf, "indent_guides", FALSE);
     prefs.overview   = get_bool(kf, "overview", TRUE);
+    prefs.backup_delay = get_int(kf, "backup_delay", 10, 0, 3600);
     g_free(prefs.font);
     prefs.font = g_key_file_get_string(kf, "General", "font", NULL);
     if (!prefs.font || !*prefs.font) {
@@ -92,6 +93,7 @@ prefs_save(void)
     g_key_file_set_boolean(kf, "General", "show_whitespace", prefs.show_ws);
     g_key_file_set_boolean(kf, "General", "indent_guides", prefs.indent_guides);
     g_key_file_set_boolean(kf, "General", "overview", prefs.overview);
+    g_key_file_set_integer(kf, "General", "backup_delay", prefs.backup_delay);
     data = g_key_file_to_data(kf, &len, NULL);
     g_mkdir_with_parents(dir, 0700);
     util_write_atomic(path, data, len, NULL);

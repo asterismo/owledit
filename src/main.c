@@ -8,6 +8,8 @@
  * versión posterior. Se distribuye SIN NINGUNA GARANTÍA. Ver COPYING.
  */
 #include <locale.h>
+#include <signal.h>
+#include <glib-unix.h>
 #include "owledit.h"
 #include "tbstyle.h"
 
@@ -17,6 +19,36 @@
 #ifndef LOCALEDIR
 #define LOCALEDIR DATADIR "/locale"
 #endif
+
+/* Al cerrar la sesión de X o con «kill», el sistema avisa con SIGTERM o
+ * SIGHUP: no se puede preguntar si guardar, pero sí dejar las copias de
+ * seguridad al día, para ofrecerlas la próxima vez. */
+static gboolean
+on_signal(gpointer data)
+{
+    OwlWindow *w = data;
+    GList     *docs = owl_window_docs(w), *l;
+    gboolean   changes = FALSE;
+
+    for (l = docs; l; l = l->next)
+        changes |= ((OwlDoc *)l->data)->modified;
+    g_list_free(docs);
+    if (changes)
+        backup_flush_all(w);    /* la carpeta de la sesión queda */
+    else
+        backup_end();
+    gtk_main_quit();
+    return FALSE;
+}
+
+/* después de mostrar la ventana: ¿quedaron documentos sin guardar de la
+ * vez anterior (corte de luz, cuelgue)? */
+static gboolean
+offer_recovery(gpointer data)
+{
+    backup_recover(data, FALSE);
+    return FALSE;
+}
 
 static void
 usage(const char *prog)
@@ -68,6 +100,7 @@ main(int argc, char **argv)
     gtk_window_set_default_icon_name("owledit");
 
     prefs_load();
+    backup_init();
     w = owl_window_new();
 
     for (i = 1; i < argc; i++) {
@@ -86,6 +119,10 @@ main(int argc, char **argv)
         gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), 0);
         gtk_widget_grab_focus(owl_window_current(w)->sci);
     }
+    g_unix_signal_add(SIGTERM, on_signal, w);
+    g_unix_signal_add(SIGHUP, on_signal, w);
+    g_unix_signal_add(SIGINT, on_signal, w);
+    g_idle_add(offer_recovery, w);
     gtk_main();
     return 0;
 }

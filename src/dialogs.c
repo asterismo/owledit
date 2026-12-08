@@ -92,6 +92,9 @@ dialog_shortcuts(OwlWindow *w)
         { N_("Close the document (in the side panel)"), N_("Delete") },
         { N_("Context menu"), N_("Right click, Menu key or Shift+F10") },
         { N_("Open files"), N_("Drop them on the text") },
+        { N_("The file changed on the disk: reload / ignore"), N_("Alt+R / Alt+I (in the notice above the text)") },
+        { N_("The file was deleted from the disk: save it again"), N_("Alt+A (in the notice above the text)") },
+        { N_("Recover documents: check or uncheck one"), N_("Space") },
     };
     GtkWidget       *d, *sw, *tv;
     GtkListStore    *ls = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);

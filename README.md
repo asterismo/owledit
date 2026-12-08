@@ -40,12 +40,12 @@ igual.
 
 ## Estado
 
-**Versión 0.3.1: etapa 3 de 6.** Ya sirve para editar texto y código: abrir,
+**Versión 0.4.0: etapa 4 de 6.** Ya sirve para editar texto y código: abrir,
 guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
-reemplazar, marcadores y deshacer sin límite. Faltan las copias de
-seguridad y la terminal (ver *Plan*).
+reemplazar, marcadores, deshacer sin límite y copias de seguridad para no
+perder nada si se corta la luz. Falta la terminal (ver *Plan*).
 
-## Qué hace (versión 0.3.1)
+## Qué hace (versión 0.4.0)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -177,6 +177,39 @@ seguridad y la terminal (ver *Plan*).
   entero, nunca uno a medias. Se conservan los permisos y, si se puede, el
   grupo. Los enlaces simbólicos se siguen; con enlaces duros o archivos de
   otro usuario se escribe encima, para no romperlos.
+- **Se ve qué tiene cambios sin guardar**: el nombre en la pestaña (y en el
+  panel lateral) pasa a **rojo y en negrita**, con un asterisco; la barra de
+  estado dice **Modificado** en rojo, y el título de la ventana empieza con
+  `*`.
+- **Copias de seguridad**: si se corta la luz, se cuelga la PC o se cierra
+  la sesión con documentos sin guardar, no se pierde lo escrito.
+  - Unos segundos después de dejar de escribir (10 por defecto; como mucho
+    30 aunque no pares), cada documento con cambios se copia en
+    `~/.cache/owledit/`. Al guardarlo o cerrarlo, su copia se borra.
+  - La copia se escribe igual que al guardar: a un temporal, forzado al
+    disco, y renombrado. Nunca queda una copia a medias.
+  - Los **archivos grandes** no se copian enteros cada vez: se anota la
+    lista de cambios (qué se insertó o borró y dónde). Con un log de 200 MB
+    y unas ediciones, la copia ocupa unos cientos de bytes, y recuperarla
+    tarda un segundo.
+  - Al cerrar la sesión de X o con `kill`, OwlEdit deja las copias al día
+    antes de salir.
+  - Al volver a abrir OwlEdit después de un cierre inesperado aparece
+    **Recuperar documentos**, con la lista de lo que quedó: nombre, carpeta,
+    hora de la copia y si el archivo cambió después. Se tilda lo que se
+    quiere (*Espacio*) y *Recuperar* lo abre con los cambios, todavía sin
+    guardar; con *Deshacer* se vuelve a cómo está en el disco. *Ver
+    diferencias* compara la copia con el archivo. *Decidir más tarde* las
+    deja para después: *Archivo → Recuperar documentos* (*Ctrl+Alt+R*).
+  - Cada OwlEdit abierto tiene su propia carpeta de sesión, así que dos a la
+    vez no se pisan las copias.
+  - `backup_delay` en `owledit.conf` cambia los segundos de espera (0 las
+    apaga).
+- **Aviso si el archivo cambia afuera**: si otro programa modifica o borra un
+  archivo abierto, al volver a OwlEdit (o al cambiar de pestaña) aparece un
+  aviso arriba del texto: *Recargar* (*Alt+R*) o *Ignorar* (*Alt+I*); si lo
+  borraron, *Guardar de nuevo* (*Alt+G*). Si además había cambios sin
+  guardar, lo dice, y recargar se puede deshacer.
 - **Cerrar con cambios** pregunta: *Cerrar sin guardar*, *Cancelar* o
   *Guardar*. Lo mismo al salir, documento por documento.
 - **Abrir**: *Ctrl+O* (varios a la vez), desde la línea de comandos, o
@@ -205,6 +238,10 @@ seguridad y la terminal (ver *Plan*).
     lo que está en pantalla, y no hay ajuste de línea.
 - Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
   opciones de *Ver* en `~/.config/owledit/owledit.conf`.
+
+| Recuperar documentos | Archivo cambiado en el disco |
+|---|---|
+| <img src="data/screenshots/recuperar.png" width="320" alt="El diálogo para recuperar documentos después de un cierre inesperado"> | <img src="data/screenshots/disco.png" width="320" alt="El aviso arriba del texto: el archivo cambió en el disco"> |
 
 <p align="center"><img src="data/screenshots/buscar.png" alt="Buscando: las coincidencias resaltadas y marcadas junto a la barra de desplazamiento" width="640"></p>
 
@@ -282,7 +319,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.3.1.tar.gz` en `slackbuild/`.
+`owledit-0.4.0.tar.gz` en `slackbuild/`.
 
 Tanto `install.sh` como el SlackBuild compilan **de a un archivo**
 (`make -j1`): Scintilla está en C++ y compilar varios archivos a la vez en
@@ -339,6 +376,7 @@ y los `.po`.
 | `Ctrl+N` | Nuevo | `Ctrl+O` | Abrir |
 | `Ctrl+S` | Guardar | `Ctrl+Mayús+S` | Guardar como |
 | `Ctrl+Alt+S` | Guardar todo | `Ctrl+R` | Recargar |
+| `Ctrl+Alt+R` | Recuperar documentos | `Alt+R` / `Alt+I` / `Alt+G` (en el aviso) | Recargar / ignorar / guardar de nuevo |
 | `Ctrl+W` | Cerrar | `Ctrl+Mayús+W` | Cerrar todos |
 | `Ctrl+Z` | Deshacer | `Ctrl+Y`, `Ctrl+Mayús+Z` | Rehacer |
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cortar / copiar / pegar | `Ctrl+A` | Seleccionar todo |
@@ -390,9 +428,10 @@ owledit nuevo.txt             # si no existe, se crea al guardar
 3. ~~Buscar y reemplazar en una barra: mayúsculas, palabra entera,
    expresiones regulares, en la selección o en todos los documentos;
    resaltar todo; marcas junto a la barra de desplazamiento~~ ✔
-4. Copias de seguridad cada pocos segundos en `~/.cache/owledit/` y
-   recuperación después de un cierre inesperado o un corte de luz; aviso si
-   el archivo cambió en el disco
+4. ~~Copias de seguridad cada pocos segundos en `~/.cache/owledit/` (con una
+   lista de cambios para los archivos grandes) y recuperación después de un
+   cierre inesperado o un corte de luz; aviso si el archivo cambió en el
+   disco; marca roja de modificado~~ ✔
 5. Terminal abajo con *F4* (como en CrowFiler), preferencias (interlineado,
    colores claros u oscuros, sangría por defecto), recordar los documentos
    abiertos y archivos recientes
@@ -422,6 +461,8 @@ src/search.c    buscar y reemplazar: la barra, GRegex, resaltar todo
 src/overview.c  la franja con marcas junto a la barra de desplazamiento
 src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
                 fuente, preguntas
+src/backup.c    copias de seguridad en ~/.cache/owledit y el diálogo para
+                recuperarlas
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
 src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ```
