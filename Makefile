@@ -11,7 +11,7 @@
 # se recompila lo que cambia.
 
 APP      = owledit
-VERSION  = 0.2.0
+VERSION  = 0.3.0
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -39,7 +39,7 @@ SCI_CXXFLAGS = $(CXXFLAGS) -std=c++17 -w -DNDEBUG -DGTK -D_FILE_OFFSET_BITS=64 \
            $(shell pkg-config --cflags gtk+-2.0)
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/document.c src/edit.c src/filetypes.c src/dialogs.c src/prefs.c src/util.c
+SRC = src/main.c src/window.c src/document.c src/edit.c src/filetypes.c src/search.c src/overview.c src/dialogs.c src/prefs.c src/util.c
 OBJ = $(SRC:.c=.o)
 HDR = src/owledit.h
 

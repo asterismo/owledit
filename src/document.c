@@ -126,6 +126,19 @@ doc_new(OwlWindow *w)
     SSM(d, SCI_SETVIRTUALSPACEOPTIONS, SCVS_RECTANGULARSELECTION, 0);
     SSM(d, SCI_SETADDITIONALSELBACK, RGB(0xd4, 0xdd, 0xea), 0);
 
+    /* coincidencias de la búsqueda: recuadro amarillo (indicador 8) */
+    SSM(d, SCI_INDICSETSTYLE, 8, INDIC_ROUNDBOX);
+    SSM(d, SCI_INDICSETFORE, 8, RGB(0xf5, 0xc2, 0x11));
+    SSM(d, SCI_INDICSETALPHA, 8, 110);
+    SSM(d, SCI_INDICSETOUTLINEALPHA, 8, 220);
+    SSM(d, SCI_INDICSETUNDER, 8, 1);
+    /* rango de «en la selección»: fondo celeste suave (indicador 9) */
+    SSM(d, SCI_INDICSETSTYLE, 9, INDIC_STRAIGHTBOX);
+    SSM(d, SCI_INDICSETFORE, 9, RGB(0x4a, 0x90, 0xd9));
+    SSM(d, SCI_INDICSETALPHA, 9, 50);
+    SSM(d, SCI_INDICSETOUTLINEALPHA, 9, 0);
+    SSM(d, SCI_INDICSETUNDER, 9, 1);
+
     /* Alt+Retroceso deshace en Scintilla: sorprende, como en Geany se quita */
     SSM(d, SCI_CLEARCMDKEY, SCK_BACK | (SCMOD_ALT << 16), 0);
     ft_apply(d, ft_by_id("text"));

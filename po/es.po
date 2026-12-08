@@ -99,6 +99,33 @@ msgstr "Elegir líneas enteras"
 msgid "Drag over the line numbers"
 msgstr "Arrastrar sobre los números de línea"
 
+msgid "In the find box: next / previous match"
+msgstr "En la caja de buscar: coincidencia siguiente / anterior"
+
+msgid "Enter / Shift+Enter"
+msgstr "Enter / Mayús+Enter"
+
+msgid "In the replace box: replace / replace all"
+msgstr "En la caja de reemplazar: reemplazar / reemplazar todo"
+
+msgid "Enter / Ctrl+Enter"
+msgstr "Enter / Ctrl+Enter"
+
+msgid "Close the find bar, or turn off the highlighting"
+msgstr "Cerrar la barra de búsqueda, o apagar el resaltado"
+
+msgid "Find options: case, word, regular expression, all documents, selection"
+msgstr "Opciones de búsqueda: mayúsculas, palabra, expresión regular, todos los documentos, selección"
+
+msgid "Alt + the underlined letter"
+msgstr "Alt + la letra subrayada"
+
+msgid "Go to a place in the file"
+msgstr "Ir a un lugar del archivo"
+
+msgid "Click on the strip beside the scroll bar"
+msgstr "Clic en la franja junto a la barra de desplazamiento"
+
 msgid "Go to document 1…9"
 msgstr "Ir al documento 1…9"
 
@@ -208,6 +235,116 @@ msgstr ""
 "Abre cada archivo en su propia pestaña. Un archivo que todavía no existe\n"
 "se crea al guardarlo.\n"
 "Dentro del programa, F1 muestra todos los atajos de teclado.\n"
+
+msgid "Search matches (orange), markers (blue) and the cursor line. Click to go there."
+msgstr "Coincidencias de la búsqueda (naranja), marcadores (azul) y la línea del cursor. Un clic lleva ahí."
+
+msgid "Invalid regular expression"
+msgstr "Expresión regular inválida"
+
+msgid "Not found"
+msgstr "No se encontró"
+
+#, c-format
+msgid "%d of %d"
+msgstr "%d de %d"
+
+#, c-format
+msgid "%d match"
+msgid_plural "%d matches"
+msgstr[0] "%d coincidencia"
+msgstr[1] "%d coincidencias"
+
+msgid "Continued in the next document"
+msgstr "Se siguió en el documento siguiente"
+
+msgid "Reached the end of the last document: continued from the first"
+msgstr "Se llegó al final del último documento: se siguió desde el primero"
+
+msgid "Reached the beginning: continued from the end"
+msgstr "Se llegó al principio: se siguió desde el final"
+
+msgid "Reached the end of the document: continued from the beginning"
+msgstr "Se llegó al final del documento: se siguió desde el principio"
+
+msgid "Reached the beginning of the document: continued from the end"
+msgstr "Se llegó al principio del documento: se siguió desde el final"
+
+#, c-format
+msgid "«%s»: %s (Esc turns off the highlighting)"
+msgstr "«%s»: %s (Esc apaga el resaltado)"
+
+#, c-format
+msgid "Replaced %d match in %d document(s)"
+msgid_plural "Replaced %d matches in %d document(s)"
+msgstr[0] "Se reemplazó %d coincidencia en %d documento(s)"
+msgstr[1] "Se reemplazaron %d coincidencias en %d documento(s)"
+
+msgid "First select the text where to replace"
+msgstr "Primero elegí el texto donde reemplazar"
+
+#, c-format
+msgid "Replaced %d match in the selection"
+msgid_plural "Replaced %d matches in the selection"
+msgstr[0] "Se reemplazó %d coincidencia en la selección"
+msgstr[1] "Se reemplazaron %d coincidencias en la selección"
+
+#, c-format
+msgid "Replaced %d match"
+msgid_plural "Replaced %d matches"
+msgstr[0] "Se reemplazó %d coincidencia"
+msgstr[1] "Se reemplazaron %d coincidencias"
+
+msgid "Find:"
+msgstr "Buscar:"
+
+msgid "Previous match (Shift+F3, Shift+Enter)"
+msgstr "Coincidencia anterior (Mayús+F3, Mayús+Enter)"
+
+msgid "Next match (F3, Enter)"
+msgstr "Coincidencia siguiente (F3, Enter)"
+
+msgid "Replace with:"
+msgstr "Reemplazar con:"
+
+msgid "With a regular expression, \\1, \\2… are the groups in parentheses and \\0 the whole match. Enter replaces, Ctrl+Enter replaces all."
+msgstr "Con expresión regular, \\1, \\2… son los grupos entre paréntesis y \\0 la coincidencia entera. Enter reemplaza, Ctrl+Enter reemplaza todo."
+
+msgid "_Replace"
+msgstr "_Reemplazar"
+
+msgid "Replace this match and find the next one (Enter)"
+msgstr "Reemplazar esta coincidencia y buscar la siguiente (Enter)"
+
+msgid "Replace _All"
+msgstr "Reemplazar t_odo"
+
+msgid "Replace every match (Ctrl+Shift+H, Ctrl+Enter)"
+msgstr "Reemplazar todas las coincidencias (Ctrl+Mayús+H, Ctrl+Enter)"
+
+msgid "Close (Esc)"
+msgstr "Cerrar (Esc)"
+
+msgid "_Match case"
+msgstr "_Mayúsculas"
+
+msgid "Whole _word"
+msgstr "_Palabra entera"
+
+msgid "Regular e_xpression"
+msgstr "E_xpresión regular"
+
+msgid "In all documen_ts"
+msgstr "En _todos los documentos"
+
+msgid "In the se_lection"
+msgstr "En la se_lección"
+
+msgid "Perl-compatible regular expressions (PCRE), as in GLib"
+msgstr "Expresiones regulares compatibles con Perl (PCRE), como en GLib"
+
+msgid "Replace All only inside the selected text"
+msgstr "Reemplazar todo solo adentro del texto elegido"
 
 msgid "Could not write"
 msgstr "No se pudo escribir"
@@ -492,6 +629,45 @@ msgstr "A_chicar"
 msgid "_Normal Size"
 msgstr "Tamaño _normal"
 
+msgid "_Find…"
+msgstr "B_uscar…"
+
+msgid "Find text in the document"
+msgstr "Buscar texto en el documento"
+
+msgid "Find _Next"
+msgstr "Buscar si_guiente"
+
+msgid "Find _Previous"
+msgstr "Buscar a_nterior"
+
+msgid "Find the _Word under the Cursor"
+msgstr "Buscar la _palabra del cursor"
+
+msgid "Find the next place where the word (or the selection) appears"
+msgstr "Buscar el próximo lugar donde aparece la palabra (o lo elegido)"
+
+msgid "_Highlight All"
+msgstr "Resaltar _todo"
+
+msgid "Highlight every place where the word (or the selection) appears, without moving; Esc turns it off"
+msgstr "Resaltar todos los lugares donde aparece la palabra (o lo elegido), sin moverse; Esc lo apaga"
+
+msgid "Find in _All Documents…"
+msgstr "Buscar en todos los _documentos…"
+
+msgid "_Replace…"
+msgstr "R_eemplazar…"
+
+msgid "Find and replace"
+msgstr "Buscar y reemplazar"
+
+msgid "Replace A_ll"
+msgstr "Reemplazar t_odo"
+
+msgid "Replace every match (in the selection if that option is on)"
+msgstr "Reemplazar todas las coincidencias (en la selección, si esa opción está marcada)"
+
 msgid "_Go to Line…"
 msgstr "_Ir a la línea…"
 
@@ -551,6 +727,12 @@ msgstr "Mostrar _fin de línea"
 
 msgid "Show _Spaces and Tabs"
 msgstr "Mostrar _espacios y tabulaciones"
+
+msgid "_Marks beside the Scroll Bar"
+msgstr "Marcas junto a la _barra de desplazamiento"
+
+msgid "Show where the search matches and the markers are, beside the scroll bar"
+msgstr "Mostrar dónde están las coincidencias y los marcadores, junto a la barra de desplazamiento"
 
 msgid "Indentation _Guides"
 msgstr "_Guías de sangría"

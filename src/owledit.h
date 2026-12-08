@@ -28,11 +28,12 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.2.0"
+#define OWL_VERSION "0.3.0"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
 typedef struct _OwlDoc    OwlDoc;
+typedef struct _OwlSearch OwlSearch;
 
 /* ---- tipos de archivo (filetypes.c) -------------------------------- */
 #define OWL_FT_KEYWORD_SETS 9
@@ -53,7 +54,9 @@ typedef struct {
 /* ---- un documento: una pestaña con su Scintilla ------------------- */
 struct _OwlDoc {
     OwlWindow  *win;
-    GtkWidget  *sci;          /* ScintillaObject, la página del cuaderno */
+    GtkWidget  *sci;          /* ScintillaObject */
+    GtkWidget  *page;         /* la página del cuaderno: Scintilla + la franja */
+    GtkWidget  *overview;     /* franja con marcas junto a la barra (overview.c) */
     GtkWidget  *tab;          /* etiqueta de la pestaña (caja con evento) */
     GtkWidget  *tab_label;
     char       *path;         /* NULL si todavía no se guardó (bytes del disco) */
@@ -85,6 +88,9 @@ struct _OwlWindow {
     int             side_guard;   /* evita ecos entre lista y cuaderno */
     gboolean        quitting;
     int             sync_guard;   /* al reflejar el documento en los menús */
+    OwlSearch      *search;       /* la barra de buscar y reemplazar */
+    guint           flash_id;
+    char           *flash_msg;
     int             next_untitled;
     char           *last_dir;     /* última carpeta de abrir/guardar */
 };
@@ -107,6 +113,7 @@ typedef struct {
     gboolean show_eol;       /* Ver: fin de línea visible */
     gboolean show_ws;        /* Ver: espacios y tabulaciones visibles */
     gboolean indent_guides;  /* Ver: guías de sangría */
+    gboolean overview;       /* Ver: marcas junto a la barra de desplazamiento */
 } OwlPrefs;
 
 extern OwlPrefs prefs;
@@ -123,7 +130,8 @@ void       owl_window_add_doc(OwlWindow *w, OwlDoc *d, gboolean focus);
 void       owl_window_doc_changed(OwlWindow *w, OwlDoc *d);   /* nombre/estado */
 void       owl_window_update_status(OwlWindow *w);
 void       owl_window_sync_menus(OwlWindow *w);
-void       owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev);   /* tipo, codificación… del documento actual */
+void       owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev);
+void       owl_window_flash(OwlWindow *w, const char *msg);   /* aviso unos segundos en la barra de estado */   /* tipo, codificación… del documento actual */
 gboolean   owl_window_close_doc(OwlWindow *w, OwlDoc *d);    /* FALSE si se canceló */
 void       owl_window_quit(OwlWindow *w);
 
@@ -170,6 +178,22 @@ void edit_change_case(OwlDoc *d, gboolean upper);
 void edit_indent(OwlDoc *d, int dir);
 void edit_join_lines(OwlDoc *d);
 void edit_paste(OwlDoc *d);
+
+/* ---- overview.c ---------------------------------------------------- */
+GtkWidget *overview_new(OwlDoc *d);
+void       overview_update(OwlDoc *d);
+
+/* ---- search.c ------------------------------------------------------ */
+GtkWidget *search_bar_new(OwlWindow *w);
+void       search_show(OwlWindow *w, gboolean replace, gboolean alldocs);
+void       search_hide(OwlWindow *w);
+gboolean   search_next(OwlWindow *w, int dir);
+void       search_word_at_caret(OwlWindow *w);
+void       search_mark_all(OwlWindow *w);
+void       search_replace_all(OwlWindow *w);
+void       search_refresh_later(OwlWindow *w);
+void       search_clear_marks(OwlWindow *w);
+gboolean   search_marks_on(OwlWindow *w);
 
 /* ---- dialogs.c ---------------------------------------------------- */
 void     dialog_about(OwlWindow *w);

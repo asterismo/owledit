@@ -35,12 +35,12 @@ igual.
 
 ## Estado
 
-**Versión 0.2.0: etapa 2 de 6.** Ya sirve para editar texto y código: abrir,
-guardar, pestañas, colores según el lenguaje, varias columnas, marcadores y
-deshacer sin límite. Faltan buscar y reemplazar, las copias de seguridad y
-la terminal (ver *Plan*).
+**Versión 0.3.0: etapa 3 de 6.** Ya sirve para editar texto y código: abrir,
+guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
+reemplazar, marcadores y deshacer sin límite. Faltan las copias de
+seguridad y la terminal (ver *Plan*).
 
-## Qué hace (versión 0.2.0)
+## Qué hace (versión 0.3.0)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -80,6 +80,38 @@ la terminal (ver *Plan*).
     su salto de línea), elegís un rectángulo de varias líneas o ponés varios
     cursores, y *Ctrl+V* la pega en cada uno. Lo copiado de un rectángulo se
     pega línea por línea.
+- **Buscar y reemplazar**, en una barra abajo (como en Firefox), sin
+  ventanas que tapen el texto:
+  - *Ctrl+F* abre la barra para buscar; si había algo elegido en el texto,
+    eso es lo que busca. Busca mientras escribís; la caja se pone roja si
+    no hay nada.
+  - *Enter* / *F3* va a la siguiente; *Mayús+Enter* / *Mayús+F3*, a la
+    anterior. Al llegar al final sigue desde el principio y lo avisa en la
+    barra de estado.
+  - **Todas las coincidencias quedan resaltadas** en amarillo, y la barra
+    dice cuántas hay y en cuál estás («3 de 8»).
+  - Opciones, con *Alt* y la letra subrayada: **mayúsculas y minúsculas**,
+    **palabra entera**, **expresión regular** (PCRE, la de GLib) y **en
+    todos los documentos** (sigue en la pestaña siguiente).
+  - *Ctrl+H* agrega la fila de **reemplazo**: *Enter* reemplaza la
+    coincidencia elegida y va a la siguiente; **Reemplazar todo**
+    (*Ctrl+Mayús+H* o *Ctrl+Enter*) las cambia todas de una vez, y se
+    deshace de una vez.
+  - Con expresiones regulares, `\1`, `\2`… en el reemplazo son los grupos
+    entre paréntesis (por ejemplo, `(\w+)@(\w+)` → `\2: \1`).
+  - **En la selección**: si al apretar *Ctrl+H* hay varias líneas
+    elegidas, se reemplaza solo ahí. El rango queda marcado en celeste y no
+    se pierde mientras buscás.
+  - *Ctrl+Mayús+F* busca (y reemplaza) en todos los documentos abiertos.
+  - *Ctrl+F3* busca la palabra donde está el cursor.
+  - **Resaltar todo** (*Ctrl+Mayús+A*): marca todas las apariciones de la
+    palabra del cursor (o de lo elegido) sin moverse ni abrir la barra.
+  - *Esc* cierra la barra o apaga el resaltado.
+- **Marcas junto a la barra de desplazamiento**: una franja angosta, a la
+  altura de la barra, muestra dónde están las coincidencias (naranja), los
+  marcadores (azul) y la línea del cursor. Un clic en la franja lleva a ese
+  lugar del archivo. Se apaga con *Ver → Marcas junto a la barra de
+  desplazamiento* (*Ctrl+Mayús+O*).
 - **Herramientas de edición** (*Editar*), todas con atajo:
   - **Comentar o descomentar** las líneas elegidas (*Ctrl+E*, como en
     Geany), con `//`, `#`, `--`, `%`… según el lenguaje; en HTML, XML,
@@ -156,6 +188,10 @@ la terminal (ver *Plan*).
 - Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
   opciones de *Ver* en `~/.config/owledit/owledit.conf`.
 
+<p align="center"><img src="data/screenshots/buscar.png" alt="Buscando: las coincidencias resaltadas y marcadas junto a la barra de desplazamiento" width="640"></p>
+
+<p align="center"><img src="data/screenshots/reemplazar.png" alt="Reemplazar en la selección" width="640"></p>
+
 <p align="center"><img src="data/screenshots/panel.png" alt="Las pestañas en el panel lateral" width="640"></p>
 
 | Varias columnas | Marcadores y guías de sangría |
@@ -227,7 +263,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.2.0.tar.gz` en `slackbuild/`.
+`owledit-0.3.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -284,6 +320,12 @@ y los `.po`.
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cortar / copiar / pegar | `Ctrl+A` | Seleccionar todo |
 | `Ctrl+arrastrar`, `Alt+Mayús+flechas` | Elegir varias columnas | `Insert` | Sobrescribir |
 | `Ctrl+Mayús+↑` / `Ctrl+Mayús+↓` | Agregar un cursor arriba / abajo | `Esc` | Volver a un solo cursor |
+| `Ctrl+F` | Buscar | `F3` / `Mayús+F3` | Siguiente / anterior |
+| `Ctrl+H` | Reemplazar | `Ctrl+Mayús+H` | Reemplazar todo |
+| `Ctrl+F3` | Buscar la palabra del cursor | `Ctrl+Mayús+A` | Resaltar todo |
+| `Ctrl+Mayús+F` | Buscar en todos los documentos | `Esc` | Cerrar la barra o apagar el resaltado |
+| `Enter` / `Mayús+Enter` (en la barra) | Siguiente / anterior | `Ctrl+Enter` (en «Reemplazar con») | Reemplazar todo |
+| `Alt+M`, `Alt+P`, `Alt+X`, `Alt+T`, `Alt+L` | Opciones de la barra | `Ctrl+Mayús+O` | Marcas junto a la barra de desplazamiento |
 | `Ctrl+L` | Ir a la línea | `Ctrl+M` | Poner o sacar un marcador |
 | `Ctrl+.` / `Ctrl+,` | Marcador siguiente / anterior | `Ctrl+Mayús+M` | Borrar los marcadores |
 | `Ctrl+E` | Comentar o descomentar | `Ctrl+D` | Duplicar la línea o la selección |
@@ -320,9 +362,9 @@ owledit nuevo.txt             # si no existe, se crea al guardar
    sangría (detectada y automática), mayúsculas, agregar cursores, pegar una
    línea en varios cursores, codificación y fin de línea desde el menú,
    fuente~~ ✔
-3. Buscar y reemplazar: barra rápida y diálogo; mayúsculas/minúsculas,
-   palabra entera, expresiones regulares; reemplazar todo, también en la
-   selección o en todos los documentos
+3. ~~Buscar y reemplazar en una barra: mayúsculas, palabra entera,
+   expresiones regulares, en la selección o en todos los documentos;
+   resaltar todo; marcas junto a la barra de desplazamiento~~ ✔
 4. Copias de seguridad cada pocos segundos en `~/.cache/owledit/` y
    recuperación después de un cierre inesperado o un corte de luz; aviso si
    el archivo cambió en el disco
@@ -351,6 +393,8 @@ src/filetypes.c tipos de archivo: lexer, palabras clave, comentarios, colores
                 y cómo se reconocen
 src/edit.c      comentar, mover y unir líneas, cursores, sangría, paréntesis,
                 mayúsculas, pegar en varias líneas
+src/search.c    buscar y reemplazar: la barra, GRegex, resaltar todo
+src/overview.c  la franja con marcas junto a la barra de desplazamiento
 src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
                 fuente, preguntas
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
