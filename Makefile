@@ -50,6 +50,7 @@ SCI_OBJ = $(patsubst %.cxx,build/%.o,$(SCI_SRC)) build/scintilla/gtk/scintilla-m
 SCI_LIB = build/libscintilla.a
 
 ICON_SIZES = 16 22 24 32 48 64 128 256
+LOGO_SIZES = 48 64 128 256
 LINGUAS   := $(shell cat po/LINGUAS 2>/dev/null)
 MO         = $(foreach l,$(LINGUAS),locale/$(l)/LC_MESSAGES/$(APP).mo)
 MSGFMT    := $(shell command -v msgfmt 2>/dev/null)
@@ -122,6 +123,12 @@ install: all
 	done
 	install -Dm644 data/icons/hicolor/scalable/apps/$(APP).svg \
 		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP).svg
+	for s in $(LOGO_SIZES); do \
+		install -Dm644 data/icons/hicolor/$${s}x$${s}/apps/$(APP)-logo.png \
+			$(DESTDIR)$(DATADIR)/icons/hicolor/$${s}x$${s}/apps/$(APP)-logo.png; \
+	done
+	install -Dm644 data/icons/hicolor/scalable/apps/$(APP)-logo.svg \
+		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP)-logo.svg
 	for m in $(wildcard locale/*/LC_MESSAGES/$(APP).mo); do \
 		l=$${m#locale/}; l=$${l%%/*}; \
 		install -Dm644 $$m $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/$(APP).mo; \
@@ -134,9 +141,11 @@ install: all
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(APP) \
 		$(DESTDIR)$(DATADIR)/applications/$(APP).desktop \
-		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP).svg
+		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP).svg \
+		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP)-logo.svg
 	for s in $(ICON_SIZES); do \
-		rm -f $(DESTDIR)$(DATADIR)/icons/hicolor/$${s}x$${s}/apps/$(APP).png; \
+		rm -f $(DESTDIR)$(DATADIR)/icons/hicolor/$${s}x$${s}/apps/$(APP).png \
+			$(DESTDIR)$(DATADIR)/icons/hicolor/$${s}x$${s}/apps/$(APP)-logo.png; \
 	done
 	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/$(APP).mo; done
 	if [ -z "$(DESTDIR)" ]; then \

@@ -25,15 +25,20 @@ dialog_about(OwlWindow *w)
     char *comments = g_strdup_printf("%s\n%s", _("The owl never loses a letter.\n"
                                                  "A simple text editor in GTK2."),
                                      _("Editing component: Scintilla 5.6.9 and Lexilla 5.5.5, by Neil Hodgson."));
+    /* el logo grande (el animal con su objeto), no el ícono de la ventana */
+    GdkPixbuf *logo = gtk_icon_theme_load_icon(gtk_icon_theme_get_default(), "owledit-logo",
+                                               128, 0, NULL);
     gtk_show_about_dialog(GTK_WINDOW(w->win),
         "program-name", OWL_NAME,
         "version", OWL_VERSION,
-        "logo-icon-name", "owledit",
+        "logo", logo,
         "comments", comments,
         "copyright", info,
         "website", "https://github.com/asterismo",
         "website-label", "github.com/asterismo",
         NULL);
+    if (logo)
+        g_object_unref(logo);
     g_free(comments);
     g_free(info);
 }
