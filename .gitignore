@@ -1,0 +1,6 @@
+build/
+locale/
+/owledit
+src/*.o
+*.tar.gz
+.installed-prefix

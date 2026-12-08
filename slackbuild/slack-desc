@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+       |-----handy-ruler------------------------------------------------------|
+owledit: owledit (editor de texto simple)
+owledit:
+owledit: OwlEdit es un editor de texto en C y GTK2, al estilo de Geany pero
+owledit: mas simple: pestanas arriba o en un panel lateral, edicion en
+owledit: varias columnas, resaltado de los lenguajes mas comunes, deshacer
+owledit: sin limite y copias de seguridad para recuperar lo que no se
+owledit: guardo. Usa Scintilla y Lexilla, que vienen incluidas.
+owledit:
+owledit: Homepage: https://github.com/asterismo/owledit
+owledit:
+owledit:
