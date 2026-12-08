@@ -9,6 +9,8 @@
  * versión posterior. Se distribuye SIN NINGUNA GARANTÍA. Ver COPYING.
  */
 #include <string.h>
+#include <sys/stat.h>
+#include <glib/gstdio.h>
 #include "owledit.h"
 #include "tbstyle.h"
 
@@ -48,7 +50,7 @@ owl_window_docs(OwlWindow *w)
 static void
 switch_to(OwlWindow *w, OwlDoc *d)
 {
-    int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->sci);
+    int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->page);
     if (n >= 0)
         gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), n);
     gtk_widget_grab_focus(d->sci);
@@ -120,6 +122,7 @@ owl_window_doc_changed(OwlWindow *w, OwlDoc *d)
         update_title(w);
         update_actions(w);
         owl_window_update_status(w);
+        owl_window_sync_menus(w);
     }
 }
 
@@ -157,16 +160,56 @@ owl_window_update_status(OwlWindow *w)
             g_string_append_printf(s, ngettext("%ld character selected", "%ld characters selected", n), (long)n);
         }
     }
-    g_string_append_printf(s, "     %s     %s     %s",
+    g_string_append_printf(s, "     %s     %s     %s     %s     ",
                            SSM(d, SCI_GETOVERTYPE, 0, 0) ? _("OVR") : _("INS"),
-                           doc_encoding_label(d), doc_eol_name(d));
+                           d->ft ? ft_name(d->ft) : "", doc_encoding_label(d), doc_eol_name(d));
+    if (SSM(d, SCI_GETUSETABS, 0, 0))
+        g_string_append_printf(s, _("Tabs (%ld)"), (long)SSM(d, SCI_GETTABWIDTH, 0, 0));
+    else
+        g_string_append_printf(s, _("Spaces (%ld)"), (long)SSM(d, SCI_GETINDENT, 0, 0));
     if (d->readonly)
         g_string_append_printf(s, "     %s", _("read-only"));
+    if (d->large)
+        g_string_append_printf(s, "     %s", _("large file: no colors"));
 
     ctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "pos");
     gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), ctx);
-    gtk_statusbar_push(GTK_STATUSBAR(w->statusbar), ctx, s->str);
+    if (w->flash_msg) {
+        /* hay un aviso: que siga arriba hasta que se vaya */
+        guint fctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "flash");
+        gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), fctx);
+        gtk_statusbar_push(GTK_STATUSBAR(w->statusbar), ctx, s->str);
+        gtk_statusbar_push(GTK_STATUSBAR(w->statusbar), fctx, w->flash_msg);
+    } else {
+        gtk_statusbar_push(GTK_STATUSBAR(w->statusbar), ctx, s->str);
+    }
     g_string_free(s, TRUE);
+}
+
+static gboolean
+flash_done(gpointer data)
+{
+    OwlWindow *w = data;
+    guint ctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "flash");
+    gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), ctx);
+    w->flash_id = 0;
+    g_free(w->flash_msg);
+    w->flash_msg = NULL;
+    return FALSE;
+}
+
+/* un aviso en la barra de estado, que se va solo a los 5 segundos */
+void
+owl_window_flash(OwlWindow *w, const char *msg)
+{
+    guint ctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "flash");
+    gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), ctx);
+    gtk_statusbar_push(GTK_STATUSBAR(w->statusbar), ctx, msg);
+    g_free(w->flash_msg);
+    w->flash_msg = g_strdup(msg);
+    if (w->flash_id)
+        g_source_remove(w->flash_id);
+    w->flash_id = g_timeout_add_seconds(5, flash_done, w);
 }
 
 /* ancho del margen de números según la cantidad de líneas */
@@ -252,7 +295,7 @@ on_side_selection(GtkTreeSelection *sel, OwlWindow *w)
         return;
     gtk_tree_model_get(model, &it, SIDE_DOC, &d, -1);
     if (d && d != owl_window_current(w)) {
-        int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->sci);
+        int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->page);
         gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), n);
     }
 }
@@ -347,6 +390,9 @@ make_tab(OwlDoc *d)
 static void
 on_page_switched(GtkNotebook *nb, gpointer page, guint num, OwlWindow *w)
 {
+    owl_window_sync_menus(w);
+    if (w->search)
+        search_refresh_later(w);
     update_title(w);
     update_actions(w);
     owl_window_update_status(w);
@@ -386,20 +432,34 @@ on_sci_notify(GtkWidget *sci, gint unused, SCNotification *n, OwlDoc *d)
     switch (n->nmhdr.code) {
     case SCN_SAVEPOINTREACHED:
     case SCN_SAVEPOINTLEFT:
-        d->modified = n->nmhdr.code == SCN_SAVEPOINTLEFT;
+        d->sci_modified = n->nmhdr.code == SCN_SAVEPOINTLEFT;
+        d->modified = d->sci_modified || d->meta_changed;
         owl_window_doc_changed(w, d);
+        break;
+    case SCN_CHARADDED:
+        edit_auto_indent(d, n->ch);
         break;
     case SCN_UPDATEUI:
         update_margin(d);
+        if (n->updated & (SC_UPDATE_CONTENT | SC_UPDATE_SELECTION | SC_UPDATE_V_SCROLL))
+            overview_update(d);
+        /* en los grandes se resalta solo lo que se ve: al desplazarse, de nuevo */
+        if (d->large && (n->updated & SC_UPDATE_V_SCROLL) && d == owl_window_current(w))
+            search_refresh_later(w);
+        if (n->updated & (SC_UPDATE_SELECTION | SC_UPDATE_CONTENT))
+            edit_brace_match(d);
         if (d == owl_window_current(w)) {
             owl_window_update_status(w);
-            if (n->updated & SC_UPDATE_CONTENT)
+            if (n->updated & SC_UPDATE_CONTENT) {
                 update_actions(w);
+                search_refresh_later(w);
+            }
         }
         break;
     case SCN_MARGINCLICK:
         /* clic en el margen de los marcadores: poner o sacar uno */
         toggle_mark(d, SSM(d, SCI_LINEFROMPOSITION, n->position, 0));
+        overview_update(d);
         break;
     case SCN_URIDROPPED:
         if (n->text)
@@ -410,13 +470,53 @@ on_sci_notify(GtkWidget *sci, gint unused, SCNotification *n, OwlDoc *d)
     }
 }
 
+/* menú abierto desde el teclado: debajo del cursor del texto */
+static void
+menu_at_caret(GtkMenu *menu, gint *x, gint *y, gboolean *push_in, gpointer data)
+{
+    OwlDoc    *d = data;
+    sptr_t     pos = SSM(d, SCI_GETCURRENTPOS, 0, 0);
+    GdkWindow *gw = gtk_widget_get_window(d->sci);
+    gint       ox = 0, oy = 0;
+
+    if (gw)
+        gdk_window_get_origin(gw, &ox, &oy);
+    *x = ox + d->sci->allocation.x + (gint)SSM(d, SCI_POINTXFROMPOSITION, 0, pos);
+    *y = oy + d->sci->allocation.y + (gint)SSM(d, SCI_POINTYFROMPOSITION, 0, pos)
+         + (gint)SSM(d, SCI_TEXTHEIGHT, SSM(d, SCI_LINEFROMPOSITION, pos, 0), 0);
+    {
+        /* si no entra abajo, se sube lo necesario (sin flechitas de desplazamiento) */
+        GtkRequisition req;
+        gint           sh = gdk_screen_get_height(gtk_widget_get_screen(GTK_WIDGET(menu)));
+        gint           sw = gdk_screen_get_width(gtk_widget_get_screen(GTK_WIDGET(menu)));
+        gtk_widget_size_request(GTK_WIDGET(menu), &req);
+        if (*y + req.height > sh)
+            *y = MAX(0, sh - req.height);
+        if (*x + req.width > sw)
+            *x = MAX(0, sw - req.width);
+    }
+    *push_in = FALSE;
+}
+
+void
+owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev)
+{
+    GtkWidget *menu = gtk_ui_manager_get_widget(w->ui, path);
+    OwlDoc    *d = owl_window_current(w);
+
+    update_actions(w);
+    owl_window_sync_menus(w);
+    if (ev || !d)
+        gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL,
+                       ev ? ev->button : 0, ev ? ev->time : gtk_get_current_event_time());
+    else
+        gtk_menu_popup(GTK_MENU(menu), NULL, NULL, menu_at_caret, d, 0, gtk_get_current_event_time());
+}
+
 static void
 popup_menu(OwlWindow *w, GdkEventButton *ev)
 {
-    GtkWidget *menu = gtk_ui_manager_get_widget(w->ui, "/Popup");
-    update_actions(w);
-    gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL,
-                   ev ? ev->button : 0, ev ? ev->time : gtk_get_current_event_time());
+    owl_window_popup(w, "/Popup", ev);
 }
 
 static gboolean
@@ -450,6 +550,9 @@ on_sci_key(GtkWidget *sci, GdkEventKey *ev, OwlDoc *d)
         popup_menu(d->win, NULL);
         return TRUE;
     }
+    /* Esc en el texto también apaga el resaltado de la búsqueda */
+    if (ev->keyval == GDK_Escape && mods == 0 && search_marks_on(d->win))
+        search_clear_marks(d->win);
     return FALSE;
 }
 
@@ -468,11 +571,19 @@ owl_window_add_doc(OwlWindow *w, OwlDoc *d, gboolean focus)
     g_signal_connect(d->sci, "button-press-event", G_CALLBACK(on_sci_button), d);
     g_signal_connect(d->sci, "popup-menu", G_CALLBACK(on_sci_popup_key), d);
     g_signal_connect(d->sci, "key-press-event", G_CALLBACK(on_sci_key), d);
+    /* la página: el texto y, a la derecha, la franja con las marcas */
+    d->page = gtk_hbox_new(FALSE, 0);
+    d->overview = overview_new(d);
+    gtk_box_pack_start(GTK_BOX(d->page), d->sci, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(d->page), d->overview, FALSE, FALSE, 0);
+    g_object_set_data(G_OBJECT(d->page), "owl-doc", d);
     gtk_widget_show(d->sci);
+    gtk_widget_set_visible(d->overview, prefs.overview);
+    gtk_widget_show(d->page);
 
     n = gtk_notebook_get_current_page(GTK_NOTEBOOK(w->notebook));
-    n = gtk_notebook_insert_page(GTK_NOTEBOOK(w->notebook), d->sci, d->tab, n + 1);
-    gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(w->notebook), d->sci, TRUE);
+    n = gtk_notebook_insert_page(GTK_NOTEBOOK(w->notebook), d->page, d->tab, n + 1);
+    gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(w->notebook), d->page, TRUE);
     update_margin(d);
     owl_window_doc_changed(w, d);
     if (focus)
@@ -486,6 +597,152 @@ owl_window_new_doc(OwlWindow *w)
     OwlDoc *d = doc_new(w);
     owl_window_add_doc(w, d, TRUE);
     return d;
+}
+
+/* ---------------------------------------------------------------------
+ * archivos grandes: memoria libre y ventana de progreso
+ * ------------------------------------------------------------------ */
+
+/* memoria que se puede usar sin echar mano de la swap (MemAvailable) */
+static goffset
+mem_available(void)
+{
+    char   *txt = NULL;
+    goffset kb = -1;
+    if (g_file_get_contents("/proc/meminfo", &txt, NULL, NULL)) {
+        const char *p = strstr(txt, "MemAvailable:");
+        if (p)
+            kb = g_ascii_strtoll(p + 13, NULL, 10);
+        g_free(txt);
+    }
+    return kb < 0 ? -1 : kb * 1024;
+}
+
+/* Antes de abrir uno grande: ¿entra? FALSE si no hay que abrirlo. */
+static gboolean
+large_file_ok(OwlWindow *w, const char *path, goffset size)
+{
+    char   *disp = g_filename_display_name(path), *sz = g_format_size((guint64)size), *msg;
+    goffset avail = mem_available();
+    gboolean ok = TRUE;
+
+#if GLIB_SIZEOF_VOID_P == 4
+    /* en 32 bits un programa tiene unos 3 GB de direcciones, y el texto
+     * tiene que ir en un solo bloque */
+    if (size > (goffset)1536 * 1024 * 1024) {
+        msg = g_strdup_printf(_("«%s» is too big (%s)"), disp, sz);
+        dialog_error(w, msg, _("On a 32-bit system OwlEdit opens files of up to 1.5 GB. "
+                               "To look at it, split it with «split» or use «less»."));
+        g_free(msg); g_free(disp); g_free(sz);
+        return FALSE;
+    }
+#endif
+    /* hace falta un poco más que el archivo (el índice de líneas y el margen) */
+    if (avail >= 0 && size + size / 10 + (goffset)64 * 1024 * 1024 > avail) {
+        char *fr = g_format_size((guint64)avail);
+        char *sec = g_strdup_printf(_("It needs about %s of memory and there are %s free. "
+                                      "Opening it may make the computer very slow while it uses "
+                                      "the swap."), sz, fr);
+        msg = g_strdup_printf(_("«%s» is very big"), disp);
+        ok = dialog_confirm(w, msg, sec, _("_Open Anyway"), GTK_STOCK_OPEN);
+        g_free(fr); g_free(sec); g_free(msg);
+    }
+    g_free(disp);
+    g_free(sz);
+    return ok;
+}
+
+typedef struct {
+    GtkWidget *win, *bar;
+    gboolean   cancel;
+    double     last;
+} Progress;
+
+static void
+on_progress_cancel(GtkWidget *b, Progress *p)
+{
+    p->cancel = TRUE;
+}
+
+static gboolean
+on_progress_delete(GtkWidget *wid, GdkEvent *ev, Progress *p)
+{
+    p->cancel = TRUE;
+    return TRUE;
+}
+
+/* lo llama document.c en cada tramo leído; mantiene viva la ventana */
+static gboolean
+progress_step(double f, gpointer data)
+{
+    Progress *p = data;
+    if (f - p->last >= 0.01 || f >= 1.0) {
+        char *t = g_strdup_printf("%d %%", (int)(f * 100));
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(p->bar), CLAMP(f, 0.0, 1.0));
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(p->bar), t);
+        g_free(t);
+        p->last = f;
+    }
+    while (gtk_events_pending())
+        gtk_main_iteration();
+    return !p->cancel;
+}
+
+/* para los archivos grandes: una ventanita con la barra y «Cancelar» */
+static Progress *
+progress_begin(OwlWindow *w, const char *path)
+{
+    struct stat st;
+    Progress   *p;
+    GtkWidget  *box, *lab, *btn, *bb;
+    char       *name, *txt;
+
+    if (g_stat(path, &st) != 0 || st.st_size < OWL_LARGE_FILE)
+        return NULL;
+    p = g_new0(Progress, 1);
+    p->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title(GTK_WINDOW(p->win), OWL_NAME);
+    gtk_window_set_transient_for(GTK_WINDOW(p->win), GTK_WINDOW(w->win));
+    gtk_window_set_modal(GTK_WINDOW(p->win), TRUE);
+    gtk_window_set_position(GTK_WINDOW(p->win), GTK_WIN_POS_CENTER_ON_PARENT);
+    gtk_window_set_resizable(GTK_WINDOW(p->win), FALSE);
+    box = gtk_vbox_new(FALSE, 8);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 12);
+    name = util_display_name(path);
+    {
+        char *sz = g_format_size((guint64)st.st_size);
+        txt = g_strdup_printf(_("Opening «%s» (%s)…"), name, sz);
+        g_free(sz);
+    }
+    lab = gtk_label_new(txt);
+    p->bar = gtk_progress_bar_new();
+    gtk_widget_set_size_request(p->bar, 320, -1);
+    bb = gtk_hbutton_box_new();
+    gtk_button_box_set_layout(GTK_BUTTON_BOX(bb), GTK_BUTTONBOX_END);
+    btn = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+    gtk_container_add(GTK_CONTAINER(bb), btn);
+    gtk_box_pack_start(GTK_BOX(box), lab, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), p->bar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), bb, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(p->win), box);
+    g_signal_connect(btn, "clicked", G_CALLBACK(on_progress_cancel), p);
+    g_signal_connect(p->win, "delete-event", G_CALLBACK(on_progress_delete), p);
+    gtk_widget_show_all(p->win);
+    g_free(name);
+    g_free(txt);
+    doc_set_progress_hook(progress_step, p);
+    progress_step(0.0, p);
+    return p;
+}
+
+static void
+progress_end(Progress *p)
+{
+    doc_set_progress_hook(NULL, NULL);
+    if (!p)
+        return;
+    gtk_widget_destroy(p->win);
+    g_free(p);
 }
 
 /* Abre un archivo, o pasa a su pestaña si ya está abierto. Si no existe,
@@ -523,7 +780,26 @@ owl_window_open(OwlWindow *w, const char *path, gboolean focus)
 
     d = doc_new(w);
     if (g_file_test(abs, G_FILE_TEST_EXISTS)) {
-        if (!doc_load(d, abs, FALSE, &err)) {
+        struct stat st;
+        Progress   *prog;
+        gboolean    loaded;
+        if (g_stat(abs, &st) == 0 && st.st_size >= OWL_LARGE_FILE && !large_file_ok(w, abs, st.st_size)) {
+            gtk_widget_destroy(d->sci);
+            doc_free(d);
+            g_free(abs);
+            return NULL;
+        }
+        prog = progress_begin(w, abs);
+        loaded = doc_load(d, abs, FALSE, &err);
+        progress_end(prog);
+        if (!loaded && g_error_matches(err, OWL_DOC_ERROR, OWL_DOC_ERROR_CANCELLED)) {
+            g_error_free(err);
+            gtk_widget_destroy(d->sci);
+            doc_free(d);
+            g_free(abs);
+            return NULL;
+        }
+        if (!loaded) {
             char *disp = g_filename_display_name(abs);
             char *msg  = g_strdup_printf(_("Could not open «%s»"), disp);
             dialog_error(w, msg, err->message);
@@ -536,6 +812,7 @@ owl_window_open(OwlWindow *w, const char *path, gboolean focus)
         }
     } else {
         doc_set_path(d, abs);
+        doc_detect(d);
     }
     g_free(w->last_dir);
     w->last_dir = g_path_get_dirname(abs);
@@ -544,7 +821,7 @@ owl_window_open(OwlWindow *w, const char *path, gboolean focus)
     owl_window_add_doc(w, d, focus);
     /* el «sin título» vacío del arranque se reemplaza, como en Geany */
     if (cur && cur != d && doc_is_pristine(cur)) {
-        int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), cur->sci);
+        int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), cur->page);
         gtk_notebook_remove_page(GTK_NOTEBOOK(w->notebook), n);
         doc_free(cur);
         side_refresh(w);
@@ -617,7 +894,7 @@ owl_window_close_doc(OwlWindow *w, OwlDoc *d)
             return FALSE;
         }
     }
-    n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->sci);
+    n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->page);
     gtk_notebook_remove_page(GTK_NOTEBOOK(w->notebook), n);
     doc_free(d);
     if (gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook)) == 0 && !w->quitting) {
@@ -714,10 +991,59 @@ a_reload(GtkAction *a, OwlWindow *w)
                         _("The file is read again from the disk. You can still get the "
                           "changes back with Undo."), _("_Reload"), GTK_STOCK_REFRESH))
         return;
-    if (!doc_load(d, d->path, TRUE, &err)) {
-        dialog_error(w, _("Could not reload the file"), err->message);
+    /* con la misma codificación con que se está leyendo; si ya no sirve
+     * (el archivo cambió mucho), se vuelve a adivinar */
+    {
+        char    *path = g_strdup(d->path), *enc = g_strdup(d->encoding);
+        gboolean bom  = d->bom, ok;
+        Progress *prog = progress_begin(w, path);
+        ok = doc_load_as(d, path, TRUE, enc, bom, NULL) || doc_load(d, path, TRUE, &err);
+        progress_end(prog);
+        if (!ok) {
+            dialog_error(w, _("Could not reload the file"), err->message);
+            g_error_free(err);
+        }
+        g_free(path);
+        g_free(enc);
+    }
+    owl_window_doc_changed(w, d);
+}
+
+/* vuelve a leer el archivo con la codificación elegida en el menú
+ * (para cuando se adivinó mal); se puede deshacer */
+static void
+a_reload_as(GtkAction *a, OwlWindow *w)
+{
+    GError *err = NULL;
+    char   *enc, *path;
+    gboolean bom, ok;
+    CUR_OR_RETURN(d);
+
+    if (!d->path || !g_file_test(d->path, G_FILE_TEST_EXISTS)) {
+        gdk_beep();
+        return;
+    }
+    if (d->sci_modified &&
+        !dialog_confirm(w, _("Discard the changes and reload?"),
+                        _("The file is read again from the disk. You can still get the "
+                          "changes back with Undo."), _("_Reload"), GTK_STOCK_REFRESH))
+        return;
+    enc = g_strdup(d->encoding);
+    bom = d->bom;
+    path = g_strdup(d->path);
+    {
+        Progress *prog = progress_begin(w, path);
+        ok = doc_load_as(d, path, TRUE, enc, bom, &err);
+        progress_end(prog);
+    }
+    if (!ok) {
+        char *msg = g_strdup_printf(_("Could not read the file as %s"), doc_encoding_label(d));
+        dialog_error(w, msg, err->message);
+        g_free(msg);
         g_error_free(err);
     }
+    g_free(enc);
+    g_free(path);
     owl_window_doc_changed(w, d);
 }
 
@@ -729,7 +1055,40 @@ static void a_undo(GtkAction *a, OwlWindow *w)   { CUR_OR_RETURN(d); SSM(d, SCI_
 static void a_redo(GtkAction *a, OwlWindow *w)   { CUR_OR_RETURN(d); SSM(d, SCI_REDO, 0, 0); }
 static void a_cut(GtkAction *a, OwlWindow *w)    { CUR_OR_RETURN(d); SSM(d, SCI_CUT, 0, 0); }
 static void a_copy(GtkAction *a, OwlWindow *w)   { CUR_OR_RETURN(d); SSM(d, SCI_COPY, 0, 0); }
-static void a_paste(GtkAction *a, OwlWindow *w)  { CUR_OR_RETURN(d); SSM(d, SCI_PASTE, 0, 0); }
+static void a_paste(GtkAction *a, OwlWindow *w)  { CUR_OR_RETURN(d); edit_paste(d); }
+static void a_comment(GtkAction *a, OwlWindow *w)   { CUR_OR_RETURN(d); edit_toggle_comment(d); }
+static void a_duplicate(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); SSM(d, SCI_SELECTIONDUPLICATE, 0, 0); }
+static void a_delete_line(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); SSM(d, SCI_LINEDELETE, 0, 0); }
+static void a_move_up(GtkAction *a, OwlWindow *w)   { CUR_OR_RETURN(d); edit_move_lines(d, -1); }
+static void a_move_down(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); edit_move_lines(d, 1); }
+static void a_join(GtkAction *a, OwlWindow *w)      { CUR_OR_RETURN(d); edit_join_lines(d); }
+static void a_indent(GtkAction *a, OwlWindow *w)    { CUR_OR_RETURN(d); edit_indent(d, 1); }
+static void a_unindent(GtkAction *a, OwlWindow *w)  { CUR_OR_RETURN(d); edit_indent(d, -1); }
+static void a_upper(GtkAction *a, OwlWindow *w)     { CUR_OR_RETURN(d); edit_change_case(d, TRUE); }
+static void a_lower(GtkAction *a, OwlWindow *w)     { CUR_OR_RETURN(d); edit_change_case(d, FALSE); }
+static void a_caret_up(GtkAction *a, OwlWindow *w)  { CUR_OR_RETURN(d); edit_add_caret(d, -1); }
+static void a_caret_down(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); edit_add_caret(d, 1); }
+
+static void
+a_font(GtkAction *a, OwlWindow *w)
+{
+    GList *docs, *l;
+    if (!dialog_font(w))
+        return;
+    docs = owl_window_docs(w);
+    for (l = docs; l; l = l->next) {
+        doc_apply_font(l->data);
+        update_margin(l->data);
+    }
+    g_list_free(docs);
+    prefs_save();
+}
+
+static void
+a_choose_ft(GtkAction *a, OwlWindow *w)
+{
+    owl_window_popup(w, "/FtPopup", NULL);
+}
 static void a_select_all(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); SSM(d, SCI_SELECTALL, 0, 0); }
 
 static void a_zoom_in(GtkAction *a, OwlWindow *w)    { CUR_OR_RETURN(d); SSM(d, SCI_ZOOMIN, 0, 0); }
@@ -761,8 +1120,11 @@ view_toggled(OwlWindow *w)
         return;
     docs = owl_window_docs(w);
     for (l = docs; l; l = l->next) {
-        doc_apply_view(l->data);
-        update_margin(l->data);
+        OwlDoc *d = l->data;
+        doc_apply_view(d);
+        update_margin(d);
+        if (d->overview)
+            gtk_widget_set_visible(d->overview, prefs.overview);
     }
     g_list_free(docs);
 }
@@ -774,6 +1136,8 @@ VIEW_TOGGLE(a_line_numbers, line_numbers)
 VIEW_TOGGLE(a_wrap, wrap)
 VIEW_TOGGLE(a_show_eol, show_eol)
 VIEW_TOGGLE(a_show_ws, show_ws)
+VIEW_TOGGLE(a_indent_guides, indent_guides)
+VIEW_TOGGLE(a_overview, overview)
 
 /* ---- marcadores: como en Geany, se pone uno en una línea para volver
  * después (no se guardan en el archivo) ---- */
@@ -784,6 +1148,7 @@ toggle_mark(OwlDoc *d, sptr_t line)
         SSM(d, SCI_MARKERDELETE, line, OWL_MARK);
     else
         SSM(d, SCI_MARKERADD, line, OWL_MARK);
+    overview_update(d);
 }
 
 static void
@@ -820,7 +1185,16 @@ goto_mark(OwlWindow *w, int dir)
 
 static void a_next_mark(GtkAction *a, OwlWindow *w) { goto_mark(w, 1); }
 static void a_prev_mark(GtkAction *a, OwlWindow *w) { goto_mark(w, -1); }
-static void a_clear_marks(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); SSM(d, SCI_MARKERDELETEALL, OWL_MARK, 0); }
+static void a_clear_marks(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); SSM(d, SCI_MARKERDELETEALL, OWL_MARK, 0); overview_update(d); }
+
+static void a_find(GtkAction *a, OwlWindow *w)        { search_show(w, FALSE, FALSE); }
+static void a_find_all_docs(GtkAction *a, OwlWindow *w) { search_show(w, FALSE, TRUE); }
+static void a_find_next(GtkAction *a, OwlWindow *w)   { search_next(w, 1); }
+static void a_find_prev(GtkAction *a, OwlWindow *w)   { search_next(w, -1); }
+static void a_find_word(GtkAction *a, OwlWindow *w)   { search_word_at_caret(w); }
+static void a_replace(GtkAction *a, OwlWindow *w)     { search_show(w, TRUE, FALSE); }
+static void a_mark_all(GtkAction *a, OwlWindow *w)    { search_mark_all(w); }
+static void a_replace_all(GtkAction *a, OwlWindow *w) { search_replace_all(w); }
 
 static void
 a_goto_line(GtkAction *a, OwlWindow *w)
@@ -882,11 +1256,40 @@ static const GtkActionEntry entries[] = {
     { "Copy",     GTK_STOCK_COPY,    N_("_Copy"),        "<control>C", NULL, G_CALLBACK(a_copy) },
     { "Paste",    GTK_STOCK_PASTE,   N_("_Paste"),       "<control>V", NULL, G_CALLBACK(a_paste) },
     { "SelectAll", GTK_STOCK_SELECT_ALL, N_("Select _All"), "<control>A", NULL, G_CALLBACK(a_select_all) },
+    { "LinesMenu", NULL, N_("_Lines"), NULL, NULL, NULL },
+    { "Comment",  NULL, N_("_Comment or Uncomment"), "<control>E", N_("Comment out the selected lines, or undo it"), G_CALLBACK(a_comment) },
+    { "Duplicate", NULL, N_("_Duplicate"), "<control>D", N_("Duplicate the line or the selection"), G_CALLBACK(a_duplicate) },
+    { "DeleteLine", NULL, N_("De_lete Line"), "<control>K", NULL, G_CALLBACK(a_delete_line) },
+    { "MoveUp",   GTK_STOCK_GO_UP,   N_("Move _Up"),   "<alt>Up", N_("Move the lines up"), G_CALLBACK(a_move_up) },
+    { "MoveDown", GTK_STOCK_GO_DOWN, N_("Move Do_wn"), "<alt>Down", N_("Move the lines down"), G_CALLBACK(a_move_down) },
+    { "Join",     NULL, N_("_Join Lines"), "<control>J", NULL, G_CALLBACK(a_join) },
+    { "Indent",   GTK_STOCK_INDENT,   N_("_Increase Indentation"), "<control>I", NULL, G_CALLBACK(a_indent) },
+    { "Unindent", GTK_STOCK_UNINDENT, N_("Decrease I_ndentation"), "<control><shift>I", NULL, G_CALLBACK(a_unindent) },
+    { "Upper",    NULL, N_("_UPPERCASE"), "<control><shift>U", N_("The selection or the word, in uppercase"), G_CALLBACK(a_upper) },
+    { "Lower",    NULL, N_("l_owercase"), "<control>U", N_("The selection or the word, in lowercase"), G_CALLBACK(a_lower) },
+    { "CaretUp",  NULL, N_("Add a Cursor Abo_ve"), "<control><shift>Up", N_("Add a cursor on the line above, in the same column"), G_CALLBACK(a_caret_up) },
+    { "CaretDown", NULL, N_("Add a Cursor Bel_ow"), "<control><shift>Down", N_("Add a cursor on the line below, in the same column"), G_CALLBACK(a_caret_down) },
+    { "Font",     GTK_STOCK_SELECT_FONT, N_("_Font…"), "F8", N_("Choose the font of the text"), G_CALLBACK(a_font) },
+    { "FtMenu",   NULL, N_("File _Type"), NULL, NULL, NULL },
+    { "EncMenu",  NULL, N_("_Encoding"), NULL, NULL, NULL },
+    { "EolMenu",  NULL, N_("Line E_ndings"), NULL, NULL, NULL },
+    { "IndMenu",  NULL, N_("_Indentation"), NULL, NULL, NULL },
+    { "ReloadAs", GTK_STOCK_REFRESH, N_("_Read Again with This Encoding"), "<control><shift>R",
+      N_("Read the file from the disk again, as the encoding chosen above"), G_CALLBACK(a_reload_as) },
+    { "ChooseFt", NULL, N_("Choose the File _Type…"), "<control><shift>T", N_("Change the highlighting of this document"), G_CALLBACK(a_choose_ft) },
 
     { "ZoomIn",   GTK_STOCK_ZOOM_IN,  N_("Zoom _In"),    "<control>plus", NULL, G_CALLBACK(a_zoom_in) },
     { "ZoomOut",  GTK_STOCK_ZOOM_OUT, N_("Zoom _Out"),   "<control>minus", NULL, G_CALLBACK(a_zoom_out) },
     { "ZoomReset", GTK_STOCK_ZOOM_100, N_("_Normal Size"), "<control>0", NULL, G_CALLBACK(a_zoom_reset) },
 
+    { "Find",     GTK_STOCK_FIND,    N_("_Find…"), "<control>F", N_("Find text in the document"), G_CALLBACK(a_find) },
+    { "FindNext", GTK_STOCK_GO_DOWN, N_("Find _Next"), "F3", NULL, G_CALLBACK(a_find_next) },
+    { "FindPrev", GTK_STOCK_GO_UP,   N_("Find _Previous"), "<shift>F3", NULL, G_CALLBACK(a_find_prev) },
+    { "FindWord", NULL,              N_("Find the _Word under the Cursor"), "<control>F3", N_("Find the next place where the word (or the selection) appears"), G_CALLBACK(a_find_word) },
+    { "MarkAll",  NULL,              N_("_Highlight All"), "<control><shift>A", N_("Highlight every place where the word (or the selection) appears, without moving; Esc turns it off"), G_CALLBACK(a_mark_all) },
+    { "FindAll",  NULL,              N_("Find in _All Documents…"), "<control><shift>F", NULL, G_CALLBACK(a_find_all_docs) },
+    { "Replace",  GTK_STOCK_FIND_AND_REPLACE, N_("_Replace…"), "<control>H", N_("Find and replace"), G_CALLBACK(a_replace) },
+    { "ReplaceAll", NULL,            N_("Replace A_ll"), "<control><shift>H", N_("Replace every match (in the selection if that option is on)"), G_CALLBACK(a_replace_all) },
     { "GotoLine", GTK_STOCK_JUMP_TO, N_("_Go to Line…"), "<control>L", N_("Jump to a line number"), G_CALLBACK(a_goto_line) },
 
     { "ToggleMark", NULL,            N_("Set or Remove a _Marker"), "<control>M", N_("Mark this line to come back to it later"), G_CALLBACK(a_toggle_mark) },
@@ -909,6 +1312,8 @@ static const GtkToggleActionEntry toggles[] = {
     { "Wrap",      NULL, N_("_Wrap Long Lines"), "<alt>Z", N_("Break long lines to fit the window"), G_CALLBACK(a_wrap), FALSE },
     { "ShowEol",   NULL, N_("Show Line _Endings"), "<control><shift>E", NULL, G_CALLBACK(a_show_eol), FALSE },
     { "ShowWs",    NULL, N_("Show _Spaces and Tabs"), "<control><shift>B", NULL, G_CALLBACK(a_show_ws), FALSE },
+    { "Overview", NULL, N_("_Marks beside the Scroll Bar"), "<control><shift>O", N_("Show where the search matches and the markers are, beside the scroll bar"), G_CALLBACK(a_overview), TRUE },
+    { "IndentGuides", NULL, N_("Indentation _Guides"), "<control><shift>G", N_("Vertical lines at each indentation level"), G_CALLBACK(a_indent_guides), FALSE },
     { "ToolbarCompact", NULL, N_("_Compact Toolbar"), TBSTYLE_ACCEL, N_("Only small icons in the toolbar, without the names"), NULL, FALSE },
 };
 
@@ -916,10 +1321,14 @@ static const GtkToggleActionEntry toggles[] = {
 const char *owl_action_order[] = {
     "New", "Open", "Save", "SaveAs", "SaveAll", "Reload", "Close", "CloseAll", "Quit",
     "Undo", "Redo", "Cut", "Copy", "Paste", "SelectAll",
-    "SideTabs", "Fullscreen", "ToolbarCompact", "LineNumbers", "Wrap", "ShowEol", "ShowWs",
-    "ZoomIn", "ZoomOut", "ZoomReset", "GotoLine",
+    "Comment", "Duplicate", "DeleteLine", "MoveUp", "MoveDown", "Join", "Indent", "Unindent",
+    "Upper", "Lower", "CaretUp", "CaretDown",
+    "SideTabs", "Fullscreen", "ToolbarCompact", "LineNumbers", "Wrap", "ShowEol", "ShowWs", "IndentGuides",
+    "Overview", "Font",
+    "ZoomIn", "ZoomOut", "ZoomReset",
+    "Find", "FindNext", "FindPrev", "FindWord", "MarkAll", "FindAll", "Replace", "ReplaceAll", "GotoLine",
     "ToggleMark", "NextMark", "PrevMark", "ClearMarks",
-    "NextDoc", "PrevDoc", "FocusSide",
+    "ChooseFt", "ReloadAs", "NextDoc", "PrevDoc", "FocusSide",
     "Shortcuts", "About", NULL
 };
 
@@ -936,18 +1345,34 @@ static const char *ui_xml =
 "   <menuitem action='Undo'/><menuitem action='Redo'/>"
 "   <separator/><menuitem action='Cut'/><menuitem action='Copy'/><menuitem action='Paste'/>"
 "   <separator/><menuitem action='SelectAll'/>"
+"   <separator/><menuitem action='Comment'/>"
+"   <menu action='LinesMenu'><menuitem action='Duplicate'/><menuitem action='DeleteLine'/>"
+"    <menuitem action='MoveUp'/><menuitem action='MoveDown'/><menuitem action='Join'/></menu>"
+"   <menuitem action='Indent'/><menuitem action='Unindent'/>"
+"   <menuitem action='Upper'/><menuitem action='Lower'/>"
+"   <separator/><menuitem action='CaretUp'/><menuitem action='CaretDown'/>"
 "  </menu>"
 "  <menu action='ViewMenu'>"
 "   <menuitem action='SideTabs'/><menuitem action='Fullscreen'/><menuitem action='ToolbarCompact'/>"
 "   <separator/><menuitem action='LineNumbers'/><menuitem action='Wrap'/>"
-"   <menuitem action='ShowEol'/><menuitem action='ShowWs'/>"
+"   <menuitem action='ShowEol'/><menuitem action='ShowWs'/><menuitem action='IndentGuides'/>"
+"   <menuitem action='Overview'/>"
+"   <separator/><menuitem action='Font'/>"
 "   <separator/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomReset'/>"
 "  </menu>"
-"  <menu action='SearchMenu'><menuitem action='GotoLine'/>"
+"  <menu action='SearchMenu'><menuitem action='Find'/><menuitem action='FindNext'/><menuitem action='FindPrev'/>"
+"   <menuitem action='FindWord'/><menuitem action='MarkAll'/><menuitem action='FindAll'/>"
+"   <separator/><menuitem action='Replace'/><menuitem action='ReplaceAll'/>"
+"   <separator/><menuitem action='GotoLine'/>"
 "   <separator/><menuitem action='ToggleMark'/><menuitem action='NextMark'/>"
 "   <menuitem action='PrevMark'/><menuitem action='ClearMarks'/></menu>"
 "  <menu action='DocsMenu'>"
-"   <menuitem action='NextDoc'/><menuitem action='PrevDoc'/><menuitem action='FocusSide'/>"
+"   <menu action='FtMenu'><placeholder name='FtItems'/></menu>"
+"   <menuitem action='ChooseFt'/>"
+"   <menu action='EncMenu'><placeholder name='EncItems'/><separator/><menuitem action='ReloadAs'/></menu>"
+"   <menu action='EolMenu'><placeholder name='EolItems'/></menu>"
+"   <menu action='IndMenu'><placeholder name='IndItems'/></menu>"
+"   <separator/><menuitem action='NextDoc'/><menuitem action='PrevDoc'/><menuitem action='FocusSide'/>"
 "  </menu>"
 "  <menu action='HelpMenu'><menuitem action='Shortcuts'/><menuitem action='About'/></menu>"
 " </menubar>"
@@ -955,11 +1380,14 @@ static const char *ui_xml =
 "  <toolitem action='New'/><toolitem action='Open'/><toolitem action='Save'/>"
 "  <separator/><toolitem action='Reload'/><toolitem action='Close'/>"
 "  <separator/><toolitem action='Undo'/><toolitem action='Redo'/>"
+"  <separator/><toolitem action='Find'/><toolitem action='Replace'/>"
 " </toolbar>"
+" <popup name='FtPopup'><placeholder name='FtItems'/></popup>"
 " <popup name='Popup'>"
 "  <menuitem action='Undo'/><menuitem action='Redo'/>"
 "  <separator/><menuitem action='Cut'/><menuitem action='Copy'/><menuitem action='Paste'/>"
 "  <separator/><menuitem action='SelectAll'/>"
+"  <separator/><menuitem action='Comment'/><menuitem action='Upper'/><menuitem action='Lower'/>"
 " </popup>"
 "</ui>";
 
@@ -987,13 +1415,219 @@ update_actions(OwlWindow *w)
 }
 
 /* ---------------------------------------------------------------------
+ * Documentos: tipo de archivo, codificación, fin de línea y sangría
+ * (submenús de opciones; muestran cómo es el documento actual)
+ * ------------------------------------------------------------------ */
+
+static const struct { const char *cs; gboolean bom; const char *label; } encodings[] = {
+    { "UTF-8",        FALSE, "UTF-8" },
+    { "UTF-8",        TRUE,  N_("UTF-8 with BOM") },
+    { "WINDOWS-1252", FALSE, N_("Windows-1252 (Western, Windows)") },
+    { "ISO-8859-1",   FALSE, N_("ISO-8859-1 (Latin-1)") },
+    { "ISO-8859-15",  FALSE, N_("ISO-8859-15 (Latin-9, with €)") },
+    { "UTF-16LE",     TRUE,  "UTF-16LE (BOM)" },
+    { "UTF-16BE",     TRUE,  "UTF-16BE (BOM)" },
+};
+
+static const int indent_widths[] = { 2, 3, 4, 8 };
+
+static GtkRadioAction *
+radio(OwlWindow *w, GSList **group, const char *name, const char *label, int value)
+{
+    GtkRadioAction *a = gtk_radio_action_new(name, label, NULL, NULL, value);
+    gtk_radio_action_set_group(a, *group);
+    *group = gtk_radio_action_get_group(a);
+    gtk_action_group_add_action(w->actions, GTK_ACTION(a));
+    g_object_unref(a);
+    return a;
+}
+
+static void
+on_ft_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
+{
+    OwlDoc *d = owl_window_current(w);
+    if (w->sync_guard || !d)
+        return;
+    ft_apply(d, ft_nth(gtk_radio_action_get_current_value(cur)));
+    if (d->large) {
+        owl_window_flash(w, _("Large files are shown without colors, to save memory"));
+        owl_window_sync_menus(w);
+    }
+    update_margin(d);
+    owl_window_update_status(w);
+}
+
+static void
+on_enc_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
+{
+    OwlDoc *d = owl_window_current(w);
+    int     i = gtk_radio_action_get_current_value(cur);
+    if (w->sync_guard || !d)
+        return;
+    if (!g_ascii_strcasecmp(d->encoding, encodings[i].cs) && d->bom == encodings[i].bom)
+        return;
+    g_free(d->encoding);
+    d->encoding = g_strdup(encodings[i].cs);
+    d->bom = encodings[i].bom;
+    /* se guarda con la codificación nueva: el documento queda con cambios */
+    d->meta_changed = TRUE;
+    d->modified = TRUE;
+    owl_window_doc_changed(w, d);
+}
+
+static void
+on_eol_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
+{
+    OwlDoc *d = owl_window_current(w);
+    if (w->sync_guard || !d)
+        return;
+    edit_set_eol(d, gtk_radio_action_get_current_value(cur));
+    owl_window_update_status(w);
+}
+
+static void
+on_indent_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
+{
+    OwlDoc  *d = owl_window_current(w);
+    gboolean tabs;
+    int      width;
+    if (w->sync_guard || !d)
+        return;
+    tabs  = gtk_radio_action_get_current_value(
+                GTK_RADIO_ACTION(gtk_action_group_get_action(w->actions, "IndTabs")));
+    width = gtk_radio_action_get_current_value(
+                GTK_RADIO_ACTION(gtk_action_group_get_action(w->actions, "IndW4")));
+    SSM(d, SCI_SETUSETABS, tabs, 0);
+    if (tabs) {
+        SSM(d, SCI_SETTABWIDTH, width, 0);
+        SSM(d, SCI_SETINDENT, 0, 0);
+    } else {
+        SSM(d, SCI_SETINDENT, width, 0);
+    }
+    owl_window_update_status(w);
+}
+
+static void
+build_doc_menus(OwlWindow *w)
+{
+    guint   merge = gtk_ui_manager_new_merge_id(w->ui);
+    GSList *g;
+    GtkRadioAction *first;
+    int     i;
+    char    name[48];
+
+    for (g = NULL, first = NULL, i = 0; i < ft_count(); i++) {
+        GtkRadioAction *a;
+        g_snprintf(name, sizeof name, "FT_%s", ft_nth(i)->id);
+        a = radio(w, &g, name, ft_name(ft_nth(i)), i);
+        if (!first)
+            first = a;
+        gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/FtMenu/FtItems", name, name,
+                              GTK_UI_MANAGER_MENUITEM, FALSE);
+        gtk_ui_manager_add_ui(w->ui, merge, "/FtPopup/FtItems", name, name,
+                              GTK_UI_MANAGER_MENUITEM, FALSE);
+    }
+    g_signal_connect(first, "changed", G_CALLBACK(on_ft_changed), w);
+
+    for (g = NULL, first = NULL, i = 0; i < (int)G_N_ELEMENTS(encodings); i++) {
+        GtkRadioAction *a;
+        g_snprintf(name, sizeof name, "ENC_%d", i);
+        a = radio(w, &g, name, _(encodings[i].label), i);
+        if (!first)
+            first = a;
+        gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/EncMenu/EncItems", name, name,
+                              GTK_UI_MANAGER_MENUITEM, FALSE);
+    }
+    g_signal_connect(first, "changed", G_CALLBACK(on_enc_changed), w);
+
+    g = NULL;
+    first = radio(w, &g, "EOL_LF", _("LF (Linux, macOS)"), SC_EOL_LF);
+    radio(w, &g, "EOL_CRLF", _("CRLF (Windows)"), SC_EOL_CRLF);
+    radio(w, &g, "EOL_CR", _("CR (old Macs)"), SC_EOL_CR);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/EolMenu/EolItems", "EOL_LF", "EOL_LF", GTK_UI_MANAGER_MENUITEM, FALSE);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/EolMenu/EolItems", "EOL_CRLF", "EOL_CRLF", GTK_UI_MANAGER_MENUITEM, FALSE);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/EolMenu/EolItems", "EOL_CR", "EOL_CR", GTK_UI_MANAGER_MENUITEM, FALSE);
+    g_signal_connect(first, "changed", G_CALLBACK(on_eol_changed), w);
+
+    g = NULL;
+    first = radio(w, &g, "IndTabs", _("_Tabs"), 1);
+    radio(w, &g, "IndSpaces", _("_Spaces"), 0);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/IndMenu/IndItems", "IndTabs", "IndTabs", GTK_UI_MANAGER_MENUITEM, FALSE);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/IndMenu/IndItems", "IndSpaces", "IndSpaces", GTK_UI_MANAGER_MENUITEM, FALSE);
+    gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/IndMenu/IndItems", "IndSep", NULL, GTK_UI_MANAGER_SEPARATOR, FALSE);
+    g_signal_connect(first, "changed", G_CALLBACK(on_indent_changed), w);
+    g = NULL;
+    first = NULL;
+    for (i = 0; i < (int)G_N_ELEMENTS(indent_widths); i++) {
+        char *label = g_strdup_printf(_("Width _%d"), indent_widths[i]);
+        GtkRadioAction *a;
+        g_snprintf(name, sizeof name, "IndW%d", indent_widths[i]);
+        a = radio(w, &g, name, label, indent_widths[i]);
+        if (!first)
+            first = a;
+        g_free(label);
+        gtk_ui_manager_add_ui(w->ui, merge, "/Menu/DocsMenu/IndMenu/IndItems", name, name,
+                              GTK_UI_MANAGER_MENUITEM, FALSE);
+    }
+    g_signal_connect(first, "changed", G_CALLBACK(on_indent_changed), w);
+}
+
+static void
+set_radio(OwlWindow *w, const char *name, int value)
+{
+    GtkAction *a = gtk_action_group_get_action(w->actions, name);
+    if (a)
+        gtk_radio_action_set_current_value(GTK_RADIO_ACTION(a), value);
+}
+
+/* los submenús muestran cómo es el documento actual */
+void
+owl_window_sync_menus(OwlWindow *w)
+{
+    OwlDoc *d = owl_window_current(w);
+    int     i, width;
+
+    if (!d)
+        return;
+    w->sync_guard++;
+    for (i = 0; i < ft_count(); i++)
+        if (ft_nth(i) == d->ft)
+            set_radio(w, "FT_text", i);
+    for (i = 0; i < (int)G_N_ELEMENTS(encodings); i++)
+        if (!g_ascii_strcasecmp(d->encoding, encodings[i].cs) && d->bom == encodings[i].bom)
+            set_radio(w, "ENC_0", i);
+    set_radio(w, "EOL_LF", (int)SSM(d, SCI_GETEOLMODE, 0, 0));
+    set_radio(w, "IndTabs", (int)SSM(d, SCI_GETUSETABS, 0, 0));
+    width = (int)(SSM(d, SCI_GETUSETABS, 0, 0) ? SSM(d, SCI_GETTABWIDTH, 0, 0) : SSM(d, SCI_GETINDENT, 0, 0));
+    if (width <= 0)
+        width = (int)SSM(d, SCI_GETTABWIDTH, 0, 0);
+    for (i = 0; i < (int)G_N_ELEMENTS(indent_widths); i++)
+        if (indent_widths[i] == width)
+            set_radio(w, "IndW2", width);
+    w->sync_guard--;
+}
+
+/* ---------------------------------------------------------------------
  * teclas que no son de ningún menú
  * ------------------------------------------------------------------ */
 
 static gboolean
 on_key_press(GtkWidget *win, GdkEventKey *ev, OwlWindow *w)
 {
-    guint mods = ev->state & gtk_accelerator_get_default_mod_mask();
+    guint      mods  = ev->state & gtk_accelerator_get_default_mod_mask();
+    GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(win));
+
+    /* En una caja de texto (la de buscar), la tecla es primero de ella:
+     * Ctrl+A, Ctrl+C, Supr… actúan ahí y no en el documento. Lo que la
+     * caja no usa (F3, Ctrl+H…) sigue a los atajos. */
+    if (focus && GTK_IS_EDITABLE(focus)) {
+        if (gtk_window_propagate_key_event(GTK_WINDOW(win), ev))
+            return TRUE;
+        /* deshacer y rehacer no tienen que tocar el documento desde ahí */
+        if ((mods == GDK_CONTROL_MASK || mods == (GDK_CONTROL_MASK | GDK_SHIFT_MASK)) &&
+            (ev->keyval == GDK_z || ev->keyval == GDK_Z || ev->keyval == GDK_y || ev->keyval == GDK_Y))
+            return TRUE;
+    }
 
     /* Alt+1…9: ir a esa pestaña */
     if (mods == GDK_MOD1_MASK && ev->keyval >= GDK_1 && ev->keyval <= GDK_9) {
@@ -1078,6 +1712,7 @@ owl_window_new(void)
         static const struct { const char *name; gboolean *val; } v[] = {
             { "LineNumbers", &prefs.line_numbers }, { "Wrap", &prefs.wrap },
             { "ShowEol", &prefs.show_eol }, { "ShowWs", &prefs.show_ws },
+            { "IndentGuides", &prefs.indent_guides }, { "Overview", &prefs.overview },
         };
         unsigned i;
         for (i = 0; i < G_N_ELEMENTS(v); i++) {
@@ -1091,6 +1726,7 @@ owl_window_new(void)
     gtk_ui_manager_insert_action_group(w->ui, w->actions, 0);
     if (!gtk_ui_manager_add_ui_from_string(w->ui, ui_xml, -1, &err))
         g_error("%s", err->message);
+    build_doc_menus(w);
     gtk_window_add_accel_group(GTK_WINDOW(w->win), gtk_ui_manager_get_accel_group(w->ui));
 
     vbox    = gtk_vbox_new(FALSE, 0);
@@ -1137,6 +1773,7 @@ owl_window_new(void)
     gtk_paned_pack2(GTK_PANED(w->paned), w->notebook, TRUE, TRUE);
     gtk_paned_set_position(GTK_PANED(w->paned), prefs.side_width);
     gtk_box_pack_start(GTK_BOX(vbox), w->paned, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), search_bar_new(w), FALSE, FALSE, 0);
 
     w->statusbar = gtk_statusbar_new();
     gtk_box_pack_start(GTK_BOX(vbox), w->statusbar, FALSE, FALSE, 0);

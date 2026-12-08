@@ -11,7 +11,7 @@
 # se recompila lo que cambia.
 
 APP      = owledit
-VERSION  = 0.1.0
+VERSION  = 0.3.1
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -39,7 +39,7 @@ SCI_CXXFLAGS = $(CXXFLAGS) -std=c++17 -w -DNDEBUG -DGTK -D_FILE_OFFSET_BITS=64 \
            $(shell pkg-config --cflags gtk+-2.0)
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/tbstyle.c src/window.c src/document.c src/dialogs.c src/prefs.c src/util.c
+SRC = src/main.c src/tbstyle.c src/window.c src/document.c src/edit.c src/filetypes.c src/search.c src/overview.c src/dialogs.c src/prefs.c src/util.c
 OBJ = $(SRC:.c=.o)
 HDR = src/owledit.h src/tbstyle.h
 
@@ -68,8 +68,12 @@ endif
 
 all: $(APP) translations
 
-$(APP): $(OBJ) $(SCI_LIB)
-	$(CXX) $(LDFLAGS) -o $@ $(OBJ) $(SCI_LIB) $(ALL_LIBS)
+$(APP): $(OBJ) src/loader.o $(SCI_LIB)
+	$(CXX) $(LDFLAGS) -o $@ $(OBJ) src/loader.o $(SCI_LIB) $(ALL_LIBS)
+
+# el puente en C++ para cargar archivos por partes (ILoader de Scintilla)
+src/loader.o: src/loader.cxx
+	$(CXX) $(CXXFLAGS) -std=c++17 -Wall -Iscintilla/include -c -o $@ $<
 
 src/%.o: src/%.c $(HDR)
 	$(CC) $(ALL_CFLAGS) -c -o $@ $<
@@ -154,7 +158,7 @@ uninstall:
 	fi
 
 clean:
-	rm -f $(OBJ) $(APP)
+	rm -f $(OBJ) src/loader.o $(APP)
 	rm -rf locale
 
 # también borra Scintilla ya compilada (la próxima vez tarda más)

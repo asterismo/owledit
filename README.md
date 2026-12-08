@@ -15,7 +15,7 @@ y se puede escribir en varias columnas a la vez.
 
 ## La familia
 
-Seis programas chicos y rápidos en C con GTK+ 2, con el mismo aspecto, el
+Siete programas chicos y rápidos en C con GTK+ 2, con el mismo aspecto, el
 mismo instalador y las mismas traducciones. Andan bien en máquinas viejas y
 en Slackware 15.0 de 32 bits. Los logos son del mismo juego, en estilo
 GNUstep / WindowMaker: cada animal, de perfil, con su objeto. En la barra
@@ -32,6 +32,7 @@ solo con íconos chicos (*Ver → Barra de herramientas compacta*, *Ctrl+Alt+H*)
 | <img src="https://raw.githubusercontent.com/asterismo/otternews/main/data/icons/hicolor/48x48/apps/otternews-logo.png" width="32" alt=""> | [**OtterNews**](https://github.com/asterismo/otternews) | grupos de noticias (Usenet/NNTP) leídos como un foro |
 | <img src="https://raw.githubusercontent.com/asterismo/crowfiler/main/data/icons/hicolor/48x48/apps/crowfiler-logo.png" width="32" alt=""> | [**CrowFiler**](https://github.com/asterismo/crowfiler) | archivos, a medio camino entre ROX-Filer y PCManFM |
 | <img src="https://raw.githubusercontent.com/asterismo/owledit/main/data/icons/hicolor/48x48/apps/owledit-logo.png" width="32" alt=""> | [**OwlEdit**](https://github.com/asterismo/owledit) | editor de texto al estilo Geany, con edición en varias columnas |
+| <img src="https://raw.githubusercontent.com/asterismo/dogreader/main/data/icons/hicolor/48x48/apps/dogreader-logo.png" width="32" alt=""> | [**DogReader**](https://github.com/asterismo/dogreader) | lector de PDF liviano, para leer y corregir con comentarios |
 
 Todos se compilan con `make`, se instalan con `make install` y traen
 SlackBuild; los que ya tienen `./install.sh` y `./uninstall.sh` los usan
@@ -39,12 +40,12 @@ igual.
 
 ## Estado
 
-**Versión 0.1.0: etapa 1 de 6.** Ya sirve para editar texto: abrir, guardar,
-pestañas, varias columnas, marcadores y deshacer sin límite. Faltan el
-resaltado de colores, buscar y reemplazar, las copias de seguridad y la
-terminal (ver *Plan*).
+**Versión 0.3.1: etapa 3 de 6.** Ya sirve para editar texto y código: abrir,
+guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
+reemplazar, marcadores y deshacer sin límite. Faltan las copias de
+seguridad y la terminal (ver *Plan*).
 
-## Qué hace (versión 0.1.0)
+## Qué hace (versión 0.3.1)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -58,6 +59,19 @@ terminal (ver *Plan*).
   - *Ctrl+Tab* / *Ctrl+Mayús+Tab* y *Ctrl+AvPág* / *Ctrl+RePág* para
     cambiar de documento; *Alt+1…9* para ir directo a uno.
   - Los documentos con cambios sin guardar se ven en rojo, con un `*`.
+- **Colores según el lenguaje** (al estilo de Geany: comentarios en rojo,
+  palabras clave en azul y negrita, textos en naranja, números en verde):
+  C, C++, Java, JavaScript, JSON, Python, shell, HTML (con JavaScript y PHP
+  adentro), XML, CSS, Markdown, Makefile, CMake, INI, YAML, TOML, SQL, Perl,
+  Lua, LaTeX, Rust, Fortran, Pascal, diff y traducciones de gettext.
+  - El tipo se reconoce por la extensión, por el nombre (`Makefile`,
+    `CMakeLists.txt`, `.bashrc`, `*.SlackBuild`…) o por la primera línea
+    (`#!/bin/sh`, `#!/usr/bin/env python3`, `<?xml`, `<!DOCTYPE html>`).
+  - Se cambia en *Documentos → Tipo de archivo*, o con *Ctrl+Mayús+T*,
+    que abre la lista al lado del cursor.
+  - Un «sin título» que se guarda como `algo.py` pasa a Python solo.
+  - El paréntesis, corchete o llave compañero del que está junto al
+    cursor se resalta en azul; si no tiene compañero, en rojo.
 - **Varias columnas a la vez**, como en Geany:
   - *Ctrl+arrastrar* con el mouse o *Alt+Mayús+flechas* eligen un
     rectángulo. (No es *Alt+arrastrar* porque en XFCE eso mueve la ventana.)
@@ -65,6 +79,63 @@ terminal (ver *Plan*).
     rectángulo**. La barra de estado dice cuántos cursores hay.
   - Si el rectángulo pasa el final de una línea corta, se completa con
     espacios.
+  - **Agregar cursores** arriba o abajo, en la misma columna
+    (*Ctrl+Mayús+↑* / *Ctrl+Mayús+↓*). *Esc* deja uno solo.
+  - **Pegar una línea en todos los cursores**: copiás una línea (con o sin
+    su salto de línea), elegís un rectángulo de varias líneas o ponés varios
+    cursores, y *Ctrl+V* la pega en cada uno. Lo copiado de un rectángulo se
+    pega línea por línea.
+- **Buscar y reemplazar**, en una barra abajo (como en Firefox), sin
+  ventanas que tapen el texto:
+  - *Ctrl+F* abre la barra para buscar; si había algo elegido en el texto,
+    eso es lo que busca. Busca mientras escribís; la caja se pone roja si
+    no hay nada.
+  - *Enter* / *F3* va a la siguiente; *Mayús+Enter* / *Mayús+F3*, a la
+    anterior. Al llegar al final sigue desde el principio y lo avisa en la
+    barra de estado.
+  - **Todas las coincidencias quedan resaltadas** en amarillo, y la barra
+    dice cuántas hay y en cuál estás («3 de 8»).
+  - Opciones, con *Alt* y la letra subrayada: **mayúsculas y minúsculas**,
+    **palabra entera**, **expresión regular** (PCRE, la de GLib) y **en
+    todos los documentos** (sigue en la pestaña siguiente).
+  - *Ctrl+H* agrega la fila de **reemplazo**: *Enter* reemplaza la
+    coincidencia elegida y va a la siguiente; **Reemplazar todo**
+    (*Ctrl+Mayús+H* o *Ctrl+Enter*) las cambia todas de una vez, y se
+    deshace de una vez.
+  - Con expresiones regulares, `\1`, `\2`… en el reemplazo son los grupos
+    entre paréntesis (por ejemplo, `(\w+)@(\w+)` → `\2: \1`).
+  - **En la selección**: si al apretar *Ctrl+H* hay varias líneas
+    elegidas, se reemplaza solo ahí. El rango queda marcado en celeste y no
+    se pierde mientras buscás.
+  - *Ctrl+Mayús+F* busca (y reemplaza) en todos los documentos abiertos.
+  - *Ctrl+F3* busca la palabra donde está el cursor.
+  - **Resaltar todo** (*Ctrl+Mayús+A*): marca todas las apariciones de la
+    palabra del cursor (o de lo elegido) sin moverse ni abrir la barra.
+  - *Esc* cierra la barra o apaga el resaltado.
+- **Marcas junto a la barra de desplazamiento**: una franja angosta, a la
+  altura de la barra, muestra dónde están las coincidencias (naranja), los
+  marcadores (azul) y la línea del cursor. Un clic en la franja lleva a ese
+  lugar del archivo. Se apaga con *Ver → Marcas junto a la barra de
+  desplazamiento* (*Ctrl+Mayús+O*).
+- **Herramientas de edición** (*Editar*), todas con atajo:
+  - **Comentar o descomentar** las líneas elegidas (*Ctrl+E*, como en
+    Geany), con `//`, `#`, `--`, `%`… según el lenguaje; en HTML, XML,
+    CSS y Markdown, con `<!-- -->` o `/* */`.
+  - *Editar → Líneas*: **duplicar** (*Ctrl+D*), **borrar** (*Ctrl+K*),
+    **subir** y **bajar** (*Alt+↑* / *Alt+↓*) y **unir** (*Ctrl+J*, deja un
+    solo espacio entre las partes).
+  - **Aumentar y reducir la sangría** (*Ctrl+I* / *Ctrl+Mayús+I*, o *Tab*
+    / *Mayús+Tab* con varias líneas elegidas).
+  - **MAYÚSCULAS** y **minúsculas** (*Ctrl+Mayús+U* / *Ctrl+U*), de la
+    selección o, si no hay, de la palabra donde está el cursor.
+- **Sangría**:
+  - Al abrir, OwlEdit mira si el archivo usa tabulaciones o espacios, y de
+    a cuántos; si no tiene sangrías, usa lo habitual del lenguaje (Python
+    y Rust 4 espacios, YAML 2, Makefile tabulaciones).
+  - Al apretar *Enter*, la línea nueva arranca con la sangría de la de
+    arriba; después de `{` (o de `:` en Python), un nivel más.
+  - Se cambia en *Documentos → Sangría* (tabulaciones o espacios, ancho
+    2, 3, 4 u 8). La barra de estado la muestra.
 - **Deshacer sin límite** (*Ctrl+Z*, *Ctrl+Y* o *Ctrl+Mayús+Z* para
   rehacer). **Guardar no borra el historial**: se puede seguir deshaciendo
   más atrás de lo guardado. *Recargar* (*Ctrl+R*) también se puede deshacer.
@@ -80,6 +151,9 @@ terminal (ver *Plan*).
     flechita donde se partieron.
   - **Mostrar el fin de línea** (*Ctrl+Mayús+E*): `LF`, `CRLF` o `CR`.
   - **Mostrar espacios y tabulaciones** (*Ctrl+Mayús+B*).
+  - **Guías de sangría** (*Ctrl+Mayús+G*): líneas verticales en cada nivel.
+  - **Fuente** (*F8*): cualquier fuente instalada, con su tamaño y estilo,
+    para todos los documentos.
   - Agrandar y achicar la letra (*Ctrl*+`+`, *Ctrl*+`-`, *Ctrl+0* o
     *Ctrl+rueda*) y pantalla completa (*F11*).
 - **Codificación**: lee UTF-8 (con o sin BOM), UTF-16 con BOM y, si el
@@ -88,6 +162,15 @@ terminal (ver *Plan*).
   línea** que tenía el archivo. Si escribís un carácter que la codificación
   vieja no tiene (por ejemplo `→` en un archivo Latin-1), pregunta si
   guardarlo en UTF-8.
+  - *Documentos → Codificación* elige con qué codificación se guarda
+    (UTF-8, UTF-8 con BOM, Windows-1252, ISO-8859-1, ISO-8859-15, UTF-16).
+  - Si OwlEdit adivinó mal (por ejemplo, un archivo ISO-8859-15 leído como
+    Windows-1252, donde el `€` sale distinto), se elige la codificación
+    correcta y *Volver a leer con esta codificación* (*Ctrl+Mayús+R*) lo
+    relee del disco así. Se puede deshacer.
+  - *Documentos → Fin de línea* convierte todo el texto a LF (Linux), CRLF
+    (Windows) o CR; también se puede deshacer.
+  - *Recargar* (*Ctrl+R*) vuelve a leer con la misma codificación.
 - **Guardado seguro**: se escribe a un archivo temporal en la misma carpeta,
   se fuerza al disco y recién ahí se renombra encima del original. Si se
   corta la luz mientras guarda, queda el archivo viejo entero o el nuevo
@@ -107,15 +190,35 @@ terminal (ver *Plan*).
   con los atajos.
 - **Liviano**: unos 30 MB de memoria con un archivo de 1 MB y dos más
   abiertos; el programa instalado pesa 1,5 MB.
-- Recuerda el tamaño de la ventana, dónde van las pestañas y las opciones
-  de *Ver* en `~/.config/owledit/owledit.conf`. La letra se cambia ahí con
-  `font=Monospace 10` (en la etapa 5 va a haber un diálogo).
+- **Archivos grandes** (logs de cientos de MB): desde 50 MB, OwlEdit los
+  lee por partes directo al editor, sin una copia intermedia y sin colores,
+  así ocupan en memoria apenas más que en el disco.
+  - Un log de 700 MB (7,3 millones de líneas) abre en unos 2 segundos y
+    usa unos 820 MB; antes usaba 1,5 GB, con picos de 2,2 GB.
+  - Mientras abre aparece una barra de progreso con *Cancelar*.
+  - Si el archivo no entra en la memoria libre, pregunta antes de abrirlo
+    (para no mandar la PC a la swap). En sistemas de 32 bits abre hasta
+    1,5 GB.
+  - Se puede editar, buscar (al apretar *Enter*), reemplazar y guardar como
+    siempre. El guardado escribe directo, sin copias, también si hay que
+    convertir a otra codificación. El resaltado de coincidencias es solo de
+    lo que está en pantalla, y no hay ajuste de línea.
+- Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
+  opciones de *Ver* en `~/.config/owledit/owledit.conf`.
+
+<p align="center"><img src="data/screenshots/buscar.png" alt="Buscando: las coincidencias resaltadas y marcadas junto a la barra de desplazamiento" width="640"></p>
+
+<p align="center"><img src="data/screenshots/reemplazar.png" alt="Reemplazar en la selección" width="640"></p>
 
 <p align="center"><img src="data/screenshots/panel.png" alt="Las pestañas en el panel lateral" width="640"></p>
 
-| Varias columnas | Marcadores y espacios visibles | Atajos (F1) |
-|---|---|---|
-| <img src="data/screenshots/columnas.png" width="260" alt="Escribiendo en ocho líneas a la vez"> | <img src="data/screenshots/marcadores.png" width="260" alt="Dos marcadores y los espacios visibles"> | <img src="data/screenshots/atajos.png" width="260" alt="La lista de atajos"> |
+| Varias columnas | Marcadores y guías de sangría |
+|---|---|
+| <img src="data/screenshots/columnas.png" width="320" alt="Escribiendo en ocho líneas a la vez"> | <img src="data/screenshots/marcadores.png" width="320" alt="Dos marcadores, espacios visibles y guías de sangría"> |
+
+| Tipo de archivo (Ctrl+Mayús+T) | Atajos (F1) |
+|---|---|
+| <img src="data/screenshots/tipos.png" width="320" alt="La lista de tipos de archivo junto al cursor"> | <img src="data/screenshots/atajos.png" width="320" alt="La lista de atajos"> |
 
 ## Dependencias
 
@@ -178,7 +281,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.1.0.tar.gz` en `slackbuild/`.
+`owledit-0.3.1.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -234,15 +337,26 @@ y los `.po`.
 | `Ctrl+Z` | Deshacer | `Ctrl+Y`, `Ctrl+Mayús+Z` | Rehacer |
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cortar / copiar / pegar | `Ctrl+A` | Seleccionar todo |
 | `Ctrl+arrastrar`, `Alt+Mayús+flechas` | Elegir varias columnas | `Insert` | Sobrescribir |
+| `Ctrl+Mayús+↑` / `Ctrl+Mayús+↓` | Agregar un cursor arriba / abajo | `Esc` | Volver a un solo cursor |
+| `Ctrl+F` | Buscar | `F3` / `Mayús+F3` | Siguiente / anterior |
+| `Ctrl+H` | Reemplazar | `Ctrl+Mayús+H` | Reemplazar todo |
+| `Ctrl+F3` | Buscar la palabra del cursor | `Ctrl+Mayús+A` | Resaltar todo |
+| `Ctrl+Mayús+F` | Buscar en todos los documentos | `Esc` | Cerrar la barra o apagar el resaltado |
+| `Enter` / `Mayús+Enter` (en la barra) | Siguiente / anterior | `Ctrl+Enter` (en «Reemplazar con») | Reemplazar todo |
+| `Alt+M`, `Alt+P`, `Alt+X`, `Alt+T`, `Alt+L` | Opciones de la barra | `Ctrl+Mayús+O` | Marcas junto a la barra de desplazamiento |
 | `Ctrl+L` | Ir a la línea | `Ctrl+M` | Poner o sacar un marcador |
 | `Ctrl+.` / `Ctrl+,` | Marcador siguiente / anterior | `Ctrl+Mayús+M` | Borrar los marcadores |
-| `Ctrl+D` | Duplicar la línea o la selección | `Ctrl+Mayús+L` | Borrar la línea |
-| `Ctrl+T` | Cambiar la línea con la de arriba | `Ctrl+U` | Pasar a minúsculas |
-| `Ctrl+Retroceso` / `Ctrl+Supr` | Borrar la palabra anterior / siguiente | | |
+| `Ctrl+E` | Comentar o descomentar | `Ctrl+D` | Duplicar la línea o la selección |
+| `Ctrl+K` | Borrar la línea | `Alt+↑` / `Alt+↓` | Subir / bajar las líneas |
+| `Ctrl+J` | Unir líneas | `Ctrl+T` | Cambiar la línea con la de arriba |
+| `Ctrl+I` / `Ctrl+Mayús+I` | Aumentar / reducir la sangría | `Tab` / `Mayús+Tab` | Sangrar las líneas elegidas |
+| `Ctrl+Mayús+U` / `Ctrl+U` | MAYÚSCULAS / minúsculas | `Ctrl+Retroceso` / `Ctrl+Supr` | Borrar la palabra anterior / siguiente |
+| `Ctrl+Mayús+T` | Elegir el tipo de archivo | `Ctrl+Mayús+R` | Volver a leer con la codificación elegida |
 | `F9` | Pestañas en el panel lateral | `Ctrl+F9` | Ir a la lista de documentos |
 | `Ctrl+Alt+H` | Barra de herramientas compacta | | |
 | `Ctrl+Mayús+N` | Números de línea | `Alt+Z` | Ajustar las líneas largas |
 | `Ctrl+Mayús+E` | Mostrar fin de línea | `Ctrl+Mayús+B` | Mostrar espacios y tabulaciones |
+| `Ctrl+Mayús+G` | Guías de sangría | `F8` | Fuente |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Agrandar / achicar / normal | `F11` | Pantalla completa |
 | `Ctrl+Tab`, `Ctrl+AvPág` | Documento siguiente | `Ctrl+Mayús+Tab`, `Ctrl+RePág` | Documento anterior |
 | `Alt+1…9` | Ir al documento | `Supr` (en la lista) | Cerrar el documento |
@@ -263,18 +377,19 @@ owledit nuevo.txt             # si no existe, se crea al guardar
    panel lateral, abrir y guardar (codificación y fin de línea del archivo,
    guardado seguro), varias columnas, deshacer sin límite, marcadores, ir a
    la línea, opciones de *Ver*, atajos (*F1*)~~ ✔
-2. Resaltado de colores según el tipo de archivo (C/C++, Python, shell,
-   HTML/CSS/JS, Markdown, Makefile y más) y más edición: sangría,
-   comentar líneas, mover líneas, mayúsculas, cambiar la codificación y el
-   fin de línea
-3. Buscar y reemplazar: barra rápida y diálogo; mayúsculas/minúsculas,
-   palabra entera, expresiones regulares; reemplazar todo, también en la
-   selección o en todos los documentos
+2. ~~Colores según el lenguaje, comentar, mover, unir y duplicar líneas,
+   sangría (detectada y automática), mayúsculas, agregar cursores, pegar una
+   línea en varios cursores, codificación y fin de línea desde el menú,
+   fuente~~ ✔
+3. ~~Buscar y reemplazar en una barra: mayúsculas, palabra entera,
+   expresiones regulares, en la selección o en todos los documentos;
+   resaltar todo; marcas junto a la barra de desplazamiento~~ ✔
 4. Copias de seguridad cada pocos segundos en `~/.cache/owledit/` y
    recuperación después de un cierre inesperado o un corte de luz; aviso si
    el archivo cambió en el disco
-5. Terminal abajo con *F4* (como en CrowFiler), preferencias, recordar los
-   documentos abiertos y archivos recientes
+5. Terminal abajo con *F4* (como en CrowFiler), preferencias (interlineado,
+   colores claros u oscuros, sangría por defecto), recordar los documentos
+   abiertos y archivos recientes
 6. Pulido y versión 1.0
 
 ## Estructura
@@ -293,8 +408,14 @@ src/window.c    ventana: menús y atajos, pestañas y panel lateral, barra de
                 estado, marcadores, abrir, guardar y cerrar
 src/document.c  un documento: Scintilla, codificación y fin de línea, leer y
                 guardar
+src/filetypes.c tipos de archivo: lexer, palabras clave, comentarios, colores
+                y cómo se reconocen
+src/edit.c      comentar, mover y unir líneas, cursores, sangría, paréntesis,
+                mayúsculas, pegar en varias líneas
+src/search.c    buscar y reemplazar: la barra, GRegex, resaltar todo
+src/overview.c  la franja con marcas junto a la barra de desplazamiento
 src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
-                preguntas
+                fuente, preguntas
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
 src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ```
@@ -302,7 +423,7 @@ src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ## Ícono
 
 Hay dos dibujos, los dos en `data/icons/make_icons.py`, el mismo archivo en
-los seis programas de la familia, así todos siguen siendo del mismo juego
+los siete programas de la familia, así todos siguen siendo del mismo juego
 (estilo GNUstep / WindowMaker: luz arriba a la izquierda, sombra suave y
 contorno fino):
 
@@ -316,7 +437,7 @@ contorno fino):
 Para retocarlos se edita ese archivo y se corre `make icons`.
 Necesita `rsvg-convert` (librsvg, serie l de Slackware; `librsvg2-bin` en
 Debian/Ubuntu). `python3 data/icons/make_icons.py --hoja logos.png` dibuja
-los seis juntos, íconos y logos.
+los siete juntos, íconos y logos.
 
 ## Licencia
 

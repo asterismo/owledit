@@ -17,8 +17,8 @@
 #include <glib/gstdio.h>
 #include "owledit.h"
 
-static gboolean
-write_all(int fd, const char *data, gsize len)
+gboolean
+util_write_all(int fd, const char *data, gsize len)
 {
     while (len > 0) {
         ssize_t n = write(fd, data, len > 1048576 ? 1048576 : len);
@@ -44,15 +44,44 @@ set_errno_error(GError **err, int e, const char *what, const char *path)
 
 /* Escribe directo sobre el archivo (cuando no se puede hacer un temporal
  * al lado, o para no romper enlaces duros). */
+/* lo que escribe el contenido: un bloque de memoria (o lo que quiera
+ * quien guarda, como Scintilla con otra codificación, por partes) */
+typedef struct { const char *data; gsize len; } Block;
+
 static gboolean
-write_in_place(const char *path, const char *data, gsize len, GError **err)
+write_block(int fd, gpointer p, GError **err)
+{
+    Block *b = p;
+    return util_write_all(fd, b->data, b->len);
+}
+
+/* corre el que escribe; si falla sin decir por qué, es un error del sistema */
+static gboolean
+run_writer(int fd, OwlWriteFn fn, gpointer data, const char *path, GError **err)
+{
+    GError *e = NULL;
+    if (fn(fd, data, &e))
+        return TRUE;
+    if (e)
+        g_propagate_error(err, e);
+    else
+        set_errno_error(err, errno, _("Could not write"), path);
+    return FALSE;
+}
+
+static gboolean
+write_in_place(const char *path, OwlWriteFn fn, gpointer data, GError **err)
 {
     int fd = g_open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0) {
         set_errno_error(err, errno, _("Could not write"), path);
         return FALSE;
     }
-    if (!write_all(fd, data, len) || fsync(fd) != 0) {
+    if (!run_writer(fd, fn, data, path, err)) {
+        close(fd);
+        return FALSE;
+    }
+    if (fsync(fd) != 0) {
         int e = errno;
         close(fd);
         set_errno_error(err, e, _("Could not write"), path);
@@ -71,6 +100,13 @@ write_in_place(const char *path, const char *data, gsize len, GError **err)
  * archivo viejo entero o el nuevo entero, nunca uno a medias. */
 gboolean
 util_write_atomic(const char *path, const char *data, gsize len, GError **err)
+{
+    Block b = { data, len };
+    return util_write_atomic_with(path, write_block, &b, err);
+}
+
+gboolean
+util_write_atomic_with(const char *path, OwlWriteFn fn, gpointer data, GError **err)
 {
     char        real[PATH_MAX];
     const char *target = path;
@@ -94,7 +130,7 @@ util_write_atomic(const char *path, const char *data, gsize len, GError **err)
      * de otro usuario (y nos deja escribir), renombrar nos haría dueños:
      * en esos dos casos se escribe encima */
     if (exists && (st.st_nlink > 1 || st.st_uid != geteuid()))
-        return write_in_place(target, data, len, err);
+        return write_in_place(target, fn, data, err);
 
     if (exists) {
         mode = st.st_mode & 07777;
@@ -114,14 +150,20 @@ util_write_atomic(const char *path, const char *data, gsize len, GError **err)
         /* carpeta sin permiso de escritura pero archivo escribible */
         if ((e == EACCES || e == EPERM || e == EROFS) && exists && access(target, W_OK) == 0) {
             g_free(dir);
-            return write_in_place(target, data, len, err);
+            return write_in_place(target, fn, data, err);
         }
         set_errno_error(err, e, _("Could not write in"), dir);
         g_free(dir);
         return FALSE;
     }
 
-    if (!write_all(fd, data, len) || fsync(fd) != 0) {
+    if (!run_writer(fd, fn, data, target, err)) {
+        close(fd);
+        g_unlink(tmp);
+        g_free(tmp); g_free(base); g_free(dir);
+        return FALSE;
+    }
+    if (fsync(fd) != 0) {
         int e = errno;
         close(fd);
         g_unlink(tmp);

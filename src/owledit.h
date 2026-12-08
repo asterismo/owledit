@@ -28,16 +28,35 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.1.0"
+#define OWL_VERSION "0.3.1"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
 typedef struct _OwlDoc    OwlDoc;
+typedef struct _OwlSearch OwlSearch;
+
+/* ---- tipos de archivo (filetypes.c) -------------------------------- */
+#define OWL_FT_KEYWORD_SETS 9
+typedef struct {
+    const char *id;               /* para la configuración */
+    const char *name;             /* para mostrar (algunos se traducen) */
+    const char *lexer;            /* nombre del lexer de Lexilla */
+    const char *keywords[OWL_FT_KEYWORD_SETS];
+    const void *styles;           /* tabla de estilos -> clase de color */
+    const char *comment_line;     /* «//», «#»… o NULL */
+    const char *comment_open, *comment_close;   /* apertura y cierre de bloque, o NULL */
+    int         indent;           /* 0: lo de siempre; >0: espacios; -1: tabulaciones */
+    const char *exts;             /* «c;h» */
+    const char *names;            /* nombres enteros: «Makefile;GNUmakefile» */
+    const char *shebangs;         /* programas de «#!»: «python» */
+} OwlFileType;
 
 /* ---- un documento: una pestaña con su Scintilla ------------------- */
 struct _OwlDoc {
     OwlWindow  *win;
-    GtkWidget  *sci;          /* ScintillaObject, la página del cuaderno */
+    GtkWidget  *sci;          /* ScintillaObject */
+    GtkWidget  *page;         /* la página del cuaderno: Scintilla + la franja */
+    GtkWidget  *overview;     /* franja con marcas junto a la barra (overview.c) */
     GtkWidget  *tab;          /* etiqueta de la pestaña (caja con evento) */
     GtkWidget  *tab_label;
     char       *path;         /* NULL si todavía no se guardó (bytes del disco) */
@@ -49,6 +68,10 @@ struct _OwlDoc {
     gboolean    readonly;     /* el archivo no se puede escribir */
     int         untitled;     /* número de «sin título N» (0 si tiene archivo) */
     int         margin_digits;
+    const OwlFileType *ft;
+    gboolean    sci_modified;     /* según el punto de guardado de Scintilla */
+    gboolean    meta_changed;     /* cambió la codificación (hay que guardar) */
+    gboolean    large;            /* archivo grande: sin colores, leído por partes */
 };
 
 /* ---- la ventana --------------------------------------------------- */
@@ -65,6 +88,10 @@ struct _OwlWindow {
     gboolean        fullscreen;
     int             side_guard;   /* evita ecos entre lista y cuaderno */
     gboolean        quitting;
+    int             sync_guard;   /* al reflejar el documento en los menús */
+    OwlSearch      *search;       /* la barra de buscar y reemplazar */
+    guint           flash_id;
+    char           *flash_msg;
     int             next_untitled;
     char           *last_dir;     /* última carpeta de abrir/guardar */
 };
@@ -86,6 +113,8 @@ typedef struct {
     gboolean wrap;           /* Ver: ajustar las líneas largas */
     gboolean show_eol;       /* Ver: fin de línea visible */
     gboolean show_ws;        /* Ver: espacios y tabulaciones visibles */
+    gboolean indent_guides;  /* Ver: guías de sangría */
+    gboolean overview;       /* Ver: marcas junto a la barra de desplazamiento */
 } OwlPrefs;
 
 extern OwlPrefs prefs;
@@ -101,6 +130,9 @@ OwlDoc    *owl_window_open(OwlWindow *w, const char *path, gboolean focus);
 void       owl_window_add_doc(OwlWindow *w, OwlDoc *d, gboolean focus);
 void       owl_window_doc_changed(OwlWindow *w, OwlDoc *d);   /* nombre/estado */
 void       owl_window_update_status(OwlWindow *w);
+void       owl_window_sync_menus(OwlWindow *w);
+void       owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev);
+void       owl_window_flash(OwlWindow *w, const char *msg);   /* aviso unos segundos en la barra de estado */   /* tipo, codificación… del documento actual */
 gboolean   owl_window_close_doc(OwlWindow *w, OwlDoc *d);    /* FALSE si se canceló */
 void       owl_window_quit(OwlWindow *w);
 
@@ -108,6 +140,17 @@ void       owl_window_quit(OwlWindow *w);
 OwlDoc  *doc_new(OwlWindow *w);
 void     doc_free(OwlDoc *d);
 gboolean doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err);
+gboolean doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gboolean bom, GError **err);
+
+/* Archivos grandes (desde 50 MB): se leen por partes directo a Scintilla,
+ * sin copia intermedia ni colores. El progreso se informa con este gancho
+ * (lo pone la ventana); si devuelve FALSE, se cancela la carga. */
+#ifndef OWL_LARGE_FILE        /* se puede cambiar al compilar, para probar */
+#define OWL_LARGE_FILE ((goffset)50 * 1024 * 1024)
+#endif
+typedef gboolean (*OwlProgress)(double fraction, gpointer data);
+void     doc_set_progress_hook(OwlProgress cb, gpointer data);
+enum { OWL_DOC_ERROR_CANCELLED = 10, OWL_DOC_ERROR_TOO_BIG };
 gboolean doc_save(OwlDoc *d, const char *path, GError **err);
 
 /* error de doc_save cuando el texto no entra en la codificación del archivo */
@@ -115,7 +158,8 @@ gboolean doc_save(OwlDoc *d, const char *path, GError **err);
 enum { OWL_DOC_ERROR_ENCODING };
 GQuark   owl_doc_error_quark(void);
 void     doc_set_path(OwlDoc *d, const char *path);
-gboolean doc_is_pristine(OwlDoc *d);       /* sin título, vacío y sin cambios */
+gboolean doc_is_pristine(OwlDoc *d);
+void     doc_detect(OwlDoc *d);       /* sin título, vacío y sin cambios */
 gboolean doc_same_file(OwlDoc *d, const char *path);
 const char *doc_eol_name(OwlDoc *d);
 const char *doc_encoding_label(OwlDoc *d);
@@ -124,6 +168,44 @@ void     doc_apply_view(OwlDoc *d);      /* opciones de Ver de prefs */
 sptr_t   doc_send(OwlDoc *d, unsigned int msg, uptr_t wp, sptr_t lp);
 #define SSM(d, m, w, l) doc_send((d), (m), (uptr_t)(w), (sptr_t)(l))
 
+/* ---- filetypes.c --------------------------------------------------- */
+int                ft_count(void);
+const OwlFileType *ft_nth(int i);
+const OwlFileType *ft_by_id(const char *id);
+const OwlFileType *ft_detect(const char *path, const char *first_line);
+const char        *ft_name(const OwlFileType *ft);
+void               ft_apply(OwlDoc *d, const OwlFileType *ft);
+void               ft_apply_styles(OwlDoc *d);
+
+/* ---- edit.c (herramientas de edición) ------------------------------ */
+void edit_toggle_comment(OwlDoc *d);
+void edit_move_lines(OwlDoc *d, int dir);
+void edit_add_caret(OwlDoc *d, int dir);
+void edit_detect_indent(OwlDoc *d);
+void edit_auto_indent(OwlDoc *d, int ch);
+void edit_brace_match(OwlDoc *d);
+void edit_set_eol(OwlDoc *d, int mode);
+void edit_change_case(OwlDoc *d, gboolean upper);
+void edit_indent(OwlDoc *d, int dir);
+void edit_join_lines(OwlDoc *d);
+void edit_paste(OwlDoc *d);
+
+/* ---- overview.c ---------------------------------------------------- */
+GtkWidget *overview_new(OwlDoc *d);
+void       overview_update(OwlDoc *d);
+
+/* ---- search.c ------------------------------------------------------ */
+GtkWidget *search_bar_new(OwlWindow *w);
+void       search_show(OwlWindow *w, gboolean replace, gboolean alldocs);
+void       search_hide(OwlWindow *w);
+gboolean   search_next(OwlWindow *w, int dir);
+void       search_word_at_caret(OwlWindow *w);
+void       search_mark_all(OwlWindow *w);
+void       search_replace_all(OwlWindow *w);
+void       search_refresh_later(OwlWindow *w);
+void       search_clear_marks(OwlWindow *w);
+gboolean   search_marks_on(OwlWindow *w);
+
 /* ---- dialogs.c ---------------------------------------------------- */
 void     dialog_about(OwlWindow *w);
 void     dialog_shortcuts(OwlWindow *w);
@@ -131,12 +213,16 @@ GSList  *dialog_open_files(OwlWindow *w);              /* rutas; g_slist_free_fu
 char    *dialog_save_as(OwlWindow *w, OwlDoc *d);
 int      dialog_ask_save(OwlWindow *w, OwlDoc *d);     /* GTK_RESPONSE_* */
 gboolean dialog_goto_line(OwlWindow *w, OwlDoc *d);
+gboolean dialog_font(OwlWindow *w);
 void     dialog_error(OwlWindow *w, const char *primary, const char *secondary);
 gboolean dialog_confirm(OwlWindow *w, const char *primary, const char *secondary,
                         const char *ok_label, const char *ok_stock);
 
 /* ---- util.c ------------------------------------------------------- */
 gboolean util_write_atomic(const char *path, const char *data, gsize len, GError **err);
+typedef gboolean (*OwlWriteFn)(int fd, gpointer data, GError **err);
+gboolean util_write_atomic_with(const char *path, OwlWriteFn fn, gpointer data, GError **err);
+gboolean util_write_all(int fd, const char *data, gsize len);
 char    *util_display_dir(const char *path);           /* «~/algo» en UTF-8 */
 char    *util_display_name(const char *path);
 
