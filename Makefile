@@ -11,7 +11,7 @@
 # se recompila lo que cambia.
 
 APP      = owledit
-VERSION  = 0.3.0
+VERSION  = 0.3.1
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -68,8 +68,12 @@ endif
 
 all: $(APP) translations
 
-$(APP): $(OBJ) $(SCI_LIB)
-	$(CXX) $(LDFLAGS) -o $@ $(OBJ) $(SCI_LIB) $(ALL_LIBS)
+$(APP): $(OBJ) src/loader.o $(SCI_LIB)
+	$(CXX) $(LDFLAGS) -o $@ $(OBJ) src/loader.o $(SCI_LIB) $(ALL_LIBS)
+
+# el puente en C++ para cargar archivos por partes (ILoader de Scintilla)
+src/loader.o: src/loader.cxx
+	$(CXX) $(CXXFLAGS) -std=c++17 -Wall -Iscintilla/include -c -o $@ $<
 
 src/%.o: src/%.c $(HDR)
 	$(CC) $(ALL_CFLAGS) -c -o $@ $<
@@ -154,7 +158,7 @@ uninstall:
 	fi
 
 clean:
-	rm -f $(OBJ) $(APP)
+	rm -f $(OBJ) src/loader.o $(APP)
 	rm -rf locale
 
 # también borra Scintilla ya compilada (la próxima vez tarda más)

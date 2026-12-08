@@ -606,8 +606,10 @@ ft_apply(OwlDoc *d, const OwlFileType *ft)
 {
     int i;
 
+    if (d->large)                 /* archivos grandes: sin colores */
+        ft = ft_by_id("text");
     d->ft = ft;
-    SSM(d, SCI_SETILEXER, 0, CreateLexer(ft->lexer));
+    SSM(d, SCI_SETILEXER, 0, d->large ? NULL : CreateLexer(ft->lexer));
     for (i = 0; i < OWL_FT_KEYWORD_SETS; i++)
         SSM(d, SCI_SETKEYWORDS, i, ft->keywords[i] ? ft->keywords[i] : "");
     /* sin marcar en gris el código de los #if que no corren: confunde */

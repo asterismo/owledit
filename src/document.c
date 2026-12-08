@@ -7,6 +7,8 @@
  * Free Software Foundation, versión 3 o (a tu elección) cualquier
  * versión posterior. Se distribuye SIN NINGUNA GARANTÍA. Ver COPYING.
  */
+#include <errno.h>
+#include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -70,7 +72,8 @@ doc_apply_font(OwlDoc *d)
 void
 doc_apply_view(OwlDoc *d)
 {
-    SSM(d, SCI_SETWRAPMODE, prefs.wrap ? SC_WRAP_WORD : SC_WRAP_NONE, 0);
+    /* en archivos grandes, sin ajuste de línea: obligaría a medir todo */
+    SSM(d, SCI_SETWRAPMODE, prefs.wrap && !d->large ? SC_WRAP_WORD : SC_WRAP_NONE, 0);
     SSM(d, SCI_SETVIEWEOL, prefs.show_eol, 0);
     SSM(d, SCI_SETVIEWWS, prefs.show_ws ? SCWS_VISIBLEALWAYS : SCWS_INVISIBLE, 0);
     SSM(d, SCI_SETINDENTATIONGUIDES, prefs.indent_guides ? SC_IV_LOOKBOTH : SC_IV_NONE, 0);
@@ -375,6 +378,286 @@ forced_utf8(OwlDoc *d, char *buf, gsize len, const char *enc, gboolean bom, gsiz
     return u;
 }
 
+/* ---------------------------------------------------------------------
+ * archivos grandes: leer por partes
+ * ------------------------------------------------------------------ */
+
+#define CHUNK      ((gsize)4 * 1024 * 1024)
+/* lugar libre que se deja al final para editar sin que Scintilla tenga
+ * que agrandar (y copiar) el bloque entero */
+#define EDIT_SLACK ((gsize)16 * 1024 * 1024)
+
+/* funciones de loader.cxx */
+int   owl_loader_add(void *loader, const char *data, ptrdiff_t length);
+void *owl_loader_finish(void *loader);
+void  owl_loader_release(void *loader);
+
+static OwlProgress progress_cb;
+static gpointer    progress_data;
+
+void
+doc_set_progress_hook(OwlProgress cb, gpointer data)
+{
+    progress_cb = cb;
+    progress_data = data;
+}
+
+/* Cuántos bytes del principio de p son caracteres UTF-8 completos; lo que
+ * queda es un carácter cortado por el tramo (se junta con el siguiente).
+ * -1 si hay algo que no es UTF-8. Los bytes nulos valen. */
+static gssize
+utf8_complete(const guchar *p, gsize len, gboolean at_end)
+{
+    gsize i = 0;
+
+    while (i < len) {
+        guchar c = p[i];
+        int    need, k;
+        if (c < 0x80) {
+            i++;
+            continue;
+        }
+        if (c >= 0xC2 && c <= 0xDF)
+            need = 1;
+        else if (c >= 0xE0 && c <= 0xEF)
+            need = 2;
+        else if (c >= 0xF0 && c <= 0xF4)
+            need = 3;
+        else
+            return -1;
+        for (k = 1; k <= need; k++) {
+            if (i + k >= len)
+                return at_end ? -1 : (gssize)i;     /* cortado: sigue en el próximo tramo */
+            if ((p[i + k] & 0xC0) != 0x80)
+                return -1;
+        }
+        i += (gsize)need + 1;
+    }
+    return (gssize)i;
+}
+
+typedef enum { LOAD_OK, LOAD_NOT_UTF8, LOAD_BAD_BYTES, LOAD_FAILED } LoadResult;
+
+/* Lee fd (desde skip) y lo pasa a un documento nuevo de Scintilla. Con enc
+ * NULL, el archivo tiene que ser UTF-8 (si no, LOAD_NOT_UTF8); con enc, se
+ * convierte por partes. */
+static LoadResult
+load_stream(int fd, goffset size, gsize skip, const char *enc, void **out_doc, int *eol, GError **err)
+{
+    void    *loader;
+    guchar  *buf = g_malloc(CHUNK + 8);
+    gsize    carry = 0, out_cap = CHUNK * 3 + 16;
+    char    *out = enc ? g_malloc(out_cap) : NULL;
+    GIConv   cd = (GIConv)-1;
+    goffset  done = (goffset)skip;
+    gboolean first = TRUE;
+    LoadResult res = LOAD_OK;
+    gsize    hint = (gsize)size + EDIT_SLACK;
+
+    if (enc) {
+        cd = g_iconv_open("UTF-8", enc);
+        if (cd == (GIConv)-1) {
+            g_set_error(err, G_CONVERT_ERROR, G_CONVERT_ERROR_NO_CONVERSION,
+                        _("Conversion from %s is not supported"), enc);
+            g_free(buf);
+            g_free(out);
+            return LOAD_FAILED;
+        }
+        hint = hint + (gsize)size / 8;        /* los acentos ocupan más en UTF-8 */
+    }
+    if (lseek(fd, (off_t)skip, SEEK_SET) < 0) {
+        g_set_error(err, G_FILE_ERROR, g_file_error_from_errno(errno), "%s", g_strerror(errno));
+        res = LOAD_FAILED;
+        goto out;
+    }
+    {
+        /* un Scintilla cualquiera sirve para pedir el cargador */
+        GtkWidget *tmp = scintilla_new();
+        g_object_ref_sink(tmp);
+        loader = (void *)scintilla_send_message(SCINTILLA(tmp), SCI_CREATELOADER, hint,
+                                                SC_DOCUMENTOPTION_STYLES_NONE);
+        gtk_widget_destroy(tmp);
+        g_object_unref(tmp);
+    }
+    if (!loader) {
+        g_set_error(err, G_FILE_ERROR, G_FILE_ERROR_NOMEM, "%s", _("Not enough memory"));
+        res = LOAD_FAILED;
+        goto out;
+    }
+
+    for (;;) {
+        ssize_t n = read(fd, buf + carry, CHUNK);
+        gsize   avail;
+        gboolean at_end;
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            g_set_error(err, G_FILE_ERROR, g_file_error_from_errno(errno), "%s", g_strerror(errno));
+            res = LOAD_FAILED;
+            break;
+        }
+        avail  = carry + (gsize)n;
+        at_end = n == 0;
+        done  += n;
+        if (enc) {
+            /* convertir; lo que quede cortado al final pasa al próximo tramo */
+            char  *in = (char *)buf, *o = out;
+            gsize  inleft = avail, outleft = out_cap;
+            gsize  r = g_iconv(cd, &in, &inleft, &o, &outleft);
+            if (r == (gsize)-1 && errno == EILSEQ) {
+                res = LOAD_BAD_BYTES;
+                break;
+            }
+            if (r == (gsize)-1 && errno == EINVAL && at_end) {
+                res = LOAD_BAD_BYTES;
+                break;
+            }
+            if (first)
+                *eol = detect_eol(out, (gsize)(o - out));
+            if (o > out && owl_loader_add(loader, out, (ptrdiff_t)(o - out)) != SC_STATUS_OK) {
+                g_set_error(err, G_FILE_ERROR, G_FILE_ERROR_NOMEM, "%s", _("Not enough memory"));
+                res = LOAD_FAILED;
+                break;
+            }
+            carry = inleft;
+            memmove(buf, in, carry);
+        } else {
+            gssize ok = utf8_complete(buf, avail, at_end);
+            if (ok < 0) {
+                res = LOAD_NOT_UTF8;
+                break;
+            }
+            if (first)
+                *eol = detect_eol((const char *)buf, (gsize)ok);
+            if (ok > 0 && owl_loader_add(loader, (const char *)buf, ok) != SC_STATUS_OK) {
+                g_set_error(err, G_FILE_ERROR, G_FILE_ERROR_NOMEM, "%s", _("Not enough memory"));
+                res = LOAD_FAILED;
+                break;
+            }
+            carry = avail - (gsize)ok;
+            memmove(buf, buf + ok, carry);
+        }
+        first = FALSE;
+        if (at_end)
+            break;
+        if (progress_cb && !progress_cb(size > 0 ? (double)done / (double)size : 1.0, progress_data)) {
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_CANCELLED, "%s", _("Cancelled"));
+            res = LOAD_FAILED;
+            break;
+        }
+    }
+    if (res == LOAD_OK)
+        *out_doc = owl_loader_finish(loader);
+    else
+        owl_loader_release(loader);
+out:
+    if (cd != (GIConv)-1)
+        g_iconv_close(cd);
+    g_free(buf);
+    g_free(out);
+    return res;
+}
+
+/* Lee un archivo grande por partes: sin la copia del archivo entero en
+ * memoria y sin los bytes de color de Scintilla (≈ la mitad de memoria). */
+static gboolean
+doc_load_big(OwlDoc *d, const char *path, const char *enc, gboolean bom, GError **err)
+{
+    int         fd = g_open(path, O_RDONLY, 0);
+    struct stat st;
+    guchar      head[4] = { 0 };
+    ssize_t     hn;
+    void       *doc = NULL;
+    int         eol = SC_EOL_LF;
+    LoadResult  r = LOAD_FAILED;
+    const char *used = NULL;
+    gboolean    used_bom = FALSE;
+
+    if (fd < 0) {
+        g_set_error(err, G_FILE_ERROR, g_file_error_from_errno(errno), "%s", g_strerror(errno));
+        return FALSE;
+    }
+    if (fstat(fd, &st) != 0) {
+        g_set_error(err, G_FILE_ERROR, g_file_error_from_errno(errno), "%s", g_strerror(errno));
+        close(fd);
+        return FALSE;
+    }
+    hn = read(fd, head, sizeof head);
+    if (hn < 0)
+        hn = 0;
+
+    if (enc) {
+        /* codificación elegida a mano (Volver a leer con esta codificación) */
+        gsize skip = 0;
+        if (bom && !g_ascii_strcasecmp(enc, "UTF-8") && hn >= 3 && !memcmp(head, "\xEF\xBB\xBF", 3))
+            skip = 3;
+        else if (bom && g_str_has_prefix(enc, "UTF-16") && hn >= 2)
+            skip = 2;
+        r = load_stream(fd, st.st_size, skip, g_ascii_strcasecmp(enc, "UTF-8") ? enc : NULL, &doc, &eol, err);
+        if (r == LOAD_NOT_UTF8 || r == LOAD_BAD_BYTES)
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING, _("The file is not valid %s."), enc);
+        used = enc;
+        used_bom = bom;
+    } else if (hn >= 3 && !memcmp(head, "\xEF\xBB\xBF", 3)) {
+        r = load_stream(fd, st.st_size, 3, NULL, &doc, &eol, err);
+        used = "UTF-8";
+        used_bom = TRUE;
+    } else if (hn >= 2 && ((head[0] == 0xFF && head[1] == 0xFE) || (head[0] == 0xFE && head[1] == 0xFF))) {
+        used = head[0] == 0xFF ? "UTF-16LE" : "UTF-16BE";
+        used_bom = TRUE;
+        r = load_stream(fd, st.st_size, 2, used, &doc, &eol, err);
+    } else {
+        /* UTF-8; si no lo es, el juego del sistema, Windows-1252 e ISO-8859-1 */
+        const char *locale_cs = NULL;
+        const char *tries[3];
+        int         n = 0, i;
+        r = load_stream(fd, st.st_size, 0, NULL, &doc, &eol, err);
+        used = "UTF-8";
+        if (r == LOAD_NOT_UTF8) {
+            if (!g_get_charset(&locale_cs) && locale_cs)
+                tries[n++] = locale_cs;
+            tries[n++] = "WINDOWS-1252";
+            tries[n++] = "ISO-8859-1";
+            for (i = 0; i < n; i++) {
+                r = load_stream(fd, st.st_size, 0, tries[i], &doc, &eol, err);
+                used = tries[i];
+                if (r != LOAD_BAD_BYTES)
+                    break;
+            }
+        }
+    }
+    close(fd);
+    if (r != LOAD_OK) {
+        if (err && !*err)
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING, _("The file is not valid %s."), used);
+        return FALSE;
+    }
+
+    /* el documento nuevo reemplaza al de la pestaña (y el viejo se libera) */
+    SSM(d, SCI_SETDOCPOINTER, 0, doc);
+    SSM(d, SCI_RELEASEDOCUMENT, 0, doc);
+    d->large = TRUE;
+    /* lo que es de cada documento (no de la vista) hay que ponerlo de nuevo */
+    SSM(d, SCI_SETCODEPAGE, SC_CP_UTF8, 0);
+    SSM(d, SCI_SETTABWIDTH, 4, 0);
+    SSM(d, SCI_SETEOLMODE, eol, 0);
+    SSM(d, SCI_SETUNDOCOLLECTION, 1, 0);
+    SSM(d, SCI_EMPTYUNDOBUFFER, 0, 0);
+    SSM(d, SCI_SETSAVEPOINT, 0, 0);
+    SSM(d, SCI_GOTOPOS, 0, 0);
+    g_free(d->encoding);
+    d->encoding = g_strdup(used);
+    d->bom = used_bom;
+    doc_set_path(d, path);
+    d->modified = FALSE;
+    d->meta_changed = FALSE;
+    d->readonly = access(d->path, W_OK) != 0;
+    ft_apply(d, ft_by_id("text"));
+    doc_apply_view(d);
+    edit_detect_indent(d);
+    return TRUE;
+}
+
 /* Carga el archivo. Con keep_undo (Recargar), el cambio se puede deshacer.
  * Con enc, se lee con esa codificación en vez de adivinarla. */
 gboolean
@@ -383,9 +666,24 @@ doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gb
     char  *buf, *text;
     gsize  len, tlen;
     int    line = 0, first = 0;
+    struct stat st;
 
+    /* los grandes, por partes (Recargar no se puede deshacer ahí: el
+     * historial ocuparía otro tanto de memoria) */
+    if (g_stat(path, &st) == 0 && S_ISREG(st.st_mode) && st.st_size >= OWL_LARGE_FILE)
+        return doc_load_big(d, path, enc, bom, err);
     if (!g_file_get_contents(path, &buf, &len, err))
         return FALSE;
+    if (d->large) {
+        /* era grande y ya no: un documento común otra vez (con colores) */
+        void *nd = (void *)SSM(d, SCI_CREATEDOCUMENT, 0, SC_DOCUMENTOPTION_DEFAULT);
+        SSM(d, SCI_SETDOCPOINTER, 0, nd);
+        SSM(d, SCI_RELEASEDOCUMENT, 0, nd);
+        SSM(d, SCI_SETCODEPAGE, SC_CP_UTF8, 0);
+        SSM(d, SCI_SETTABWIDTH, 4, 0);
+        d->large = FALSE;
+        keep_undo = FALSE;
+    }
     if (enc) {
         text = forced_utf8(d, buf, len, enc, bom, &tlen, err);
         if (!text) {
@@ -435,42 +733,75 @@ doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err)
 
 /* Guarda en path (que puede ser otro, con «Guardar como»). Al guardar no
  * se pierde el historial de deshacer: solo se marca el punto de guardado. */
+/* Escribe el texto de Scintilla tal cual (UTF-8) o convertido por partes
+ * con iconv, sin armar otra copia entera en memoria. */
+typedef struct {
+    const char *text;
+    gsize       len;
+    const char *bom;
+    gsize       bom_len;
+    const char *enc;        /* NULL: UTF-8 */
+} SaveJob;
+
+static gboolean
+write_doc(int fd, gpointer p, GError **err)
+{
+    SaveJob *j = p;
+    GIConv   cd;
+    char    *in, *out;
+    gsize    inleft, out_cap = 4 * 1024 * 1024;
+    gboolean ok = TRUE;
+
+    if (j->bom_len && !util_write_all(fd, j->bom, j->bom_len))
+        return FALSE;
+    if (!j->enc)
+        return util_write_all(fd, j->text, j->len);
+
+    cd = g_iconv_open(j->enc, "UTF-8");
+    if (cd == (GIConv)-1) {
+        g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING,
+                    _("Conversion to %s is not supported"), j->enc);
+        return FALSE;
+    }
+    in = (char *)j->text;
+    inleft = j->len;
+    out = g_malloc(out_cap);
+    while (ok && inleft > 0) {
+        char  *o = out;
+        gsize  outleft = out_cap;
+        gsize  r = g_iconv(cd, &in, &inleft, &o, &outleft);
+        if (o > out && !util_write_all(fd, out, (gsize)(o - out)))
+            ok = FALSE;
+        else if (r == (gsize)-1 && errno != E2BIG) {
+            /* un carácter que no existe en esa codificación */
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING,
+                        _("Some characters cannot be written in %s"), j->enc);
+            ok = FALSE;
+        }
+    }
+    g_free(out);
+    g_iconv_close(cd);
+    return ok;
+}
+
+/* Guarda en path (que puede ser otro, con «Guardar como»). Al guardar no
+ * se pierde el historial de deshacer: solo se marca el punto de guardado. */
 gboolean
 doc_save(OwlDoc *d, const char *path, GError **err)
 {
-    gsize       len  = (gsize)SSM(d, SCI_GETLENGTH, 0, 0);
-    const char *text = (const char *)SSM(d, SCI_GETCHARACTERPOINTER, 0, 0);
-    char       *conv = NULL, *data;
-    gsize       clen = len;
-    gboolean    ok;
+    SaveJob j = { 0 };
+    gboolean ok;
 
-    if (g_ascii_strcasecmp(d->encoding, "UTF-8") != 0) {
-        GError *ce = NULL;
-        conv = g_convert(text, (gssize)len, d->encoding, "UTF-8", NULL, &clen, &ce);
-        if (!conv) {
-            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING, "%s", ce->message);
-            g_error_free(ce);
-            return FALSE;
-        }
-        text = conv;
-    }
+    j.len  = (gsize)SSM(d, SCI_GETLENGTH, 0, 0);
+    j.text = (const char *)SSM(d, SCI_GETCHARACTERPOINTER, 0, 0);
+    if (g_ascii_strcasecmp(d->encoding, "UTF-8") != 0)
+        j.enc = d->encoding;
     if (d->bom) {
-        static const char bom8[]  = "\xEF\xBB\xBF";
-        static const char bomle[] = "\xFF\xFE";
-        static const char bombe[] = "\xFE\xFF";
-        const char *bom = bom8;
-        gsize       bl  = 3;
-        if (!g_ascii_strcasecmp(d->encoding, "UTF-16LE")) { bom = bomle; bl = 2; }
-        if (!g_ascii_strcasecmp(d->encoding, "UTF-16BE")) { bom = bombe; bl = 2; }
-        data = g_malloc(clen + bl);
-        memcpy(data, bom, bl);
-        memcpy(data + bl, text, clen);
-        ok = util_write_atomic(path, data, clen + bl, err);
-        g_free(data);
-    } else {
-        ok = util_write_atomic(path, text, clen, err);
+        if (!g_ascii_strcasecmp(d->encoding, "UTF-16LE")) { j.bom = "\xFF\xFE"; j.bom_len = 2; }
+        else if (!g_ascii_strcasecmp(d->encoding, "UTF-16BE")) { j.bom = "\xFE\xFF"; j.bom_len = 2; }
+        else { j.bom = "\xEF\xBB\xBF"; j.bom_len = 3; }
     }
-    g_free(conv);
+    ok = util_write_atomic_with(path, write_doc, &j, err);
     if (!ok)
         return FALSE;
 

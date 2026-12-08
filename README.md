@@ -38,12 +38,12 @@ igual.
 
 ## Estado
 
-**Versión 0.3.0: etapa 3 de 6.** Ya sirve para editar texto y código: abrir,
+**Versión 0.3.1: etapa 3 de 6.** Ya sirve para editar texto y código: abrir,
 guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
 reemplazar, marcadores y deshacer sin límite. Faltan las copias de
 seguridad y la terminal (ver *Plan*).
 
-## Qué hace (versión 0.3.0)
+## Qué hace (versión 0.3.1)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -188,6 +188,19 @@ seguridad y la terminal (ver *Plan*).
   con los atajos.
 - **Liviano**: unos 30 MB de memoria con un archivo de 1 MB y dos más
   abiertos; el programa instalado pesa 1,5 MB.
+- **Archivos grandes** (logs de cientos de MB): desde 50 MB, OwlEdit los
+  lee por partes directo al editor, sin una copia intermedia y sin colores,
+  así ocupan en memoria apenas más que en el disco.
+  - Un log de 700 MB (7,3 millones de líneas) abre en unos 2 segundos y
+    usa unos 820 MB; antes usaba 1,5 GB, con picos de 2,2 GB.
+  - Mientras abre aparece una barra de progreso con *Cancelar*.
+  - Si el archivo no entra en la memoria libre, pregunta antes de abrirlo
+    (para no mandar la PC a la swap). En sistemas de 32 bits abre hasta
+    1,5 GB.
+  - Se puede editar, buscar (al apretar *Enter*), reemplazar y guardar como
+    siempre. El guardado escribe directo, sin copias, también si hay que
+    convertir a otra codificación. El resaltado de coincidencias es solo de
+    lo que está en pantalla, y no hay ajuste de línea.
 - Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
   opciones de *Ver* en `~/.config/owledit/owledit.conf`.
 
@@ -266,7 +279,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.3.0.tar.gz` en `slackbuild/`.
+`owledit-0.3.1.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
