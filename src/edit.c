@@ -259,8 +259,14 @@ edit_detect_indent(OwlDoc *d)
         prev = ind;
     }
     if (tabs == 0 && spaces == 0) {
-        /* sin sangrías en el archivo: lo de ese tipo de archivo */
-        SSM(d, SCI_SETUSETABS, def <= 0, 0);
+        /* sin sangrías en el archivo: lo de ese tipo de archivo, o lo
+         * de las preferencias */
+        if (def == 0) {
+            SSM(d, SCI_SETUSETABS, prefs.indent_tabs, 0);
+            SSM(d, SCI_SETINDENT, prefs.indent_tabs ? 0 : prefs.indent_width, 0);
+            return;
+        }
+        SSM(d, SCI_SETUSETABS, def < 0, 0);
         SSM(d, SCI_SETINDENT, def > 0 ? def : 0, 0);
         return;
     }
@@ -496,4 +502,70 @@ edit_paste(OwlDoc *d)
     g_free(r);
     g_free(carets);
     g_free(text);
+}
+
+/* Antes de guardar, según las preferencias: sacar los espacios y
+ * tabulaciones del final de cada línea, y que el archivo termine con un
+ * salto de línea. Todo en un solo paso de deshacer. En los archivos
+ * grandes no (recorrer millones de líneas al guardar sería lento). */
+void
+edit_before_save(OwlDoc *d)
+{
+    sptr_t lines, l, len;
+
+    if (d->large || (!prefs.strip_trailing && !prefs.final_newline))
+        return;
+    SSM(d, SCI_BEGINUNDOACTION, 0, 0);
+    if (prefs.strip_trailing) {
+        lines = SSM(d, SCI_GETLINECOUNT, 0, 0);
+        for (l = 0; l < lines; l++) {
+            sptr_t a = SSM(d, SCI_POSITIONFROMLINE, l, 0);
+            sptr_t e = SSM(d, SCI_GETLINEENDPOSITION, l, 0), p = e;
+            while (p > a) {
+                int c = (int)SSM(d, SCI_GETCHARAT, p - 1, 0);
+                if (c != ' ' && c != '\t')
+                    break;
+                p--;
+            }
+            if (p < e)
+                SSM(d, SCI_DELETERANGE, p, e - p);
+        }
+    }
+    len = SSM(d, SCI_GETLENGTH, 0, 0);
+    if (prefs.final_newline && len > 0) {
+        int c = (int)SSM(d, SCI_GETCHARAT, len - 1, 0);
+        if (c != '\n' && c != '\r') {
+            static const char *eols[] = { "\r\n", "\r", "\n" };
+            int m = (int)SSM(d, SCI_GETEOLMODE, 0, 0);
+            SSM(d, SCI_APPENDTEXT, strlen(eols[m]), eols[m]);
+        }
+    }
+    SSM(d, SCI_ENDUNDOACTION, 0, 0);
+}
+
+/* Plegado: -1 pliega todo, 1 despliega todo, 0 el bloque donde está el
+ * cursor (o el que lo contiene, si la línea no abre uno). */
+void
+edit_fold(OwlDoc *d, int how)
+{
+    sptr_t line;
+
+    if (!prefs.folding || d->large)
+        return;
+    if (how) {
+        SSM(d, SCI_FOLDALL, how < 0 ? SC_FOLDACTION_CONTRACT : SC_FOLDACTION_EXPAND, 0);
+        SSM(d, SCI_SCROLLCARET, 0, 0);
+        return;
+    }
+    line = SSM(d, SCI_LINEFROMPOSITION, SSM(d, SCI_GETCURRENTPOS, 0, 0), 0);
+    if (!(SSM(d, SCI_GETFOLDLEVEL, line, 0) & SC_FOLDLEVELHEADERFLAG))
+        line = SSM(d, SCI_GETFOLDPARENT, line, 0);
+    if (line < 0) {
+        gdk_beep();
+        return;
+    }
+    SSM(d, SCI_TOGGLEFOLD, line, 0);
+    /* si el cursor quedó adentro de lo plegado, a la línea que lo abre */
+    if (!SSM(d, SCI_GETLINEVISIBLE, SSM(d, SCI_LINEFROMPOSITION, SSM(d, SCI_GETCURRENTPOS, 0, 0), 0), 0))
+        SSM(d, SCI_SETEMPTYSELECTION, SSM(d, SCI_POSITIONFROMLINE, line, 0), 0);
 }

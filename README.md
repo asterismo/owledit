@@ -40,12 +40,13 @@ igual.
 
 ## Estado
 
-**Versión 0.4.0: etapa 4 de 6.** Ya sirve para editar texto y código: abrir,
+**Versión 0.5.0: etapa 5 de 6.** Ya sirve para editar texto y código: abrir,
 guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
-reemplazar, marcadores, deshacer sin límite y copias de seguridad para no
-perder nada si se corta la luz. Falta la terminal (ver *Plan*).
+reemplazar, marcadores, deshacer sin límite, copias de seguridad, terminal
+abajo, preferencias y archivos recientes. Falta el pulido para la 1.0 (ver
+*Plan*).
 
-## Qué hace (versión 0.4.0)
+## Qué hace (versión 0.5.0)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -205,6 +206,42 @@ perder nada si se corta la luz. Falta la terminal (ver *Plan*).
     vez no se pisan las copias.
   - `backup_delay` en `owledit.conf` cambia los segundos de espera (0 las
     apaga).
+- **Terminal abajo** (*F4*, o *Ver → Terminal*), como en CrowFiler.
+  - Con **vte2** (VTE 0.28, la de GTK2) es una terminal de verdad dentro de
+    la ventana. Arranca en la carpeta del documento y, al cambiar de
+    pestaña, va a la carpeta del otro documento (escribe un `cd`), si no
+    está corriendo un programa.
+  - Sin vte2 se usa un **xterm** metido en la ventana. Arranca en la
+    carpeta del documento.
+  - Con el foco en la terminal, las teclas son de ella (*Ctrl+C*, *Ctrl+W*,
+    *Ctrl+R*…). *Ctrl+Mayús+C* / *Ctrl+Mayús+V* copian y pegan. *F4* va del
+    texto a la terminal y la esconde; `exit` la cierra.
+  - Es solo una terminal: OwlEdit no tiene comandos para compilar ni
+    ejecutar.
+- **Preferencias** (*Editar → Preferencias*, *Ctrl+Alt+P*), al estilo de
+  GNOME 2: cada cambio se ve en el momento.
+  - *Editor*: fuente, espacio extra entre líneas, **colores claros u
+    oscuros** (Tango), guía de línea larga (por ejemplo en la columna 80),
+    plegado de código, sangría por defecto (tabulaciones o espacios, y
+    cuántos) y ancho de la tabulación.
+  - *Archivos*: abrir los documentos de la vez anterior; al guardar, sacar
+    los espacios del final de las líneas y terminar con un salto de línea;
+    los segundos de la copia de seguridad; borrar la lista de recientes.
+  - *Terminal*: la fuente.
+- **Los documentos de la vez anterior**: al arrancar se vuelven a abrir los
+  que quedaron abiertos al salir, en el mismo orden, con el cursor, lo que
+  se veía y los **marcadores** donde estaban. Los archivos que se pasan en la
+  línea de comandos se agregan y queda a la vista el primero. Los archivos
+  grandes no se abren solos (quedan en *Recientes*). Se puede apagar en
+  *Preferencias*.
+- **Archivos recientes** (*Archivo → Archivos recientes*, o *Ctrl+Alt+O*
+  junto al cursor): los últimos diez, con su número para elegirlos con el
+  teclado. Cualquier archivo que se vuelve a abrir queda como se lo dejó:
+  cursor y marcadores.
+- **Plegado de código** (*Ver → Plegado de código*, *Ctrl+Alt+F*): cajitas
+  [-] y [+] en el margen para esconder funciones, bloques, comentarios
+  largos o secciones; *Ctrl+Alt+-* pliega todo, *Ctrl+Alt++* despliega todo
+  y *Ctrl+Alt+Espacio* pliega o despliega el bloque del cursor.
 - **Aviso si el archivo cambia afuera**: si otro programa modifica o borra un
   archivo abierto, al volver a OwlEdit (o al cambiar de pestaña) aparece un
   aviso arriba del texto: *Recargar* (*Alt+R*) o *Ignorar* (*Alt+I*); si lo
@@ -239,6 +276,10 @@ perder nada si se corta la luz. Falta la terminal (ver *Plan*).
 - Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
   opciones de *Ver* en `~/.config/owledit/owledit.conf`.
 
+| Colores oscuros, plegado y la terminal (F4) | Preferencias (Ctrl+Alt+P) |
+|---|---|
+| <img src="data/screenshots/oscuro.png" width="320" alt="Colores oscuros, bloques plegados, un marcador y la terminal abajo"> | <img src="data/screenshots/preferencias.png" width="320" alt="El diálogo de preferencias"> |
+
 | Recuperar documentos | Archivo cambiado en el disco |
 |---|---|
 | <img src="data/screenshots/recuperar.png" width="320" alt="El diálogo para recuperar documentos después de un cierre inesperado"> | <img src="data/screenshots/disco.png" width="320" alt="El aviso arriba del texto: el archivo cambió en el disco"> |
@@ -266,6 +307,8 @@ perder nada si se corta la luz. Falta la terminal (ver *Plan*).
 | `gtk+2`, `glib2` | l | interfaz |
 | `gcc`, `gcc-g++`, `make`, `pkg-config` | d | compilar (Scintilla está en C++) |
 | `gettext-tools` | d | traducciones (opcional) |
+| `vte2` | SlackBuilds.org | la terminal de abajo integrada (opcional; sin ella, `xterm`) |
+| `xterm` | x | la terminal de abajo si no hay vte2 |
 
 Todo viene en la instalación completa de Slackware 15.0 (GTK+ 2.24.33,
 GLib 2.70, gcc 11). OwlEdit no usa nada de GLib más nuevo que la 2.70:
@@ -275,7 +318,11 @@ GLib 2.70, gcc 11). OwlEdit no usa nada de GLib más nuevo que la 2.70:
 
 ```sh
 sudo apt install build-essential g++ pkg-config gettext libgtk2.0-dev
+sudo apt install libvte-dev               # opcional: la terminal integrada (VTE 0.28)
 ```
+
+`libvte-dev` es VTE 0.28, la versión para GTK2. `make` la usa si está
+(`pkg-config vte`); `make VTE=no` usa xterm aunque esté.
 
 **Scintilla y Lexilla vienen incluidas** (en `scintilla/` y `lexilla/`):
 Scintilla 5.6.9 y Lexilla 5.5.5, las mismas que usa Geany, que todavía
@@ -319,7 +366,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.4.0.tar.gz` en `slackbuild/`.
+`owledit-0.5.0.tar.gz` en `slackbuild/`.
 
 Tanto `install.sh` como el SlackBuild compilan **de a un archivo**
 (`make -j1`): Scintilla está en C++ y compilar varios archivos a la vez en
@@ -376,6 +423,10 @@ y los `.po`.
 | `Ctrl+N` | Nuevo | `Ctrl+O` | Abrir |
 | `Ctrl+S` | Guardar | `Ctrl+Mayús+S` | Guardar como |
 | `Ctrl+Alt+S` | Guardar todo | `Ctrl+R` | Recargar |
+| `Ctrl+Alt+O` | Abrir un archivo reciente | `Ctrl+Alt+P` | Preferencias |
+| `F4` | Terminal (ir a ella o esconderla) | `Ctrl+Mayús+C` / `Ctrl+Mayús+V` (en la terminal) | Copiar / pegar |
+| `Ctrl+Alt+F` | Plegado de código | `Ctrl+Alt+Espacio` | Plegar o desplegar el bloque |
+| `Ctrl+Alt+-` / `Ctrl+Alt++` | Plegar todo / desplegar todo | | |
 | `Ctrl+Alt+R` | Recuperar documentos | `Alt+R` / `Alt+I` / `Alt+G` (en el aviso) | Recargar / ignorar / guardar de nuevo |
 | `Ctrl+W` | Cerrar | `Ctrl+Mayús+W` | Cerrar todos |
 | `Ctrl+Z` | Deshacer | `Ctrl+Y`, `Ctrl+Mayús+Z` | Rehacer |
@@ -432,9 +483,10 @@ owledit nuevo.txt             # si no existe, se crea al guardar
    lista de cambios para los archivos grandes) y recuperación después de un
    cierre inesperado o un corte de luz; aviso si el archivo cambió en el
    disco; marca roja de modificado~~ ✔
-5. Terminal abajo con *F4* (como en CrowFiler), preferencias (interlineado,
-   colores claros u oscuros, sangría por defecto), recordar los documentos
-   abiertos y archivos recientes
+5. ~~Terminal abajo con *F4* (como en CrowFiler), preferencias (interlineado,
+   colores claros u oscuros, sangría por defecto, guía de línea larga, al
+   guardar), los documentos de la vez anterior con sus marcadores, archivos
+   recientes y plegado de código~~ ✔
 6. Pulido y versión 1.0
 
 ## Estructura
@@ -463,6 +515,9 @@ src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
                 fuente, preguntas
 src/backup.c    copias de seguridad en ~/.cache/owledit y el diálogo para
                 recuperarlas
+src/term.c      la terminal de abajo (vte2 o xterm)
+src/session.c   los documentos de la vez anterior y los recientes
+src/prefsdlg.c  el diálogo de preferencias
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
 src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ```

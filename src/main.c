@@ -46,7 +46,15 @@ on_signal(gpointer data)
 static gboolean
 offer_recovery(gpointer data)
 {
-    backup_recover(data, FALSE);
+    OwlWindow *w = data;
+    /* la terminal, si estaba abierta al salir (sin quitarle el foco al texto) */
+    if (prefs.terminal) {
+        OwlDoc *d;
+        term_set_visible(w, TRUE);
+        if ((d = owl_window_current(w)))
+            gtk_widget_grab_focus(d->sci);
+    }
+    backup_recover(w, FALSE);
     return FALSE;
 }
 
@@ -65,6 +73,7 @@ main(int argc, char **argv)
     OwlWindow *w;
     int        i, opened = 0;
     gboolean   only_files = FALSE;
+    OwlDoc    *first_arg = NULL;
 
     setlocale(LC_ALL, "");
     /* sin instalar (./owledit desde el código) usa las traducciones de ./locale */
@@ -102,21 +111,33 @@ main(int argc, char **argv)
     prefs_load();
     backup_init();
     w = owl_window_new();
+    owl_window_recent_changed(w);
+    /* los documentos de la vez anterior (los de la línea de comandos van
+     * después, y el primero queda a la vista) */
+    if (prefs.restore_session)
+        session_restore(w);
 
     for (i = 1; i < argc; i++) {
         if (!only_files && g_str_equal(argv[i], "--")) {
             only_files = TRUE;
             continue;
         }
-        if (owl_window_open(w, argv[i], TRUE))
-            opened++;
+        {
+            OwlDoc *d = owl_window_open(w, argv[i], TRUE);
+            if (d && opened++ == 0)
+                first_arg = d;
+        }
     }
     if (opened == 0 && gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook)) == 0)
         owl_window_new_doc(w);
     gtk_widget_show(w->win);
     /* que se vea el primer archivo pasado, con el foco en el texto */
     if (opened > 0) {
-        gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), 0);
+        OwlDoc *d = first_arg ? first_arg : owl_window_current(w);
+        gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook),
+            gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), d->page));
+        gtk_widget_grab_focus(d->sci);
+    } else if (owl_window_current(w)) {
         gtk_widget_grab_focus(owl_window_current(w)->sci);
     }
     g_unix_signal_add(SIGTERM, on_signal, w);

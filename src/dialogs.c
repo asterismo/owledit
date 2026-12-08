@@ -95,6 +95,9 @@ dialog_shortcuts(OwlWindow *w)
         { N_("The file changed on the disk: reload / ignore"), N_("Alt+R / Alt+I (in the notice above the text)") },
         { N_("The file was deleted from the disk: save it again"), N_("Alt+A (in the notice above the text)") },
         { N_("Recover documents: check or uncheck one"), N_("Space") },
+        { N_("In the terminal: copy / paste"), N_("Ctrl+Shift+C / Ctrl+Shift+V") },
+        { N_("Fold or unfold a block"), N_("Click the [-] or [+] box in the margin") },
+        { N_("Open a recent file"), N_("File → Recent Files, then its number") },
     };
     GtkWidget       *d, *sw, *tv;
     GtkListStore    *ls = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);

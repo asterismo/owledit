@@ -11,7 +11,7 @@
 # se recompila lo que cambia.
 
 APP      = owledit
-VERSION  = 0.4.0
+VERSION  = 0.5.0
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -22,6 +22,13 @@ DESTDIR ?=
 CC      ?= gcc
 CXX     ?= g++
 PKGS     = gtk+-2.0 gio-2.0 gmodule-2.0
+# Terminal de abajo (F4): con vte2 (VTE 0.28, la de GTK2) si está; si no,
+# un xterm metido en la ventana. Para no usar vte aunque esté: make VTE=no
+VTE     ?= $(shell pkg-config --exists vte && echo yes || echo no)
+ifeq ($(VTE),yes)
+PKGS    += vte
+VTE_FLAGS = -DHAVE_VTE
+endif
 CFLAGS  ?= -O2 -g
 CXXFLAGS ?= -O2
 GLIB_VER = -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_70 \
@@ -30,7 +37,7 @@ SCI_INC  = -Iscintilla/include -Ilexilla/include
 # flags propias aparte, para que CFLAGS="..." desde un SlackBuild no las pise
 ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            -Wno-deprecated-declarations \
-           -D_FILE_OFFSET_BITS=64 $(GLIB_VER) -DGTK $(SCI_INC) \
+           -D_FILE_OFFSET_BITS=64 $(GLIB_VER) -DGTK $(SCI_INC) $(VTE_FLAGS) \
            -DDATADIR=\"$(DATADIR)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
            $(shell pkg-config --cflags $(PKGS))
 # Scintilla y Lexilla: sin avisos (no es código nuestro)
@@ -39,7 +46,7 @@ SCI_CXXFLAGS = $(CXXFLAGS) -std=c++17 -w -DNDEBUG -DGTK -D_FILE_OFFSET_BITS=64 \
            $(shell pkg-config --cflags gtk+-2.0)
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/tbstyle.c src/window.c src/document.c src/edit.c src/filetypes.c src/search.c src/overview.c src/dialogs.c src/prefs.c src/util.c src/backup.c
+SRC = src/main.c src/tbstyle.c src/window.c src/document.c src/edit.c src/filetypes.c src/search.c src/overview.c src/dialogs.c src/prefs.c src/util.c src/backup.c src/term.c src/session.c src/prefsdlg.c
 OBJ = $(SRC:.c=.o)
 HDR = src/owledit.h src/tbstyle.h
 
@@ -178,7 +185,7 @@ dist: distclean
 # esos avisos no se ven al compilar.
 check-glib:
 	@for f in $(SRC); do $(CC) -std=gnu99 -fsyntax-only -Wdeprecated-declarations \
-		-D_FILE_OFFSET_BITS=64 $(GLIB_VER) -DGTK $(SCI_INC) \
+		-D_FILE_OFFSET_BITS=64 $(GLIB_VER) -DGTK $(SCI_INC) $(VTE_FLAGS) \
 		$(shell pkg-config --cflags $(PKGS)) $$f 2>&1 | grep '^src/.*warning'; done; \
 	for f in scintilla/gtk/*.cxx; do $(CXX) -std=c++17 -fsyntax-only -Wdeprecated-declarations \
 		-DGTK $(GLIB_VER) $(SCI_INC) -Iscintilla/src -Ilexilla/lexlib \

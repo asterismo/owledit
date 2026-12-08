@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: owledit 0.4.0\n"
+"Project-Id-Version: owledit 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/owledit/issues\n"
-"POT-Creation-Date: 2026-12-08 13:35-0300\n"
+"POT-Creation-Date: 2026-12-08 13:58-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/main.c:56
+#: src/main.c:64
 #, c-format
 msgid ""
 "Usage: %s [FILE ...]\n"
@@ -28,15 +28,15 @@ msgid ""
 "F1 inside the program shows every keyboard shortcut.\n"
 msgstr ""
 
-#: src/tbstyle.c:222 src/window.c:1358
+#: src/tbstyle.c:222 src/window.c:1545
 msgid "_Compact Toolbar"
 msgstr ""
 
-#: src/tbstyle.c:226 src/window.c:1358
+#: src/tbstyle.c:226 src/window.c:1545
 msgid "Only small icons in the toolbar, without the names"
 msgstr ""
 
-#: src/window.c:64 src/window.c:597 src/dialogs.c:214 src/dialogs.c:303
+#: src/window.c:64 src/window.c:609 src/dialogs.c:217 src/dialogs.c:306
 #: src/backup.c:505
 msgid "untitled"
 msgstr ""
@@ -110,625 +110,694 @@ msgstr ""
 msgid "Close document"
 msgstr ""
 
-#: src/window.c:596
+#: src/window.c:608
 #, c-format
 msgid "untitled %d"
 msgstr ""
 
-#: src/window.c:666
+#: src/window.c:678
 #, c-format
 msgid "«%s» is too big (%s)"
 msgstr ""
 
-#: src/window.c:667
+#: src/window.c:679
 msgid ""
 "On a 32-bit system OwlEdit opens files of up to 1.5 GB. To look at it, split "
 "it with «split» or use «less»."
 msgstr ""
 
-#: src/window.c:676
+#: src/window.c:688
 #, c-format
 msgid ""
 "It needs about %s of memory and there are %s free. Opening it may make the "
 "computer very slow while it uses the swap."
 msgstr ""
 
-#: src/window.c:679
+#: src/window.c:691
 #, c-format
 msgid "«%s» is very big"
 msgstr ""
 
-#: src/window.c:680
+#: src/window.c:692
 msgid "_Open Anyway"
 msgstr ""
 
-#: src/window.c:747
+#: src/window.c:759
 #, c-format
 msgid "Opening «%s» (%s)…"
 msgstr ""
 
-#: src/window.c:808
+#: src/window.c:820
 #, c-format
 msgid "«%s» is a folder"
 msgstr ""
 
-#: src/window.c:809
+#: src/window.c:821
 msgid "OwlEdit opens files. To browse folders, use a file manager."
 msgstr ""
 
-#: src/window.c:837
+#: src/window.c:849
 #, c-format
 msgid "Could not open «%s»"
 msgstr ""
 
-#: src/window.c:886
+#: src/window.c:905
 #, c-format
 msgid "The text does not fit in %s"
 msgstr ""
 
-#: src/window.c:888
+#: src/window.c:907
 msgid ""
 "It has characters that this encoding does not have. Save it as UTF-8 instead?"
 msgstr ""
 
-#: src/window.c:889
+#: src/window.c:908
 msgid "Save as _UTF-8"
 msgstr ""
 
-#: src/window.c:899
+#: src/window.c:918
 #, c-format
 msgid "Could not save «%s»"
 msgstr ""
 
-#: src/window.c:1028 src/window.c:1066
+#: src/window.c:1057 src/window.c:1095
 msgid "Discard the changes and reload?"
 msgstr ""
 
-#: src/window.c:1029 src/window.c:1067
+#: src/window.c:1058 src/window.c:1096
 msgid ""
 "The file is read again from the disk. You can still get the changes back "
 "with Undo."
 msgstr ""
 
-#: src/window.c:1030 src/window.c:1068 src/window.c:1287 src/window.c:1786
+#: src/window.c:1059 src/window.c:1097 src/window.c:1464 src/window.c:1983
 msgid "_Reload"
 msgstr ""
 
-#: src/window.c:1041
+#: src/window.c:1070
 msgid "Could not reload the file"
 msgstr ""
 
-#: src/window.c:1079
+#: src/window.c:1108
 #, c-format
 msgid "Could not read the file as %s"
 msgstr ""
 
-#: src/window.c:1275
+#: src/window.c:1272
+#, c-format
+msgid "«%s» is no longer on the disk"
+msgstr ""
+
+#: src/window.c:1345
+msgid "There are no recent files yet"
+msgstr ""
+
+#: src/window.c:1452
 msgid "_File"
 msgstr ""
 
-#: src/window.c:1276
+#: src/window.c:1453
 msgid "_Edit"
 msgstr ""
 
-#: src/window.c:1277
+#: src/window.c:1454
 msgid "_View"
 msgstr ""
 
-#: src/window.c:1278
+#: src/window.c:1455
 msgid "_Documents"
 msgstr ""
 
-#: src/window.c:1279
+#: src/window.c:1456
 msgid "_Search"
 msgstr ""
 
-#: src/window.c:1280
+#: src/window.c:1457
 msgid "_Help"
 msgstr ""
 
-#: src/window.c:1282
+#: src/window.c:1459
 msgid "_New"
 msgstr ""
 
-#: src/window.c:1282
+#: src/window.c:1459
 msgid "New document"
 msgstr ""
 
-#: src/window.c:1283
+#: src/window.c:1460
 msgid "_Open…"
 msgstr ""
 
-#: src/window.c:1283 src/dialogs.c:94
+#: src/window.c:1460 src/dialogs.c:94
 msgid "Open files"
 msgstr ""
 
-#: src/window.c:1284
+#: src/window.c:1461
 msgid "_Save"
 msgstr ""
 
-#: src/window.c:1284
+#: src/window.c:1461
 msgid "Save the document"
 msgstr ""
 
-#: src/window.c:1285
+#: src/window.c:1462
 msgid "Save _As…"
 msgstr ""
 
-#: src/window.c:1286
+#: src/window.c:1463
 msgid "Save A_ll"
 msgstr ""
 
-#: src/window.c:1286
+#: src/window.c:1463
 msgid "Save every modified document"
 msgstr ""
 
-#: src/window.c:1287
+#: src/window.c:1464
 msgid "Read the file again from the disk"
 msgstr ""
 
-#: src/window.c:1288
+#: src/window.c:1465
+msgid "Recent _Files"
+msgstr ""
+
+#: src/window.c:1466
+msgid "Open a Recent _File…"
+msgstr ""
+
+#: src/window.c:1467
+msgid "The last files opened, with the cursor where it was left"
+msgstr ""
+
+#: src/window.c:1468
+msgid "_Clear the List"
+msgstr ""
+
+#: src/window.c:1469
 msgid "Reco_ver Documents…"
 msgstr ""
 
-#: src/window.c:1289
+#: src/window.c:1470
 msgid ""
 "Get back the changes of documents that were not saved when OwlEdit closed "
 "unexpectedly"
 msgstr ""
 
-#: src/window.c:1290
+#: src/window.c:1471
 msgid "_Close"
 msgstr ""
 
-#: src/window.c:1290
+#: src/window.c:1471
 msgid "Close the document"
 msgstr ""
 
-#: src/window.c:1291
+#: src/window.c:1472
 msgid "Close All Docu_ments"
 msgstr ""
 
-#: src/window.c:1292
+#: src/window.c:1473
 msgid "_Quit"
 msgstr ""
 
-#: src/window.c:1294
+#: src/window.c:1475
 msgid "_Undo"
 msgstr ""
 
-#: src/window.c:1294
+#: src/window.c:1475
 msgid "Undo"
 msgstr ""
 
-#: src/window.c:1295
+#: src/window.c:1476
 msgid "_Redo"
 msgstr ""
 
-#: src/window.c:1295 src/dialogs.c:80
+#: src/window.c:1476 src/dialogs.c:80
 msgid "Redo"
 msgstr ""
 
-#: src/window.c:1296
+#: src/window.c:1477
 msgid "Cu_t"
 msgstr ""
 
-#: src/window.c:1297
+#: src/window.c:1478
 msgid "_Copy"
 msgstr ""
 
-#: src/window.c:1298
+#: src/window.c:1479
 msgid "_Paste"
 msgstr ""
 
-#: src/window.c:1299
+#: src/window.c:1480
 msgid "Select _All"
 msgstr ""
 
-#: src/window.c:1300
+#: src/window.c:1481
 msgid "_Lines"
 msgstr ""
 
-#: src/window.c:1301
+#: src/window.c:1482
 msgid "_Comment or Uncomment"
 msgstr ""
 
-#: src/window.c:1301
+#: src/window.c:1482
 msgid "Comment out the selected lines, or undo it"
 msgstr ""
 
-#: src/window.c:1302
+#: src/window.c:1483
 msgid "_Duplicate"
 msgstr ""
 
-#: src/window.c:1302
+#: src/window.c:1483
 msgid "Duplicate the line or the selection"
 msgstr ""
 
-#: src/window.c:1303
+#: src/window.c:1484
 msgid "De_lete Line"
 msgstr ""
 
-#: src/window.c:1304
+#: src/window.c:1485
 msgid "Move _Up"
 msgstr ""
 
-#: src/window.c:1304
+#: src/window.c:1485
 msgid "Move the lines up"
 msgstr ""
 
-#: src/window.c:1305
+#: src/window.c:1486
 msgid "Move Do_wn"
 msgstr ""
 
-#: src/window.c:1305
+#: src/window.c:1486
 msgid "Move the lines down"
 msgstr ""
 
-#: src/window.c:1306
+#: src/window.c:1487
 msgid "_Join Lines"
 msgstr ""
 
-#: src/window.c:1307
+#: src/window.c:1488
 msgid "_Increase Indentation"
 msgstr ""
 
-#: src/window.c:1308
+#: src/window.c:1489
 msgid "Decrease I_ndentation"
 msgstr ""
 
-#: src/window.c:1309
+#: src/window.c:1490
 msgid "_UPPERCASE"
 msgstr ""
 
-#: src/window.c:1309
+#: src/window.c:1490
 msgid "The selection or the word, in uppercase"
 msgstr ""
 
-#: src/window.c:1310
+#: src/window.c:1491
 msgid "l_owercase"
 msgstr ""
 
-#: src/window.c:1310
+#: src/window.c:1491
 msgid "The selection or the word, in lowercase"
 msgstr ""
 
-#: src/window.c:1311
+#: src/window.c:1492
 msgid "Add a Cursor Abo_ve"
 msgstr ""
 
-#: src/window.c:1311
+#: src/window.c:1492
 msgid "Add a cursor on the line above, in the same column"
 msgstr ""
 
-#: src/window.c:1312
+#: src/window.c:1493
 msgid "Add a Cursor Bel_ow"
 msgstr ""
 
-#: src/window.c:1312
+#: src/window.c:1493
 msgid "Add a cursor on the line below, in the same column"
 msgstr ""
 
-#: src/window.c:1313
+#: src/window.c:1494
 msgid "_Font…"
 msgstr ""
 
-#: src/window.c:1313
+#: src/window.c:1494
 msgid "Choose the font of the text"
 msgstr ""
 
-#: src/window.c:1314
+#: src/window.c:1495
+msgid "Pr_eferences…"
+msgstr ""
+
+#: src/window.c:1495
+msgid "Colors, spacing, indentation, saving, terminal…"
+msgstr ""
+
+#: src/window.c:1496
+msgid "Fold _All"
+msgstr ""
+
+#: src/window.c:1496
+msgid "Fold every block of code"
+msgstr ""
+
+#: src/window.c:1497
+msgid "_Unfold All"
+msgstr ""
+
+#: src/window.c:1498
+msgid "Fold or Unfold This _Block"
+msgstr ""
+
+#: src/window.c:1498
+msgid "Fold or unfold the block where the cursor is"
+msgstr ""
+
+#: src/window.c:1499
 msgid "File _Type"
 msgstr ""
 
-#: src/window.c:1315
+#: src/window.c:1500
 msgid "_Encoding"
 msgstr ""
 
-#: src/window.c:1316
+#: src/window.c:1501
 msgid "Line E_ndings"
 msgstr ""
 
-#: src/window.c:1317
+#: src/window.c:1502
 msgid "_Indentation"
 msgstr ""
 
-#: src/window.c:1318
+#: src/window.c:1503
 msgid "_Read Again with This Encoding"
 msgstr ""
 
-#: src/window.c:1319
+#: src/window.c:1504
 msgid "Read the file from the disk again, as the encoding chosen above"
 msgstr ""
 
-#: src/window.c:1320
+#: src/window.c:1505
 msgid "Choose the File _Type…"
 msgstr ""
 
-#: src/window.c:1320
+#: src/window.c:1505
 msgid "Change the highlighting of this document"
 msgstr ""
 
-#: src/window.c:1322
+#: src/window.c:1507
 msgid "Zoom _In"
 msgstr ""
 
-#: src/window.c:1323
+#: src/window.c:1508
 msgid "Zoom _Out"
 msgstr ""
 
-#: src/window.c:1324
+#: src/window.c:1509
 msgid "_Normal Size"
 msgstr ""
 
-#: src/window.c:1326
+#: src/window.c:1511
 msgid "_Find…"
 msgstr ""
 
-#: src/window.c:1326
+#: src/window.c:1511
 msgid "Find text in the document"
 msgstr ""
 
-#: src/window.c:1327
+#: src/window.c:1512
 msgid "Find _Next"
 msgstr ""
 
-#: src/window.c:1328
+#: src/window.c:1513
 msgid "Find _Previous"
 msgstr ""
 
-#: src/window.c:1329
+#: src/window.c:1514
 msgid "Find the _Word under the Cursor"
 msgstr ""
 
-#: src/window.c:1329
+#: src/window.c:1514
 msgid "Find the next place where the word (or the selection) appears"
 msgstr ""
 
-#: src/window.c:1330
+#: src/window.c:1515
 msgid "_Highlight All"
 msgstr ""
 
-#: src/window.c:1330
+#: src/window.c:1515
 msgid ""
 "Highlight every place where the word (or the selection) appears, without "
 "moving; Esc turns it off"
 msgstr ""
 
-#: src/window.c:1331
+#: src/window.c:1516
 msgid "Find in _All Documents…"
 msgstr ""
 
-#: src/window.c:1332
+#: src/window.c:1517
 msgid "_Replace…"
 msgstr ""
 
-#: src/window.c:1332
+#: src/window.c:1517
 msgid "Find and replace"
 msgstr ""
 
-#: src/window.c:1333
+#: src/window.c:1518
 msgid "Replace A_ll"
 msgstr ""
 
-#: src/window.c:1333
+#: src/window.c:1518
 msgid "Replace every match (in the selection if that option is on)"
 msgstr ""
 
-#: src/window.c:1334
+#: src/window.c:1519
 msgid "_Go to Line…"
 msgstr ""
 
-#: src/window.c:1334
+#: src/window.c:1519
 msgid "Jump to a line number"
 msgstr ""
 
-#: src/window.c:1336
+#: src/window.c:1521
 msgid "Set or Remove a _Marker"
 msgstr ""
 
-#: src/window.c:1336
+#: src/window.c:1521
 msgid "Mark this line to come back to it later"
 msgstr ""
 
-#: src/window.c:1337
+#: src/window.c:1522
 msgid "Ne_xt Marker"
 msgstr ""
 
-#: src/window.c:1338
+#: src/window.c:1523
 msgid "Pre_vious Marker"
 msgstr ""
 
-#: src/window.c:1339
+#: src/window.c:1524
 msgid "_Remove All Markers"
 msgstr ""
 
-#: src/window.c:1341
+#: src/window.c:1526
 msgid "_Next Document"
 msgstr ""
 
-#: src/window.c:1342
+#: src/window.c:1527
 msgid "_Previous Document"
 msgstr ""
 
-#: src/window.c:1343
+#: src/window.c:1528
 msgid "Go to the Document _List"
 msgstr ""
 
-#: src/window.c:1345
+#: src/window.c:1530
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: src/window.c:1346
+#: src/window.c:1531
 msgid "_About"
 msgstr ""
 
-#: src/window.c:1350
+#: src/window.c:1535
 msgid "Tabs in the _Side Panel"
 msgstr ""
 
-#: src/window.c:1350
+#: src/window.c:1535
 msgid "Show the documents as a list on the left"
 msgstr ""
 
-#: src/window.c:1351
+#: src/window.c:1536
 msgid "_Fullscreen"
 msgstr ""
 
-#: src/window.c:1352
+#: src/window.c:1537
 msgid "Line _Numbers"
 msgstr ""
 
-#: src/window.c:1353
+#: src/window.c:1538
 msgid "_Wrap Long Lines"
 msgstr ""
 
-#: src/window.c:1353
+#: src/window.c:1538
 msgid "Break long lines to fit the window"
 msgstr ""
 
-#: src/window.c:1354
+#: src/window.c:1539
 msgid "Show Line _Endings"
 msgstr ""
 
-#: src/window.c:1355
+#: src/window.c:1540
 msgid "Show _Spaces and Tabs"
 msgstr ""
 
-#: src/window.c:1356
+#: src/window.c:1541
 msgid "_Marks beside the Scroll Bar"
 msgstr ""
 
-#: src/window.c:1356
+#: src/window.c:1541
 msgid ""
 "Show where the search matches and the markers are, beside the scroll bar"
 msgstr ""
 
-#: src/window.c:1357
+#: src/window.c:1542
 msgid "Indentation _Guides"
 msgstr ""
 
-#: src/window.c:1357
+#: src/window.c:1542
 msgid "Vertical lines at each indentation level"
 msgstr ""
 
-#: src/window.c:1465
+#: src/window.c:1543 src/prefsdlg.c:306
+msgid "_Terminal"
+msgstr ""
+
+#: src/window.c:1543
+msgid "A terminal below the text, in the folder of the document"
+msgstr ""
+
+#: src/window.c:1544
+msgid "Code _Folding"
+msgstr ""
+
+#: src/window.c:1544
+msgid "Fold blocks of code with the [-] boxes in the margin"
+msgstr ""
+
+#: src/window.c:1658
 msgid "UTF-8 with BOM"
 msgstr ""
 
-#: src/window.c:1466
+#: src/window.c:1659
 msgid "Windows-1252 (Western, Windows)"
 msgstr ""
 
-#: src/window.c:1467
+#: src/window.c:1660
 msgid "ISO-8859-1 (Latin-1)"
 msgstr ""
 
-#: src/window.c:1468
+#: src/window.c:1661
 msgid "ISO-8859-15 (Latin-9, with €)"
 msgstr ""
 
-#: src/window.c:1494
+#: src/window.c:1687
 msgid "Large files are shown without colors, to save memory"
 msgstr ""
 
-#: src/window.c:1586
+#: src/window.c:1779
 msgid "LF (Linux, macOS)"
 msgstr ""
 
-#: src/window.c:1587
+#: src/window.c:1780
 msgid "CRLF (Windows)"
 msgstr ""
 
-#: src/window.c:1588
+#: src/window.c:1781
 msgid "CR (old Macs)"
 msgstr ""
 
-#: src/window.c:1595
+#: src/window.c:1788
 msgid "_Tabs"
 msgstr ""
 
-#: src/window.c:1596
+#: src/window.c:1789
 msgid "_Spaces"
 msgstr ""
 
-#: src/window.c:1604
+#: src/window.c:1797
 #, c-format
 msgid "Width _%d"
 msgstr ""
 
-#: src/window.c:1774
+#: src/window.c:1971
 #, c-format
 msgid ""
 "<b>«%s» is no longer on the disk.</b> It was deleted or moved by another "
 "program. Save it again so as not to lose it."
 msgstr ""
 
-#: src/window.c:1776
+#: src/window.c:1973
 #, c-format
 msgid ""
 "<b>«%s» changed on the disk</b>, and it also has changes here that are not "
 "saved. Reloading discards them (Undo gets them back)."
 msgstr ""
 
-#: src/window.c:1778
+#: src/window.c:1975
 #, c-format
 msgid "<b>«%s» changed on the disk.</b> Another program modified it."
 msgstr ""
 
-#: src/window.c:1784
+#: src/window.c:1981
 msgid "Save _Again"
 msgstr ""
 
-#: src/window.c:1787
+#: src/window.c:1984
 msgid "_Ignore"
 msgstr ""
 
-#: src/window.c:1899
+#: src/window.c:2097
 msgid "Save All"
 msgstr ""
 
-#: src/document.c:393 src/document.c:404 src/document.c:633 src/document.c:667
+#: src/document.c:452 src/document.c:463 src/document.c:692 src/document.c:726
 #, c-format
 msgid "The file is not valid %s."
 msgstr ""
 
-#: src/document.c:496
+#: src/document.c:555
 #, c-format
 msgid "Conversion from %s is not supported"
 msgstr ""
 
-#: src/document.c:518 src/document.c:553 src/document.c:568
+#: src/document.c:577 src/document.c:612 src/document.c:627
 msgid "Not enough memory"
 msgstr ""
 
-#: src/document.c:579
+#: src/document.c:638
 msgid "Cancelled"
 msgstr ""
 
-#: src/document.c:802
+#: src/document.c:861
 #, c-format
 msgid "Conversion to %s is not supported"
 msgstr ""
 
-#: src/document.c:817
+#: src/document.c:876
 #, c-format
 msgid "Some characters cannot be written in %s"
 msgstr ""
 
-#: src/filetypes.c:397
+#: src/filetypes.c:425
 msgid "Plain Text"
 msgstr ""
 
-#: src/filetypes.c:415
+#: src/filetypes.c:443
 msgid "Configuration (INI)"
 msgstr ""
 
-#: src/filetypes.c:437
+#: src/filetypes.c:465
 msgid "Translation (gettext)"
 msgstr ""
 
-#: src/filetypes.c:443
+#: src/filetypes.c:471
 msgid "Shell"
 msgstr ""
 
@@ -1099,61 +1168,85 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: src/dialogs.c:123
+#: src/dialogs.c:98
+msgid "In the terminal: copy / paste"
+msgstr ""
+
+#: src/dialogs.c:98
+msgid "Ctrl+Shift+C / Ctrl+Shift+V"
+msgstr ""
+
+#: src/dialogs.c:99
+msgid "Fold or unfold a block"
+msgstr ""
+
+#: src/dialogs.c:99
+msgid "Click the [-] or [+] box in the margin"
+msgstr ""
+
+#: src/dialogs.c:100
+msgid "Open a recent file"
+msgstr ""
+
+#: src/dialogs.c:100
+msgid "File → Recent Files, then its number"
+msgstr ""
+
+#: src/dialogs.c:126
 msgid "Keyboard shortcuts — OwlEdit"
 msgstr ""
 
-#: src/dialogs.c:131
+#: src/dialogs.c:134
 msgid "Action"
 msgstr ""
 
-#: src/dialogs.c:134
+#: src/dialogs.c:137
 msgid "Shortcut"
 msgstr ""
 
-#: src/dialogs.c:171
+#: src/dialogs.c:174
 msgid "All files"
 msgstr ""
 
-#: src/dialogs.c:175
+#: src/dialogs.c:178
 msgid "Text files"
 msgstr ""
 
-#: src/dialogs.c:183
+#: src/dialogs.c:186
 msgid "Open Files"
 msgstr ""
 
-#: src/dialogs.c:202
+#: src/dialogs.c:205
 msgid "Save As"
 msgstr ""
 
-#: src/dialogs.c:233
+#: src/dialogs.c:236
 msgid "Go to Line"
 msgstr ""
 
-#: src/dialogs.c:239
+#: src/dialogs.c:242
 #, c-format
 msgid "_Line (1 to %ld):"
 msgstr ""
 
-#: src/dialogs.c:273
+#: src/dialogs.c:276 src/prefsdlg.c:229
 msgid "Font of the Text"
 msgstr ""
 
-#: src/dialogs.c:279
+#: src/dialogs.c:282
 msgid "The owl never loses a letter. 0123456789 (){}[] il1 O0"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:305
 #, c-format
 msgid "Save the changes to «%s» before closing?"
 msgstr ""
 
-#: src/dialogs.c:307
+#: src/dialogs.c:310
 msgid "If you don't save, the changes will be lost."
 msgstr ""
 
-#: src/dialogs.c:309
+#: src/dialogs.c:312
 msgid "Close _without Saving"
 msgstr ""
 
@@ -1306,4 +1399,175 @@ msgstr ""
 #: src/backup.c:1122
 #, c-format
 msgid "Could not recover «%s»"
+msgstr ""
+
+#: src/term.c:247 src/term.c:314
+msgid "Could not start the terminal"
+msgstr ""
+
+#: src/term.c:288
+msgid "There's no terminal to show"
+msgstr ""
+
+#: src/term.c:289
+msgid ""
+"Install xterm, or compile OwlEdit with vte2 (VTE 0.28 for GTK2) for a built-"
+"in terminal."
+msgstr ""
+
+#: src/prefsdlg.c:216
+msgid "Preferences"
+msgstr ""
+
+#: src/prefsdlg.c:226
+msgid "_Editor"
+msgstr ""
+
+#: src/prefsdlg.c:227
+msgid "Text"
+msgstr ""
+
+#: src/prefsdlg.c:231
+msgid "Fo_nt:"
+msgstr ""
+
+#: src/prefsdlg.c:234
+msgid "Extra _space between lines:"
+msgstr ""
+
+#: src/prefsdlg.c:234
+msgid "pixels"
+msgstr ""
+
+#: src/prefsdlg.c:235
+msgid "_Light"
+msgstr ""
+
+#: src/prefsdlg.c:236
+msgid "_Dark"
+msgstr ""
+
+#: src/prefsdlg.c:240
+msgid "Colors:"
+msgstr ""
+
+#: src/prefsdlg.c:245
+msgid "Long line _guide at column"
+msgstr ""
+
+#: src/prefsdlg.c:253
+msgid "Code f_olding"
+msgstr ""
+
+#: src/prefsdlg.c:256
+msgid "Indentation"
+msgstr ""
+
+#: src/prefsdlg.c:258
+msgid "tabs"
+msgstr ""
+
+#: src/prefsdlg.c:259 src/prefsdlg.c:274
+msgid "spaces"
+msgstr ""
+
+#: src/prefsdlg.c:266
+msgid "_Indent with"
+msgstr ""
+
+#: src/prefsdlg.c:267
+msgid "_width"
+msgstr ""
+
+#: src/prefsdlg.c:274
+msgid "A t_ab is as wide as"
+msgstr ""
+
+#: src/prefsdlg.c:275
+msgid ""
+"The indentation is used in new documents and in files that have no indented "
+"lines yet; otherwise OwlEdit uses what the file uses. Documents → "
+"Indentation changes it for one document."
+msgstr ""
+
+#: src/prefsdlg.c:280
+msgid "_Files"
+msgstr ""
+
+#: src/prefsdlg.c:281
+msgid "Starting"
+msgstr ""
+
+#: src/prefsdlg.c:282
+msgid "_Open the documents of the last time"
+msgstr ""
+
+#: src/prefsdlg.c:284
+msgid ""
+"Each file opens with the cursor and the markers where they were left. Large "
+"files are not opened again on their own: they stay in File → Recent Files."
+msgstr ""
+
+#: src/prefsdlg.c:286
+msgid "When Saving"
+msgstr ""
+
+#: src/prefsdlg.c:287
+msgid "Remove spaces and tabs at the end of _lines"
+msgstr ""
+
+#: src/prefsdlg.c:289
+msgid "End the file with a _new line"
+msgstr ""
+
+#: src/prefsdlg.c:291
+msgid "Backup Copies"
+msgstr ""
+
+#: src/prefsdlg.c:294
+msgid "_Copy the changes"
+msgstr ""
+
+#: src/prefsdlg.c:294
+msgid "seconds after you stop typing"
+msgstr ""
+
+#: src/prefsdlg.c:295
+msgid ""
+"In ~/.cache/owledit; after a crash or a power cut OwlEdit offers to recover "
+"them. 0 turns the copies off."
+msgstr ""
+
+#: src/prefsdlg.c:297
+msgid "Recent Files"
+msgstr ""
+
+#: src/prefsdlg.c:298
+msgid "Clea_r the list of recent files"
+msgstr ""
+
+#: src/prefsdlg.c:307
+msgid "Terminal (F4)"
+msgstr ""
+
+#: src/prefsdlg.c:309
+msgid "Font of the Terminal"
+msgstr ""
+
+#: src/prefsdlg.c:311
+msgid "F_ont:"
+msgstr ""
+
+#: src/prefsdlg.c:313
+msgid ""
+"A real terminal inside the window (vte2). It starts in the folder of the "
+"document and goes to the folder of each document you switch to, when it is "
+"not running a program. Ctrl+Shift+C and Ctrl+Shift+V copy and paste."
+msgstr ""
+
+#: src/prefsdlg.c:317
+msgid ""
+"An xterm inside the window (OwlEdit was built without vte2). It starts in "
+"the folder of the document. A new font is used the next time the terminal "
+"opens."
 msgstr ""
