@@ -39,9 +39,6 @@ msgstr "Escribir en todas las líneas del rectángulo a la vez"
 msgid "type with a rectangle selected"
 msgstr "escribir con un rectángulo elegido"
 
-msgid "Duplicate the line or the selection"
-msgstr "Duplicar la línea o la selección"
-
 msgid "Delete the line"
 msgstr "Borrar la línea"
 
@@ -50,9 +47,6 @@ msgstr "Ctrl+Mayús+L"
 
 msgid "Swap the line with the one above"
 msgstr "Cambiar la línea con la de arriba"
-
-msgid "Lowercase"
-msgstr "Pasar a minúsculas"
 
 msgid "Delete the previous / next word"
 msgstr "Borrar la palabra anterior / siguiente"
@@ -65,6 +59,21 @@ msgstr "Modo sobrescribir"
 
 msgid "Insert"
 msgstr "Insert"
+
+msgid "Back to a single cursor"
+msgstr "Volver a un solo cursor"
+
+msgid "Paste a copied line on every cursor"
+msgstr "Pegar una línea copiada en cada cursor"
+
+msgid "Ctrl+V with several cursors or a rectangle"
+msgstr "Ctrl+V con varios cursores o un rectángulo"
+
+msgid "Indent or unindent the selected lines"
+msgstr "Sangrar o desangrar las líneas elegidas"
+
+msgid "Tab / Shift+Tab"
+msgstr "Tab / Mayús+Tab"
 
 msgid "Redo"
 msgstr "Rehacer"
@@ -154,6 +163,12 @@ msgstr "Ir a la línea"
 msgid "_Line (1 to %ld):"
 msgstr "_Línea (1 a %ld):"
 
+msgid "Font of the Text"
+msgstr "Fuente del texto"
+
+msgid "The owl never loses a letter. 0123456789 (){}[] il1 O0"
+msgstr "El búho no pierde ni una letra. 0123456789 (){}[] il1 O0"
+
 #, c-format
 msgid "Save the changes to «%s» before closing?"
 msgstr "¿Guardar los cambios de «%s» antes de cerrar?"
@@ -163,6 +178,22 @@ msgstr "Si no los guardás, los cambios se pierden."
 
 msgid "Close _without Saving"
 msgstr "Cerrar _sin guardar"
+
+#, c-format
+msgid "The file is not valid %s."
+msgstr "El archivo no es %s válido."
+
+msgid "Plain Text"
+msgstr "Texto plano"
+
+msgid "Configuration (INI)"
+msgstr "Configuración (INI)"
+
+msgid "Translation (gettext)"
+msgstr "Traducción (gettext)"
+
+msgid "Shell"
+msgstr "Shell"
 
 #, c-format
 msgid ""
@@ -219,6 +250,14 @@ msgstr "SOB"
 msgid "INS"
 msgstr "INS"
 
+#, c-format
+msgid "Tabs (%ld)"
+msgstr "Tabulaciones (%ld)"
+
+#, c-format
+msgid "Spaces (%ld)"
+msgstr "Espacios (%ld)"
+
 msgid "read-only"
 msgstr "solo lectura"
 
@@ -268,6 +307,10 @@ msgstr "_Recargar"
 
 msgid "Could not reload the file"
 msgstr "No se pudo recargar el archivo"
+
+#, c-format
+msgid "Could not read the file as %s"
+msgstr "No se pudo leer el archivo como %s"
 
 msgid "_File"
 msgstr "_Archivo"
@@ -345,7 +388,100 @@ msgid "_Paste"
 msgstr "_Pegar"
 
 msgid "Select _All"
-msgstr "Seleccionar _todo"
+msgstr "Seleccionar t_odo"
+
+msgid "_Lines"
+msgstr "_Líneas"
+
+msgid "_Comment or Uncomment"
+msgstr "Co_mentar o descomentar"
+
+msgid "Comment out the selected lines, or undo it"
+msgstr "Comentar las líneas elegidas, o quitarles el comentario"
+
+msgid "_Duplicate"
+msgstr "_Duplicar"
+
+msgid "Duplicate the line or the selection"
+msgstr "Duplicar la línea o la selección"
+
+msgid "De_lete Line"
+msgstr "_Borrar la línea"
+
+msgid "Move _Up"
+msgstr "_Subir"
+
+msgid "Move the lines up"
+msgstr "Subir las líneas"
+
+msgid "Move Do_wn"
+msgstr "Ba_jar"
+
+msgid "Move the lines down"
+msgstr "Bajar las líneas"
+
+msgid "_Join Lines"
+msgstr "_Unir líneas"
+
+msgid "_Increase Indentation"
+msgstr "_Aumentar la sangría"
+
+msgid "Decrease I_ndentation"
+msgstr "Reducir la _sangría"
+
+msgid "_UPPERCASE"
+msgstr "MA_YÚSCULAS"
+
+msgid "The selection or the word, in uppercase"
+msgstr "La selección o la palabra, en mayúsculas"
+
+msgid "l_owercase"
+msgstr "minúsc_ulas"
+
+msgid "The selection or the word, in lowercase"
+msgstr "La selección o la palabra, en minúsculas"
+
+msgid "Add a Cursor Abo_ve"
+msgstr "Agregar un cursor arri_ba"
+
+msgid "Add a cursor on the line above, in the same column"
+msgstr "Agregar un cursor en la línea de arriba, en la misma columna"
+
+msgid "Add a Cursor Bel_ow"
+msgstr "Agregar un cursor aba_jo"
+
+msgid "Add a cursor on the line below, in the same column"
+msgstr "Agregar un cursor en la línea de abajo, en la misma columna"
+
+msgid "_Font…"
+msgstr "Fuen_te…"
+
+msgid "Choose the font of the text"
+msgstr "Elegir la fuente y el tamaño del texto"
+
+msgid "File _Type"
+msgstr "_Tipo de archivo"
+
+msgid "_Encoding"
+msgstr "_Codificación"
+
+msgid "Line E_ndings"
+msgstr "_Fin de línea"
+
+msgid "_Indentation"
+msgstr "Sa_ngría"
+
+msgid "_Read Again with This Encoding"
+msgstr "_Volver a leer con esta codificación"
+
+msgid "Read the file from the disk again, as the encoding chosen above"
+msgstr "Volver a leer el archivo del disco, con la codificación elegida arriba"
+
+msgid "Choose the File _Type…"
+msgstr "_Elegir el tipo de archivo…"
+
+msgid "Change the highlighting of this document"
+msgstr "Cambiar los colores de este documento"
 
 msgid "Zoom _In"
 msgstr "_Agrandar"
@@ -415,6 +551,43 @@ msgstr "Mostrar _fin de línea"
 
 msgid "Show _Spaces and Tabs"
 msgstr "Mostrar _espacios y tabulaciones"
+
+msgid "Indentation _Guides"
+msgstr "_Guías de sangría"
+
+msgid "Vertical lines at each indentation level"
+msgstr "Líneas verticales en cada nivel de sangría"
+
+msgid "UTF-8 with BOM"
+msgstr "UTF-8 con BOM"
+
+msgid "Windows-1252 (Western, Windows)"
+msgstr "Windows-1252 (occidental, Windows)"
+
+msgid "ISO-8859-1 (Latin-1)"
+msgstr "ISO-8859-1 (Latin-1)"
+
+msgid "ISO-8859-15 (Latin-9, with €)"
+msgstr "ISO-8859-15 (Latin-9, con €)"
+
+msgid "LF (Linux, macOS)"
+msgstr "LF (Linux, macOS)"
+
+msgid "CRLF (Windows)"
+msgstr "CRLF (Windows)"
+
+msgid "CR (old Macs)"
+msgstr "CR (Mac antiguas)"
+
+msgid "_Tabs"
+msgstr "_Tabulaciones"
+
+msgid "_Spaces"
+msgstr "_Espacios"
+
+#, c-format
+msgid "Width _%d"
+msgstr "Ancho _%d"
 
 msgid "Save All"
 msgstr "Guardar todo"

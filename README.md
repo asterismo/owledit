@@ -35,12 +35,12 @@ igual.
 
 ## Estado
 
-**Versión 0.1.0: etapa 1 de 6.** Ya sirve para editar texto: abrir, guardar,
-pestañas, varias columnas, marcadores y deshacer sin límite. Faltan el
-resaltado de colores, buscar y reemplazar, las copias de seguridad y la
-terminal (ver *Plan*).
+**Versión 0.2.0: etapa 2 de 6.** Ya sirve para editar texto y código: abrir,
+guardar, pestañas, colores según el lenguaje, varias columnas, marcadores y
+deshacer sin límite. Faltan buscar y reemplazar, las copias de seguridad y
+la terminal (ver *Plan*).
 
-## Qué hace (versión 0.1.0)
+## Qué hace (versión 0.2.0)
 
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
@@ -54,6 +54,19 @@ terminal (ver *Plan*).
   - *Ctrl+Tab* / *Ctrl+Mayús+Tab* y *Ctrl+AvPág* / *Ctrl+RePág* para
     cambiar de documento; *Alt+1…9* para ir directo a uno.
   - Los documentos con cambios sin guardar se ven en rojo, con un `*`.
+- **Colores según el lenguaje** (al estilo de Geany: comentarios en rojo,
+  palabras clave en azul y negrita, textos en naranja, números en verde):
+  C, C++, Java, JavaScript, JSON, Python, shell, HTML (con JavaScript y PHP
+  adentro), XML, CSS, Markdown, Makefile, CMake, INI, YAML, TOML, SQL, Perl,
+  Lua, LaTeX, Rust, Fortran, Pascal, diff y traducciones de gettext.
+  - El tipo se reconoce por la extensión, por el nombre (`Makefile`,
+    `CMakeLists.txt`, `.bashrc`, `*.SlackBuild`…) o por la primera línea
+    (`#!/bin/sh`, `#!/usr/bin/env python3`, `<?xml`, `<!DOCTYPE html>`).
+  - Se cambia en *Documentos → Tipo de archivo*, o con *Ctrl+Mayús+T*,
+    que abre la lista al lado del cursor.
+  - Un «sin título» que se guarda como `algo.py` pasa a Python solo.
+  - El paréntesis, corchete o llave compañero del que está junto al
+    cursor se resalta en azul; si no tiene compañero, en rojo.
 - **Varias columnas a la vez**, como en Geany:
   - *Ctrl+arrastrar* con el mouse o *Alt+Mayús+flechas* eligen un
     rectángulo. (No es *Alt+arrastrar* porque en XFCE eso mueve la ventana.)
@@ -61,6 +74,31 @@ terminal (ver *Plan*).
     rectángulo**. La barra de estado dice cuántos cursores hay.
   - Si el rectángulo pasa el final de una línea corta, se completa con
     espacios.
+  - **Agregar cursores** arriba o abajo, en la misma columna
+    (*Ctrl+Mayús+↑* / *Ctrl+Mayús+↓*). *Esc* deja uno solo.
+  - **Pegar una línea en todos los cursores**: copiás una línea (con o sin
+    su salto de línea), elegís un rectángulo de varias líneas o ponés varios
+    cursores, y *Ctrl+V* la pega en cada uno. Lo copiado de un rectángulo se
+    pega línea por línea.
+- **Herramientas de edición** (*Editar*), todas con atajo:
+  - **Comentar o descomentar** las líneas elegidas (*Ctrl+E*, como en
+    Geany), con `//`, `#`, `--`, `%`… según el lenguaje; en HTML, XML,
+    CSS y Markdown, con `<!-- -->` o `/* */`.
+  - *Editar → Líneas*: **duplicar** (*Ctrl+D*), **borrar** (*Ctrl+K*),
+    **subir** y **bajar** (*Alt+↑* / *Alt+↓*) y **unir** (*Ctrl+J*, deja un
+    solo espacio entre las partes).
+  - **Aumentar y reducir la sangría** (*Ctrl+I* / *Ctrl+Mayús+I*, o *Tab*
+    / *Mayús+Tab* con varias líneas elegidas).
+  - **MAYÚSCULAS** y **minúsculas** (*Ctrl+Mayús+U* / *Ctrl+U*), de la
+    selección o, si no hay, de la palabra donde está el cursor.
+- **Sangría**:
+  - Al abrir, OwlEdit mira si el archivo usa tabulaciones o espacios, y de
+    a cuántos; si no tiene sangrías, usa lo habitual del lenguaje (Python
+    y Rust 4 espacios, YAML 2, Makefile tabulaciones).
+  - Al apretar *Enter*, la línea nueva arranca con la sangría de la de
+    arriba; después de `{` (o de `:` en Python), un nivel más.
+  - Se cambia en *Documentos → Sangría* (tabulaciones o espacios, ancho
+    2, 3, 4 u 8). La barra de estado la muestra.
 - **Deshacer sin límite** (*Ctrl+Z*, *Ctrl+Y* o *Ctrl+Mayús+Z* para
   rehacer). **Guardar no borra el historial**: se puede seguir deshaciendo
   más atrás de lo guardado. *Recargar* (*Ctrl+R*) también se puede deshacer.
@@ -76,6 +114,9 @@ terminal (ver *Plan*).
     flechita donde se partieron.
   - **Mostrar el fin de línea** (*Ctrl+Mayús+E*): `LF`, `CRLF` o `CR`.
   - **Mostrar espacios y tabulaciones** (*Ctrl+Mayús+B*).
+  - **Guías de sangría** (*Ctrl+Mayús+G*): líneas verticales en cada nivel.
+  - **Fuente** (*F8*): cualquier fuente instalada, con su tamaño y estilo,
+    para todos los documentos.
   - Agrandar y achicar la letra (*Ctrl*+`+`, *Ctrl*+`-`, *Ctrl+0* o
     *Ctrl+rueda*) y pantalla completa (*F11*).
 - **Codificación**: lee UTF-8 (con o sin BOM), UTF-16 con BOM y, si el
@@ -84,6 +125,15 @@ terminal (ver *Plan*).
   línea** que tenía el archivo. Si escribís un carácter que la codificación
   vieja no tiene (por ejemplo `→` en un archivo Latin-1), pregunta si
   guardarlo en UTF-8.
+  - *Documentos → Codificación* elige con qué codificación se guarda
+    (UTF-8, UTF-8 con BOM, Windows-1252, ISO-8859-1, ISO-8859-15, UTF-16).
+  - Si OwlEdit adivinó mal (por ejemplo, un archivo ISO-8859-15 leído como
+    Windows-1252, donde el `€` sale distinto), se elige la codificación
+    correcta y *Volver a leer con esta codificación* (*Ctrl+Mayús+R*) lo
+    relee del disco así. Se puede deshacer.
+  - *Documentos → Fin de línea* convierte todo el texto a LF (Linux), CRLF
+    (Windows) o CR; también se puede deshacer.
+  - *Recargar* (*Ctrl+R*) vuelve a leer con la misma codificación.
 - **Guardado seguro**: se escribe a un archivo temporal en la misma carpeta,
   se fuerza al disco y recién ahí se renombra encima del original. Si se
   corta la luz mientras guarda, queda el archivo viejo entero o el nuevo
@@ -103,15 +153,18 @@ terminal (ver *Plan*).
   con los atajos.
 - **Liviano**: unos 30 MB de memoria con un archivo de 1 MB y dos más
   abiertos; el programa instalado pesa 1,5 MB.
-- Recuerda el tamaño de la ventana, dónde van las pestañas y las opciones
-  de *Ver* en `~/.config/owledit/owledit.conf`. La letra se cambia ahí con
-  `font=Monospace 10` (en la etapa 5 va a haber un diálogo).
+- Recuerda el tamaño de la ventana, dónde van las pestañas, la fuente y las
+  opciones de *Ver* en `~/.config/owledit/owledit.conf`.
 
 <p align="center"><img src="data/screenshots/panel.png" alt="Las pestañas en el panel lateral" width="640"></p>
 
-| Varias columnas | Marcadores y espacios visibles | Atajos (F1) |
-|---|---|---|
-| <img src="data/screenshots/columnas.png" width="260" alt="Escribiendo en ocho líneas a la vez"> | <img src="data/screenshots/marcadores.png" width="260" alt="Dos marcadores y los espacios visibles"> | <img src="data/screenshots/atajos.png" width="260" alt="La lista de atajos"> |
+| Varias columnas | Marcadores y guías de sangría |
+|---|---|
+| <img src="data/screenshots/columnas.png" width="320" alt="Escribiendo en ocho líneas a la vez"> | <img src="data/screenshots/marcadores.png" width="320" alt="Dos marcadores, espacios visibles y guías de sangría"> |
+
+| Tipo de archivo (Ctrl+Mayús+T) | Atajos (F1) |
+|---|---|
+| <img src="data/screenshots/tipos.png" width="320" alt="La lista de tipos de archivo junto al cursor"> | <img src="data/screenshots/atajos.png" width="320" alt="La lista de atajos"> |
 
 ## Dependencias
 
@@ -174,7 +227,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.1.0.tar.gz` en `slackbuild/`.
+`owledit-0.2.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -230,14 +283,19 @@ y los `.po`.
 | `Ctrl+Z` | Deshacer | `Ctrl+Y`, `Ctrl+Mayús+Z` | Rehacer |
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cortar / copiar / pegar | `Ctrl+A` | Seleccionar todo |
 | `Ctrl+arrastrar`, `Alt+Mayús+flechas` | Elegir varias columnas | `Insert` | Sobrescribir |
+| `Ctrl+Mayús+↑` / `Ctrl+Mayús+↓` | Agregar un cursor arriba / abajo | `Esc` | Volver a un solo cursor |
 | `Ctrl+L` | Ir a la línea | `Ctrl+M` | Poner o sacar un marcador |
 | `Ctrl+.` / `Ctrl+,` | Marcador siguiente / anterior | `Ctrl+Mayús+M` | Borrar los marcadores |
-| `Ctrl+D` | Duplicar la línea o la selección | `Ctrl+Mayús+L` | Borrar la línea |
-| `Ctrl+T` | Cambiar la línea con la de arriba | `Ctrl+U` | Pasar a minúsculas |
-| `Ctrl+Retroceso` / `Ctrl+Supr` | Borrar la palabra anterior / siguiente | | |
+| `Ctrl+E` | Comentar o descomentar | `Ctrl+D` | Duplicar la línea o la selección |
+| `Ctrl+K` | Borrar la línea | `Alt+↑` / `Alt+↓` | Subir / bajar las líneas |
+| `Ctrl+J` | Unir líneas | `Ctrl+T` | Cambiar la línea con la de arriba |
+| `Ctrl+I` / `Ctrl+Mayús+I` | Aumentar / reducir la sangría | `Tab` / `Mayús+Tab` | Sangrar las líneas elegidas |
+| `Ctrl+Mayús+U` / `Ctrl+U` | MAYÚSCULAS / minúsculas | `Ctrl+Retroceso` / `Ctrl+Supr` | Borrar la palabra anterior / siguiente |
+| `Ctrl+Mayús+T` | Elegir el tipo de archivo | `Ctrl+Mayús+R` | Volver a leer con la codificación elegida |
 | `F9` | Pestañas en el panel lateral | `Ctrl+F9` | Ir a la lista de documentos |
 | `Ctrl+Mayús+N` | Números de línea | `Alt+Z` | Ajustar las líneas largas |
 | `Ctrl+Mayús+E` | Mostrar fin de línea | `Ctrl+Mayús+B` | Mostrar espacios y tabulaciones |
+| `Ctrl+Mayús+G` | Guías de sangría | `F8` | Fuente |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Agrandar / achicar / normal | `F11` | Pantalla completa |
 | `Ctrl+Tab`, `Ctrl+AvPág` | Documento siguiente | `Ctrl+Mayús+Tab`, `Ctrl+RePág` | Documento anterior |
 | `Alt+1…9` | Ir al documento | `Supr` (en la lista) | Cerrar el documento |
@@ -258,18 +316,19 @@ owledit nuevo.txt             # si no existe, se crea al guardar
    panel lateral, abrir y guardar (codificación y fin de línea del archivo,
    guardado seguro), varias columnas, deshacer sin límite, marcadores, ir a
    la línea, opciones de *Ver*, atajos (*F1*)~~ ✔
-2. Resaltado de colores según el tipo de archivo (C/C++, Python, shell,
-   HTML/CSS/JS, Markdown, Makefile y más) y más edición: sangría,
-   comentar líneas, mover líneas, mayúsculas, cambiar la codificación y el
-   fin de línea
+2. ~~Colores según el lenguaje, comentar, mover, unir y duplicar líneas,
+   sangría (detectada y automática), mayúsculas, agregar cursores, pegar una
+   línea en varios cursores, codificación y fin de línea desde el menú,
+   fuente~~ ✔
 3. Buscar y reemplazar: barra rápida y diálogo; mayúsculas/minúsculas,
    palabra entera, expresiones regulares; reemplazar todo, también en la
    selección o en todos los documentos
 4. Copias de seguridad cada pocos segundos en `~/.cache/owledit/` y
    recuperación después de un cierre inesperado o un corte de luz; aviso si
    el archivo cambió en el disco
-5. Terminal abajo con *F4* (como en CrowFiler), preferencias, recordar los
-   documentos abiertos y archivos recientes
+5. Terminal abajo con *F4* (como en CrowFiler), preferencias (interlineado,
+   colores claros u oscuros, sangría por defecto), recordar los documentos
+   abiertos y archivos recientes
 6. Pulido y versión 1.0
 
 ## Estructura
@@ -288,8 +347,12 @@ src/window.c    ventana: menús y atajos, pestañas y panel lateral, barra de
                 estado, marcadores, abrir, guardar y cerrar
 src/document.c  un documento: Scintilla, codificación y fin de línea, leer y
                 guardar
+src/filetypes.c tipos de archivo: lexer, palabras clave, comentarios, colores
+                y cómo se reconocen
+src/edit.c      comentar, mover y unir líneas, cursores, sangría, paréntesis,
+                mayúsculas, pegar en varias líneas
 src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
-                preguntas
+                fuente, preguntas
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
 src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ```
