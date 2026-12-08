@@ -1,0 +1,420 @@
+# Spanish translations for owledit (español rioplatense).
+# Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
+# This file is distributed under the same license as owledit.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: owledit\n"
+"PO-Revision-Date: 2026-12-08 00:30-0300\n"
+"Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "License: GNU GPL version 3 or later"
+msgstr "Licencia: GNU GPL versión 3 o posterior"
+
+msgid ""
+"The owl never loses a letter.\n"
+"A simple text editor in GTK2."
+msgstr ""
+"El búho no pierde ni una letra.\n"
+"Un editor de texto simple en GTK2."
+
+msgid "Editing component: Scintilla 5.6.9 and Lexilla 5.5.5, by Neil Hodgson."
+msgstr "Componente de edición: Scintilla 5.6.9 y Lexilla 5.5.5, de Neil Hodgson."
+
+msgid "Select several columns (a rectangle)"
+msgstr "Elegir varias columnas (un rectángulo)"
+
+msgid "Ctrl+drag, or Alt+Shift+arrows"
+msgstr "Ctrl+arrastrar, o Alt+Mayús+flechas"
+
+msgid "Type in every line of the rectangle at once"
+msgstr "Escribir en todas las líneas del rectángulo a la vez"
+
+msgid "type with a rectangle selected"
+msgstr "escribir con un rectángulo elegido"
+
+msgid "Duplicate the line or the selection"
+msgstr "Duplicar la línea o la selección"
+
+msgid "Delete the line"
+msgstr "Borrar la línea"
+
+msgid "Ctrl+Shift+L"
+msgstr "Ctrl+Mayús+L"
+
+msgid "Swap the line with the one above"
+msgstr "Cambiar la línea con la de arriba"
+
+msgid "Lowercase"
+msgstr "Pasar a minúsculas"
+
+msgid "Delete the previous / next word"
+msgstr "Borrar la palabra anterior / siguiente"
+
+msgid "Ctrl+Backspace / Ctrl+Delete"
+msgstr "Ctrl+Retroceso / Ctrl+Supr"
+
+msgid "Overwrite mode"
+msgstr "Modo sobrescribir"
+
+msgid "Insert"
+msgstr "Insert"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Ctrl+Shift+Z"
+msgstr "Ctrl+Mayús+Z"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Ctrl+wheel"
+msgstr "Ctrl+rueda"
+
+msgid "Set or remove a marker"
+msgstr "Poner o sacar un marcador"
+
+msgid "Click in the margin, right of the line numbers"
+msgstr "Clic en el margen, a la derecha de los números"
+
+msgid "Select whole lines"
+msgstr "Elegir líneas enteras"
+
+msgid "Drag over the line numbers"
+msgstr "Arrastrar sobre los números de línea"
+
+msgid "Go to document 1…9"
+msgstr "Ir al documento 1…9"
+
+msgid "Next / previous document"
+msgstr "Documento siguiente / anterior"
+
+msgid "Ctrl+Tab / Ctrl+Shift+Tab"
+msgstr "Ctrl+Tab / Ctrl+Mayús+Tab"
+
+msgid "Close a document"
+msgstr "Cerrar un documento"
+
+msgid "Middle click on its tab"
+msgstr "Clic del medio en su pestaña"
+
+msgid "Close the document (in the side panel)"
+msgstr "Cerrar el documento (en el panel lateral)"
+
+msgid "Delete"
+msgstr "Supr"
+
+msgid "Context menu"
+msgstr "Menú contextual"
+
+msgid "Right click, Menu key or Shift+F10"
+msgstr "Clic derecho, tecla Menú o Mayús+F10"
+
+msgid "Open files"
+msgstr "Abrir archivos"
+
+msgid "Drop them on the text"
+msgstr "Soltarlos sobre el texto"
+
+msgid "Keyboard shortcuts — OwlEdit"
+msgstr "Atajos de teclado — OwlEdit"
+
+msgid "Action"
+msgstr "Acción"
+
+msgid "Shortcut"
+msgstr "Atajo"
+
+msgid "All files"
+msgstr "Todos los archivos"
+
+msgid "Text files"
+msgstr "Archivos de texto"
+
+msgid "Open Files"
+msgstr "Abrir archivos"
+
+msgid "Save As"
+msgstr "Guardar como"
+
+msgid "untitled"
+msgstr "sin título"
+
+msgid "Go to Line"
+msgstr "Ir a la línea"
+
+#, c-format
+msgid "_Line (1 to %ld):"
+msgstr "_Línea (1 a %ld):"
+
+#, c-format
+msgid "Save the changes to «%s» before closing?"
+msgstr "¿Guardar los cambios de «%s» antes de cerrar?"
+
+msgid "If you don't save, the changes will be lost."
+msgstr "Si no los guardás, los cambios se pierden."
+
+msgid "Close _without Saving"
+msgstr "Cerrar _sin guardar"
+
+#, c-format
+msgid ""
+"Usage: %s [FILE ...]\n"
+"\n"
+"Opens each file in its own tab. A file that does not exist yet\n"
+"is created when you save it.\n"
+"F1 inside the program shows every keyboard shortcut.\n"
+msgstr ""
+"Uso: %s [ARCHIVO ...]\n"
+"\n"
+"Abre cada archivo en su propia pestaña. Un archivo que todavía no existe\n"
+"se crea al guardarlo.\n"
+"Dentro del programa, F1 muestra todos los atajos de teclado.\n"
+
+msgid "Could not write"
+msgstr "No se pudo escribir"
+
+#, c-format
+msgid "«%s» is not a regular file"
+msgstr "«%s» no es un archivo común"
+
+msgid "Could not write in"
+msgstr "No se pudo escribir en"
+
+msgid "Could not replace"
+msgstr "No se pudo reemplazar"
+
+msgid "(read-only)"
+msgstr "(solo lectura)"
+
+msgid "Not saved yet"
+msgstr "Todavía no se guardó"
+
+#, c-format
+msgid "Line %ld of %ld, column %ld"
+msgstr "Línea %ld de %ld, columna %ld"
+
+#, c-format
+msgid "%ld cursor"
+msgid_plural "%ld cursors"
+msgstr[0] "%ld cursor"
+msgstr[1] "%ld cursores"
+
+#, c-format
+msgid "%ld character selected"
+msgid_plural "%ld characters selected"
+msgstr[0] "%ld carácter elegido"
+msgstr[1] "%ld caracteres elegidos"
+
+msgid "OVR"
+msgstr "SOB"
+
+msgid "INS"
+msgstr "INS"
+
+msgid "read-only"
+msgstr "solo lectura"
+
+msgid "not saved yet"
+msgstr "todavía sin guardar"
+
+msgid "Close document"
+msgstr "Cerrar el documento"
+
+#, c-format
+msgid "untitled %d"
+msgstr "sin título %d"
+
+#, c-format
+msgid "«%s» is a folder"
+msgstr "«%s» es una carpeta"
+
+msgid "OwlEdit opens files. To browse folders, use a file manager."
+msgstr "OwlEdit abre archivos. Para recorrer carpetas, usá un administrador de archivos."
+
+#, c-format
+msgid "Could not open «%s»"
+msgstr "No se pudo abrir «%s»"
+
+#, c-format
+msgid "The text does not fit in %s"
+msgstr "El texto no entra en %s"
+
+msgid "It has characters that this encoding does not have. Save it as UTF-8 instead?"
+msgstr "Tiene caracteres que esa codificación no tiene. ¿Guardarlo en UTF-8?"
+
+msgid "Save as _UTF-8"
+msgstr "Guardar en _UTF-8"
+
+#, c-format
+msgid "Could not save «%s»"
+msgstr "No se pudo guardar «%s»"
+
+msgid "Discard the changes and reload?"
+msgstr "¿Descartar los cambios y recargar?"
+
+msgid "The file is read again from the disk. You can still get the changes back with Undo."
+msgstr "Se vuelve a leer el archivo del disco. Los cambios se pueden recuperar con Deshacer."
+
+msgid "_Reload"
+msgstr "_Recargar"
+
+msgid "Could not reload the file"
+msgstr "No se pudo recargar el archivo"
+
+msgid "_File"
+msgstr "_Archivo"
+
+msgid "_Edit"
+msgstr "_Editar"
+
+msgid "_View"
+msgstr "_Ver"
+
+msgid "_Documents"
+msgstr "_Documentos"
+
+msgid "_Search"
+msgstr "_Buscar"
+
+msgid "_Help"
+msgstr "Ay_uda"
+
+msgid "_New"
+msgstr "_Nuevo"
+
+msgid "New document"
+msgstr "Documento nuevo"
+
+msgid "_Open…"
+msgstr "_Abrir…"
+
+msgid "_Save"
+msgstr "_Guardar"
+
+msgid "Save the document"
+msgstr "Guardar el documento"
+
+msgid "Save _As…"
+msgstr "Guardar _como…"
+
+msgid "Save A_ll"
+msgstr "Guardar _todo"
+
+msgid "Save every modified document"
+msgstr "Guardar todos los documentos con cambios"
+
+msgid "Read the file again from the disk"
+msgstr "Volver a leer el archivo del disco"
+
+msgid "_Close"
+msgstr "_Cerrar"
+
+msgid "Close the document"
+msgstr "Cerrar el documento"
+
+msgid "Close All Docu_ments"
+msgstr "Cerrar todos los docu_mentos"
+
+msgid "_Quit"
+msgstr "_Salir"
+
+msgid "_Undo"
+msgstr "_Deshacer"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "_Redo"
+msgstr "_Rehacer"
+
+msgid "Cu_t"
+msgstr "Cor_tar"
+
+msgid "_Copy"
+msgstr "_Copiar"
+
+msgid "_Paste"
+msgstr "_Pegar"
+
+msgid "Select _All"
+msgstr "Seleccionar _todo"
+
+msgid "Zoom _In"
+msgstr "_Agrandar"
+
+msgid "Zoom _Out"
+msgstr "A_chicar"
+
+msgid "_Normal Size"
+msgstr "Tamaño _normal"
+
+msgid "_Go to Line…"
+msgstr "_Ir a la línea…"
+
+msgid "Jump to a line number"
+msgstr "Saltar a un número de línea"
+
+msgid "Set or Remove a _Marker"
+msgstr "Poner o sacar un _marcador"
+
+msgid "Mark this line to come back to it later"
+msgstr "Marcar esta línea para volver después"
+
+msgid "Ne_xt Marker"
+msgstr "Marcador _siguiente"
+
+msgid "Pre_vious Marker"
+msgstr "Marcador _anterior"
+
+msgid "_Remove All Markers"
+msgstr "_Borrar todos los marcadores"
+
+msgid "_Next Document"
+msgstr "Documento _siguiente"
+
+msgid "_Previous Document"
+msgstr "Documento _anterior"
+
+msgid "Go to the Document _List"
+msgstr "Ir a la _lista de documentos"
+
+msgid "_Keyboard Shortcuts"
+msgstr "_Atajos de teclado"
+
+msgid "_About"
+msgstr "Acerca _de"
+
+msgid "Tabs in the _Side Panel"
+msgstr "Pestañas en el panel _lateral"
+
+msgid "Show the documents as a list on the left"
+msgstr "Mostrar los documentos en una lista a la izquierda"
+
+msgid "_Fullscreen"
+msgstr "_Pantalla completa"
+
+msgid "Line _Numbers"
+msgstr "Nú_meros de línea"
+
+msgid "_Wrap Long Lines"
+msgstr "Aj_ustar las líneas largas"
+
+msgid "Break long lines to fit the window"
+msgstr "Partir las líneas largas para que entren en la ventana"
+
+msgid "Show Line _Endings"
+msgstr "Mostrar _fin de línea"
+
+msgid "Show _Spaces and Tabs"
+msgstr "Mostrar _espacios y tabulaciones"
+
+msgid "Save All"
+msgstr "Guardar todo"

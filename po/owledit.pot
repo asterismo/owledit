@@ -1,0 +1,545 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the owledit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: owledit 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/asterismo/owledit/issues\n"
+"POT-Creation-Date: 2026-12-08 00:19-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/dialogs.c:24
+msgid "License: GNU GPL version 3 or later"
+msgstr ""
+
+#: src/dialogs.c:25
+msgid ""
+"The owl never loses a letter.\n"
+"A simple text editor in GTK2."
+msgstr ""
+
+#: src/dialogs.c:27
+msgid "Editing component: Scintilla 5.6.9 and Lexilla 5.5.5, by Neil Hodgson."
+msgstr ""
+
+#: src/dialogs.c:66
+msgid "Select several columns (a rectangle)"
+msgstr ""
+
+#: src/dialogs.c:66
+msgid "Ctrl+drag, or Alt+Shift+arrows"
+msgstr ""
+
+#: src/dialogs.c:67
+msgid "Type in every line of the rectangle at once"
+msgstr ""
+
+#: src/dialogs.c:67
+msgid "type with a rectangle selected"
+msgstr ""
+
+#: src/dialogs.c:68
+msgid "Duplicate the line or the selection"
+msgstr ""
+
+#: src/dialogs.c:69
+msgid "Delete the line"
+msgstr ""
+
+#: src/dialogs.c:69
+msgid "Ctrl+Shift+L"
+msgstr ""
+
+#: src/dialogs.c:70
+msgid "Swap the line with the one above"
+msgstr ""
+
+#: src/dialogs.c:71
+msgid "Lowercase"
+msgstr ""
+
+#: src/dialogs.c:72
+msgid "Delete the previous / next word"
+msgstr ""
+
+#: src/dialogs.c:72
+msgid "Ctrl+Backspace / Ctrl+Delete"
+msgstr ""
+
+#: src/dialogs.c:73
+msgid "Overwrite mode"
+msgstr ""
+
+#: src/dialogs.c:73
+msgid "Insert"
+msgstr ""
+
+#: src/dialogs.c:74 src/window.c:879
+msgid "Redo"
+msgstr ""
+
+#: src/dialogs.c:74
+msgid "Ctrl+Shift+Z"
+msgstr ""
+
+#: src/dialogs.c:75
+msgid "Zoom"
+msgstr ""
+
+#: src/dialogs.c:75
+msgid "Ctrl+wheel"
+msgstr ""
+
+#: src/dialogs.c:76
+msgid "Set or remove a marker"
+msgstr ""
+
+#: src/dialogs.c:76
+msgid "Click in the margin, right of the line numbers"
+msgstr ""
+
+#: src/dialogs.c:77
+msgid "Select whole lines"
+msgstr ""
+
+#: src/dialogs.c:77
+msgid "Drag over the line numbers"
+msgstr ""
+
+#: src/dialogs.c:78
+msgid "Go to document 1…9"
+msgstr ""
+
+#: src/dialogs.c:79
+msgid "Next / previous document"
+msgstr ""
+
+#: src/dialogs.c:79
+msgid "Ctrl+Tab / Ctrl+Shift+Tab"
+msgstr ""
+
+#: src/dialogs.c:80
+msgid "Close a document"
+msgstr ""
+
+#: src/dialogs.c:80
+msgid "Middle click on its tab"
+msgstr ""
+
+#: src/dialogs.c:81
+msgid "Close the document (in the side panel)"
+msgstr ""
+
+#: src/dialogs.c:81
+msgid "Delete"
+msgstr ""
+
+#: src/dialogs.c:82
+msgid "Context menu"
+msgstr ""
+
+#: src/dialogs.c:82
+msgid "Right click, Menu key or Shift+F10"
+msgstr ""
+
+#: src/dialogs.c:83 src/window.c:869
+msgid "Open files"
+msgstr ""
+
+#: src/dialogs.c:83
+msgid "Drop them on the text"
+msgstr ""
+
+#: src/dialogs.c:109
+msgid "Keyboard shortcuts — OwlEdit"
+msgstr ""
+
+#: src/dialogs.c:117
+msgid "Action"
+msgstr ""
+
+#: src/dialogs.c:120
+msgid "Shortcut"
+msgstr ""
+
+#: src/dialogs.c:157
+msgid "All files"
+msgstr ""
+
+#: src/dialogs.c:161
+msgid "Text files"
+msgstr ""
+
+#: src/dialogs.c:169
+msgid "Open Files"
+msgstr ""
+
+#: src/dialogs.c:188
+msgid "Save As"
+msgstr ""
+
+#: src/dialogs.c:200 src/dialogs.c:262 src/window.c:60 src/window.c:464
+msgid "untitled"
+msgstr ""
+
+#: src/dialogs.c:219
+msgid "Go to Line"
+msgstr ""
+
+#: src/dialogs.c:225
+#, c-format
+msgid "_Line (1 to %ld):"
+msgstr ""
+
+#: src/dialogs.c:261
+#, c-format
+msgid "Save the changes to «%s» before closing?"
+msgstr ""
+
+#: src/dialogs.c:266
+msgid "If you don't save, the changes will be lost."
+msgstr ""
+
+#: src/dialogs.c:268
+msgid "Close _without Saving"
+msgstr ""
+
+#: src/main.c:23
+#, c-format
+msgid ""
+"Usage: %s [FILE ...]\n"
+"\n"
+"Opens each file in its own tab. A file that does not exist yet\n"
+"is created when you save it.\n"
+"F1 inside the program shows every keyboard shortcut.\n"
+msgstr ""
+
+#: src/util.c:52 src/util.c:58 src/util.c:62 src/util.c:128 src/util.c:138
+msgid "Could not write"
+msgstr ""
+
+#: src/util.c:90
+#, c-format
+msgid "«%s» is not a regular file"
+msgstr ""
+
+#: src/util.c:119
+msgid "Could not write in"
+msgstr ""
+
+#: src/util.c:145
+msgid "Could not replace"
+msgstr ""
+
+#: src/window.c:99
+msgid "(read-only)"
+msgstr ""
+
+#: src/window.c:103
+msgid "Not saved yet"
+msgstr ""
+
+#: src/window.c:144
+#, c-format
+msgid "Line %ld of %ld, column %ld"
+msgstr ""
+
+#: src/window.c:150
+#, c-format
+msgid "%ld cursor"
+msgid_plural "%ld cursors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:156
+#, c-format
+msgid "%ld character selected"
+msgid_plural "%ld characters selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:160
+msgid "OVR"
+msgstr ""
+
+#: src/window.c:160
+msgid "INS"
+msgstr ""
+
+#: src/window.c:163
+msgid "read-only"
+msgstr ""
+
+#: src/window.c:227
+msgid "not saved yet"
+msgstr ""
+
+#: src/window.c:335
+msgid "Close document"
+msgstr ""
+
+#: src/window.c:463
+#, c-format
+msgid "untitled %d"
+msgstr ""
+
+#: src/window.c:517
+#, c-format
+msgid "«%s» is a folder"
+msgstr ""
+
+#: src/window.c:518
+msgid "OwlEdit opens files. To browse folders, use a file manager."
+msgstr ""
+
+#: src/window.c:527
+#, c-format
+msgid "Could not open «%s»"
+msgstr ""
+
+#: src/window.c:575
+#, c-format
+msgid "The text does not fit in %s"
+msgstr ""
+
+#: src/window.c:577
+msgid ""
+"It has characters that this encoding does not have. Save it as UTF-8 instead?"
+msgstr ""
+
+#: src/window.c:578
+msgid "Save as _UTF-8"
+msgstr ""
+
+#: src/window.c:588
+#, c-format
+msgid "Could not save «%s»"
+msgstr ""
+
+#: src/window.c:712
+msgid "Discard the changes and reload?"
+msgstr ""
+
+#: src/window.c:713
+msgid ""
+"The file is read again from the disk. You can still get the changes back "
+"with Undo."
+msgstr ""
+
+#: src/window.c:714 src/window.c:873
+msgid "_Reload"
+msgstr ""
+
+#: src/window.c:717
+msgid "Could not reload the file"
+msgstr ""
+
+#: src/window.c:861
+msgid "_File"
+msgstr ""
+
+#: src/window.c:862
+msgid "_Edit"
+msgstr ""
+
+#: src/window.c:863
+msgid "_View"
+msgstr ""
+
+#: src/window.c:864
+msgid "_Documents"
+msgstr ""
+
+#: src/window.c:865
+msgid "_Search"
+msgstr ""
+
+#: src/window.c:866
+msgid "_Help"
+msgstr ""
+
+#: src/window.c:868
+msgid "_New"
+msgstr ""
+
+#: src/window.c:868
+msgid "New document"
+msgstr ""
+
+#: src/window.c:869
+msgid "_Open…"
+msgstr ""
+
+#: src/window.c:870
+msgid "_Save"
+msgstr ""
+
+#: src/window.c:870
+msgid "Save the document"
+msgstr ""
+
+#: src/window.c:871
+msgid "Save _As…"
+msgstr ""
+
+#: src/window.c:872
+msgid "Save A_ll"
+msgstr ""
+
+#: src/window.c:872
+msgid "Save every modified document"
+msgstr ""
+
+#: src/window.c:873
+msgid "Read the file again from the disk"
+msgstr ""
+
+#: src/window.c:874
+msgid "_Close"
+msgstr ""
+
+#: src/window.c:874
+msgid "Close the document"
+msgstr ""
+
+#: src/window.c:875
+msgid "Close All Docu_ments"
+msgstr ""
+
+#: src/window.c:876
+msgid "_Quit"
+msgstr ""
+
+#: src/window.c:878
+msgid "_Undo"
+msgstr ""
+
+#: src/window.c:878
+msgid "Undo"
+msgstr ""
+
+#: src/window.c:879
+msgid "_Redo"
+msgstr ""
+
+#: src/window.c:880
+msgid "Cu_t"
+msgstr ""
+
+#: src/window.c:881
+msgid "_Copy"
+msgstr ""
+
+#: src/window.c:882
+msgid "_Paste"
+msgstr ""
+
+#: src/window.c:883
+msgid "Select _All"
+msgstr ""
+
+#: src/window.c:885
+msgid "Zoom _In"
+msgstr ""
+
+#: src/window.c:886
+msgid "Zoom _Out"
+msgstr ""
+
+#: src/window.c:887
+msgid "_Normal Size"
+msgstr ""
+
+#: src/window.c:889
+msgid "_Go to Line…"
+msgstr ""
+
+#: src/window.c:889
+msgid "Jump to a line number"
+msgstr ""
+
+#: src/window.c:891
+msgid "Set or Remove a _Marker"
+msgstr ""
+
+#: src/window.c:891
+msgid "Mark this line to come back to it later"
+msgstr ""
+
+#: src/window.c:892
+msgid "Ne_xt Marker"
+msgstr ""
+
+#: src/window.c:893
+msgid "Pre_vious Marker"
+msgstr ""
+
+#: src/window.c:894
+msgid "_Remove All Markers"
+msgstr ""
+
+#: src/window.c:896
+msgid "_Next Document"
+msgstr ""
+
+#: src/window.c:897
+msgid "_Previous Document"
+msgstr ""
+
+#: src/window.c:898
+msgid "Go to the Document _List"
+msgstr ""
+
+#: src/window.c:900
+msgid "_Keyboard Shortcuts"
+msgstr ""
+
+#: src/window.c:901
+msgid "_About"
+msgstr ""
+
+#: src/window.c:905
+msgid "Tabs in the _Side Panel"
+msgstr ""
+
+#: src/window.c:905
+msgid "Show the documents as a list on the left"
+msgstr ""
+
+#: src/window.c:906
+msgid "_Fullscreen"
+msgstr ""
+
+#: src/window.c:907
+msgid "Line _Numbers"
+msgstr ""
+
+#: src/window.c:908
+msgid "_Wrap Long Lines"
+msgstr ""
+
+#: src/window.c:908
+msgid "Break long lines to fit the window"
+msgstr ""
+
+#: src/window.c:909
+msgid "Show Line _Endings"
+msgstr ""
+
+#: src/window.c:910
+msgid "Show _Spaces and Tabs"
+msgstr ""
+
+#: src/window.c:1087
+msgid "Save All"
+msgstr ""

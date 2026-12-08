@@ -1,2 +1,313 @@
-# owledit
-Simple GTK2 text editor in C, Geany-style: tabs on top or in a sidebar, multi-column editing, search and replace, syntax highlighting, crash recovery.
+<p align="center"><img src="data/icons/hicolor/128x128/apps/owledit.png" alt="OwlEdit" width="128"></p>
+
+# OwlEdit
+
+*El búho no pierde ni una letra.* — *Simple GTK2 text editor in C,
+Geany-style: tabs on top or in a sidebar, multi-column editing, search and
+replace, syntax highlighting, crash recovery.*
+
+Editor de texto simple, escrito en C con GTK+ 2, al estilo de Geany pero
+sin las herramientas de programación: nada de compilar ni ejecutar, solo
+escribir. Los documentos van en pestañas, arriba o en una lista al costado,
+y se puede escribir en varias columnas a la vez.
+
+<p align="center"><img src="data/screenshots/owledit.png" alt="OwlEdit con tres documentos en pestañas" width="640"></p>
+
+## La familia
+
+Seis programas chicos y rápidos en C con GTK+ 2, con el mismo aspecto, el
+mismo instalador y las mismas traducciones. Andan bien en máquinas viejas y
+en Slackware 15.0 de 32 bits. Los logos son del mismo juego, en estilo
+GNUstep / WindowMaker: cada animal, de perfil, con su objeto.
+
+| | Programa | Para qué |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/asterismo/lynxview/main/data/icons/hicolor/48x48/apps/lynxview.png" width="32" alt=""> | [**LynxView**](https://github.com/asterismo/lynxview) | visor de imágenes al estilo IrfanView |
+| <img src="https://raw.githubusercontent.com/asterismo/rhinochat/main/data/icons/rhinochat-48.png" width="32" alt=""> | [**RhinoChat**](https://github.com/asterismo/rhinochat) | mensajería XMPP (Jabber) al estilo Pidgin |
+| <img src="https://raw.githubusercontent.com/asterismo/pelicanmail/main/data/icons/hicolor/48x48/apps/pelicanmail.png" width="32" alt=""> | [**PelicanMail**](https://github.com/asterismo/pelicanmail) | correo al estilo Sylpheed, con OpenPGP |
+| <img src="https://raw.githubusercontent.com/asterismo/otternews/main/data/icons/hicolor/48x48/apps/otternews.png" width="32" alt=""> | [**OtterNews**](https://github.com/asterismo/otternews) | grupos de noticias (Usenet/NNTP) leídos como un foro |
+| <img src="https://raw.githubusercontent.com/asterismo/crowfiler/main/data/icons/hicolor/48x48/apps/crowfiler.png" width="32" alt=""> | [**CrowFiler**](https://github.com/asterismo/crowfiler) | archivos, a medio camino entre ROX-Filer y PCManFM |
+| <img src="https://raw.githubusercontent.com/asterismo/owledit/main/data/icons/hicolor/48x48/apps/owledit.png" width="32" alt=""> | [**OwlEdit**](https://github.com/asterismo/owledit) | editor de texto al estilo Geany, con edición en varias columnas |
+
+Todos se compilan con `make`, se instalan con `make install` y traen
+SlackBuild; los que ya tienen `./install.sh` y `./uninstall.sh` los usan
+igual.
+
+## Estado
+
+**Versión 0.1.0: etapa 1 de 6.** Ya sirve para editar texto: abrir, guardar,
+pestañas, varias columnas, marcadores y deshacer sin límite. Faltan el
+resaltado de colores, buscar y reemplazar, las copias de seguridad y la
+terminal (ver *Plan*).
+
+## Qué hace (versión 0.1.0)
+
+- **Pestañas**, una por documento, **arriba o en el panel lateral**
+  (*Ver → Pestañas en el panel lateral*, *F9*):
+  - Arriba, como en Geany: se reordenan arrastrándolas y cada una tiene su
+    botón para cerrar.
+  - En el panel lateral, una lista vertical a la izquierda con el nombre y
+    la carpeta de cada documento, cómoda cuando hay muchos abiertos.
+    *Ctrl+F9* lleva el foco a la lista y lo devuelve al texto.
+  - El **clic del medio** sobre una pestaña (o sobre la lista) cierra el
+    documento.
+  - *Ctrl+Tab* / *Ctrl+Mayús+Tab* y *Ctrl+AvPág* / *Ctrl+RePág* para
+    cambiar de documento; *Alt+1…9* para ir directo a uno.
+  - Los documentos con cambios sin guardar se ven en rojo, con un `*`.
+- **Varias columnas a la vez**, como en Geany:
+  - *Ctrl+arrastrar* con el mouse o *Alt+Mayús+flechas* eligen un
+    rectángulo. (No es *Alt+arrastrar* porque en XFCE eso mueve la ventana.)
+  - Lo que se escribe, se borra o se pega va a **todas las líneas del
+    rectángulo**. La barra de estado dice cuántos cursores hay.
+  - Si el rectángulo pasa el final de una línea corta, se completa con
+    espacios.
+- **Deshacer sin límite** (*Ctrl+Z*, *Ctrl+Y* o *Ctrl+Mayús+Z* para
+  rehacer). **Guardar no borra el historial**: se puede seguir deshaciendo
+  más atrás de lo guardado. *Recargar* (*Ctrl+R*) también se puede deshacer.
+- **Marcadores**, como en Geany: *Ctrl+M* marca la línea (o un clic en el
+  margen, a la derecha de los números) para volver después con *Ctrl+.*
+  (siguiente) y *Ctrl+,* (anterior); al llegar al último vuelve a empezar.
+  *Ctrl+Mayús+M* los borra todos.
+- **Ir a la línea** (*Ctrl+L*): la línea queda en el medio de la pantalla.
+- **Ver**, todo con atajo y recordado para la próxima vez:
+  - **Números de línea** (*Ctrl+Mayús+N*); arrastrar sobre ellos elige
+    líneas enteras.
+  - **Ajustar las líneas largas** al ancho de la ventana (*Alt+Z*), con una
+    flechita donde se partieron.
+  - **Mostrar el fin de línea** (*Ctrl+Mayús+E*): `LF`, `CRLF` o `CR`.
+  - **Mostrar espacios y tabulaciones** (*Ctrl+Mayús+B*).
+  - Agrandar y achicar la letra (*Ctrl*+`+`, *Ctrl*+`-`, *Ctrl+0* o
+    *Ctrl+rueda*) y pantalla completa (*F11*).
+- **Codificación**: lee UTF-8 (con o sin BOM), UTF-16 con BOM y, si el
+  archivo no es UTF-8, Windows-1252 / ISO-8859-1 (los archivos viejos de
+  Windows). **Guarda en la misma codificación** y con el mismo **fin de
+  línea** que tenía el archivo. Si escribís un carácter que la codificación
+  vieja no tiene (por ejemplo `→` en un archivo Latin-1), pregunta si
+  guardarlo en UTF-8.
+- **Guardado seguro**: se escribe a un archivo temporal en la misma carpeta,
+  se fuerza al disco y recién ahí se renombra encima del original. Si se
+  corta la luz mientras guarda, queda el archivo viejo entero o el nuevo
+  entero, nunca uno a medias. Se conservan los permisos y, si se puede, el
+  grupo. Los enlaces simbólicos se siguen; con enlaces duros o archivos de
+  otro usuario se escribe encima, para no romperlos.
+- **Cerrar con cambios** pregunta: *Cerrar sin guardar*, *Cancelar* o
+  *Guardar*. Lo mismo al salir, documento por documento.
+- **Abrir**: *Ctrl+O* (varios a la vez), desde la línea de comandos, o
+  **soltando archivos sobre el texto**. Si el archivo ya está abierto, va a
+  su pestaña. El «sin título» vacío del arranque se reemplaza, como en
+  Geany. Un archivo que no existe queda vacío y se crea al guardar.
+- **Barra de estado**: línea, columna, caracteres elegidos o cantidad de
+  cursores, *INS*/*SOB* (tecla *Insert*), codificación, fin de línea y si el
+  archivo es de solo lectura.
+- **Menú del clic derecho** (o tecla *Menú* / *Mayús+F10*), traducido y
+  con los atajos.
+- **Liviano**: unos 30 MB de memoria con un archivo de 1 MB y dos más
+  abiertos; el programa instalado pesa 1,5 MB.
+- Recuerda el tamaño de la ventana, dónde van las pestañas y las opciones
+  de *Ver* en `~/.config/owledit/owledit.conf`. La letra se cambia ahí con
+  `font=Monospace 10` (en la etapa 5 va a haber un diálogo).
+
+<p align="center"><img src="data/screenshots/panel.png" alt="Las pestañas en el panel lateral" width="640"></p>
+
+| Varias columnas | Marcadores y espacios visibles | Atajos (F1) |
+|---|---|---|
+| <img src="data/screenshots/columnas.png" width="260" alt="Escribiendo en ocho líneas a la vez"> | <img src="data/screenshots/marcadores.png" width="260" alt="Dos marcadores y los espacios visibles"> | <img src="data/screenshots/atajos.png" width="260" alt="La lista de atajos"> |
+
+## Dependencias
+
+**Slackware 15.0** (32 o 64 bits)
+
+| Paquete | Serie | Para qué |
+|---|---|---|
+| `gtk+2`, `glib2` | l | interfaz |
+| `gcc`, `gcc-g++`, `make`, `pkg-config` | d | compilar (Scintilla está en C++) |
+| `gettext-tools` | d | traducciones (opcional) |
+
+Todo viene en la instalación completa de Slackware 15.0 (GTK+ 2.24.33,
+GLib 2.70, gcc 11). OwlEdit no usa nada de GLib más nuevo que la 2.70:
+`make check-glib` lo comprueba, también en Scintilla.
+
+**Debian / Ubuntu**
+
+```sh
+sudo apt install build-essential g++ pkg-config gettext libgtk2.0-dev
+```
+
+**Scintilla y Lexilla vienen incluidas** (en `scintilla/` y `lexilla/`):
+Scintilla 5.6.9 y Lexilla 5.5.5, las mismas que usa Geany, que todavía
+compilan con GTK+ 2.24. No hay que instalar nada aparte. Se compilan junto
+con el programa, así que **la primera vez `make` tarda unos minutos**;
+después solo se recompila lo que cambia. De Lexilla vienen solo los
+lexers de los lenguajes más comunes.
+
+## Instalar
+
+La forma fácil, desde la carpeta del código:
+
+```sh
+./install.sh                  # compila e instala en /usr/local
+./install.sh --deps           # además instala lo que falte (Debian/Ubuntu)
+./install.sh --prefix /usr    # en otro lugar
+```
+
+`install.sh` detecta el sistema y revisa las dependencias. Si falta algo,
+dice qué instalar; con `--deps` lo instala solo con `apt` en
+Debian/Ubuntu. En Slackware no hace falta, porque ya viene todo. Pide la
+contraseña de root (con `sudo` o `su`) solo para el paso de instalar.
+
+Queda en el menú, en *Accesorios*, con su ícono en todos los tamaños.
+
+**A mano, con make**
+
+```sh
+make
+sudo make install             # PREFIX=/usr/local por defecto
+```
+
+**Paquete de Slackware (SlackBuild)**
+
+```sh
+./install.sh --package
+```
+
+Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
+`slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
+quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
+(32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
+`owledit-0.1.0.tar.gz` en `slackbuild/`.
+
+## Desinstalar
+
+```sh
+./uninstall.sh                # quita lo que instaló install.sh o el paquete
+./uninstall.sh --purge        # además borra tu configuración (pregunta antes)
+```
+
+Si se instaló como paquete de Slackware, `uninstall.sh` usa `removepkg`
+(también se puede correr `removepkg owledit` directamente). Si se instaló a
+mano: `sudo make uninstall`, con el mismo `PREFIX`.
+
+`--purge` borra `~/.config/owledit` y `~/.cache/owledit`. Tus archivos no
+se tocan.
+
+## Idiomas
+
+| Idioma | Código |
+|---|---|
+| Español (rioplatense) | `es` |
+| English (idioma base del código) | `en` |
+
+OwlEdit usa el idioma del sistema (`LANG`). Para probar otro sin cambiar
+nada:
+
+```sh
+LANGUAGE=en owledit
+```
+
+Las traducciones están en `po/` y se compilan con `msgfmt` (paquete
+`gettext-tools` en Slackware, `gettext` en Debian/Ubuntu). Sin él, el
+programa se compila igual, pero solo en inglés. Para agregar un idioma:
+
+```sh
+msginit -i po/owledit.pot -o po/pt.po -l pt_BR.UTF-8   # crear y traducir
+echo pt >> po/LINGUAS
+make
+```
+
+Después de cambiar textos en el código, `make pot` actualiza la plantilla
+y los `.po`.
+
+## Atajos de teclado
+
+*Ayuda → Atajos de teclado* (*F1*) los muestra todos dentro del programa.
+
+| Tecla | Función | Tecla | Función |
+|---|---|---|---|
+| `Ctrl+N` | Nuevo | `Ctrl+O` | Abrir |
+| `Ctrl+S` | Guardar | `Ctrl+Mayús+S` | Guardar como |
+| `Ctrl+Alt+S` | Guardar todo | `Ctrl+R` | Recargar |
+| `Ctrl+W` | Cerrar | `Ctrl+Mayús+W` | Cerrar todos |
+| `Ctrl+Z` | Deshacer | `Ctrl+Y`, `Ctrl+Mayús+Z` | Rehacer |
+| `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cortar / copiar / pegar | `Ctrl+A` | Seleccionar todo |
+| `Ctrl+arrastrar`, `Alt+Mayús+flechas` | Elegir varias columnas | `Insert` | Sobrescribir |
+| `Ctrl+L` | Ir a la línea | `Ctrl+M` | Poner o sacar un marcador |
+| `Ctrl+.` / `Ctrl+,` | Marcador siguiente / anterior | `Ctrl+Mayús+M` | Borrar los marcadores |
+| `Ctrl+D` | Duplicar la línea o la selección | `Ctrl+Mayús+L` | Borrar la línea |
+| `Ctrl+T` | Cambiar la línea con la de arriba | `Ctrl+U` | Pasar a minúsculas |
+| `Ctrl+Retroceso` / `Ctrl+Supr` | Borrar la palabra anterior / siguiente | | |
+| `F9` | Pestañas en el panel lateral | `Ctrl+F9` | Ir a la lista de documentos |
+| `Ctrl+Mayús+N` | Números de línea | `Alt+Z` | Ajustar las líneas largas |
+| `Ctrl+Mayús+E` | Mostrar fin de línea | `Ctrl+Mayús+B` | Mostrar espacios y tabulaciones |
+| `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Agrandar / achicar / normal | `F11` | Pantalla completa |
+| `Ctrl+Tab`, `Ctrl+AvPág` | Documento siguiente | `Ctrl+Mayús+Tab`, `Ctrl+RePág` | Documento anterior |
+| `Alt+1…9` | Ir al documento | `Supr` (en la lista) | Cerrar el documento |
+| `Menú`, `Mayús+F10` | Menú del clic derecho | `F1` / `Mayús+F1` | Atajos / Acerca de |
+| `Ctrl+Q` | Salir | | |
+
+## Uso
+
+```
+owledit                       # un documento vacío
+owledit notas.txt main.c      # una pestaña por archivo
+owledit nuevo.txt             # si no existe, se crea al guardar
+```
+
+## Plan
+
+1. ~~Esqueleto: Scintilla y Lexilla incluidas, pestañas arriba o en el
+   panel lateral, abrir y guardar (codificación y fin de línea del archivo,
+   guardado seguro), varias columnas, deshacer sin límite, marcadores, ir a
+   la línea, opciones de *Ver*, atajos (*F1*)~~ ✔
+2. Resaltado de colores según el tipo de archivo (C/C++, Python, shell,
+   HTML/CSS/JS, Markdown, Makefile y más) y más edición: sangría,
+   comentar líneas, mover líneas, mayúsculas, cambiar la codificación y el
+   fin de línea
+3. Buscar y reemplazar: barra rápida y diálogo; mayúsculas/minúsculas,
+   palabra entera, expresiones regulares; reemplazar todo, también en la
+   selección o en todos los documentos
+4. Copias de seguridad cada pocos segundos en `~/.cache/owledit/` y
+   recuperación después de un cierre inesperado o un corte de luz; aviso si
+   el archivo cambió en el disco
+5. Terminal abajo con *F4* (como en CrowFiler), preferencias, recordar los
+   documentos abiertos y archivos recientes
+6. Pulido y versión 1.0
+
+## Estructura
+
+```
+data/           logo (SVG y PNG de 16 a 256 px), lanzador .desktop y capturas
+data/icons/make_icons.py  dibuja el logo, igual en toda la familia (make icons)
+po/             traducciones (plantilla .pot y un .po por idioma)
+slackbuild/     SlackBuild y build-all.sh para el paquete .tgz
+install.sh      instalador; uninstall.sh lo deshace
+scintilla/      Scintilla 5.6.9 (C++), el componente de edición, tal cual
+lexilla/        Lexilla 5.5.5 (C++), solo los lexers comunes; la lista está
+                en lexilla/src/Lexilla.cxx
+src/main.c      arranque, argumentos
+src/window.c    ventana: menús y atajos, pestañas y panel lateral, barra de
+                estado, marcadores, abrir, guardar y cerrar
+src/document.c  un documento: Scintilla, codificación y fin de línea, leer y
+                guardar
+src/dialogs.c   acerca de, atajos (F1), abrir, guardar como, ir a la línea,
+                preguntas
+src/util.c      guardado seguro (temporal + fsync + rename), nombres
+src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
+```
+
+## Ícono
+
+El logo está dibujado en `data/icons/make_icons.py`, el mismo archivo en los
+seis programas de la familia, así todos siguen siendo del mismo juego
+(estilo GNUstep / WindowMaker: luz arriba a la izquierda, sombra suave,
+contorno fino y el animal de perfil con su objeto). Para retocarlo se edita
+ahí y se corre `make icons`, que escribe el SVG y los PNG de 16 a 256 px.
+Necesita `rsvg-convert` (librsvg, serie l de Slackware; `librsvg2-bin` en
+Debian/Ubuntu). `python3 data/icons/make_icons.py --hoja logos.png` dibuja
+los seis juntos.
+
+## Licencia
+
+Código: GNU GPL v3 o posterior (ver `COPYING`). Copyright © 2026 Santiago Roland Alvarez (@asterismo).
+Ícono: CC BY-SA 4.0.
+Scintilla y Lexilla: © Neil Hodgson, con su licencia (tipo HPND, compatible
+con la GPL), en `scintilla/License.txt` y `lexilla/License.txt`.

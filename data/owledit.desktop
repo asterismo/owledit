@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=OwlEdit
+GenericName=Text Editor
+GenericName[es]=Editor de texto
+GenericName[pt]=Editor de texto
+GenericName[fr]=Éditeur de texte
+GenericName[it]=Editor di testo
+GenericName[de]=Texteditor
+Comment=Simple GTK2 text editor with tabs and column editing
+Comment[es]=Editor de texto simple en GTK2, con pestañas y edición en columnas
+Comment[pt]=Editor de texto simples em GTK2, com abas e edição em colunas
+Comment[fr]=Éditeur de texte simple en GTK2, avec onglets et édition en colonnes
+Comment[it]=Editor di testo semplice in GTK2, con schede e modifica in colonne
+Comment[de]=Einfacher Texteditor mit GTK2, Tabs und Spaltenbearbeitung
+Exec=owledit %F
+Icon=owledit
+Terminal=false
+StartupNotify=true
+Categories=Utility;TextEditor;GTK;
+MimeType=text/plain;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-python;text/x-python3;application/x-shellscript;text/x-makefile;text/markdown;text/html;text/css;application/javascript;text/javascript;application/json;application/xml;text/xml;text/x-cmake;text/x-diff;text/x-patch;application/x-yaml;text/x-sql;application/x-perl;text/x-lua;text/x-tex;text/x-rust;text/x-fortran;text/x-pascal;application/toml;text/x-gettext-translation;
+Keywords=text;editor;code;notepad;
+Keywords[es]=texto;editor;código;bloc de notas;
