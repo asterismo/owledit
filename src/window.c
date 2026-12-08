@@ -10,6 +10,7 @@
  */
 #include <string.h>
 #include "owledit.h"
+#include "tbstyle.h"
 
 #define MODIFIED_COLOR "#c4161c"
 
@@ -908,13 +909,14 @@ static const GtkToggleActionEntry toggles[] = {
     { "Wrap",      NULL, N_("_Wrap Long Lines"), "<alt>Z", N_("Break long lines to fit the window"), G_CALLBACK(a_wrap), FALSE },
     { "ShowEol",   NULL, N_("Show Line _Endings"), "<control><shift>E", NULL, G_CALLBACK(a_show_eol), FALSE },
     { "ShowWs",    NULL, N_("Show _Spaces and Tabs"), "<control><shift>B", NULL, G_CALLBACK(a_show_ws), FALSE },
+    { "ToolbarCompact", NULL, N_("_Compact Toolbar"), TBSTYLE_ACCEL, N_("Only small icons in the toolbar, without the names"), NULL, FALSE },
 };
 
 /* orden de la lista de F1 (los encabezados de menú no van) */
 const char *owl_action_order[] = {
     "New", "Open", "Save", "SaveAs", "SaveAll", "Reload", "Close", "CloseAll", "Quit",
     "Undo", "Redo", "Cut", "Copy", "Paste", "SelectAll",
-    "SideTabs", "Fullscreen", "LineNumbers", "Wrap", "ShowEol", "ShowWs",
+    "SideTabs", "Fullscreen", "ToolbarCompact", "LineNumbers", "Wrap", "ShowEol", "ShowWs",
     "ZoomIn", "ZoomOut", "ZoomReset", "GotoLine",
     "ToggleMark", "NextMark", "PrevMark", "ClearMarks",
     "NextDoc", "PrevDoc", "FocusSide",
@@ -936,7 +938,7 @@ static const char *ui_xml =
 "   <separator/><menuitem action='SelectAll'/>"
 "  </menu>"
 "  <menu action='ViewMenu'>"
-"   <menuitem action='SideTabs'/><menuitem action='Fullscreen'/>"
+"   <menuitem action='SideTabs'/><menuitem action='Fullscreen'/><menuitem action='ToolbarCompact'/>"
 "   <separator/><menuitem action='LineNumbers'/><menuitem action='Wrap'/>"
 "   <menuitem action='ShowEol'/><menuitem action='ShowWs'/>"
 "   <separator/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomReset'/>"
@@ -1094,8 +1096,8 @@ owl_window_new(void)
     vbox    = gtk_vbox_new(FALSE, 0);
     menubar = gtk_ui_manager_get_widget(w->ui, "/Menu");
     toolbar = gtk_ui_manager_get_widget(w->ui, "/Toolbar");
-    gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
-    gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_SMALL_TOOLBAR);
+    tbstyle_add(toolbar);   /* normal o compacta (Ctrl+Alt+H) */
+    tbstyle_watch(gtk_action_group_get_action(w->actions, "ToolbarCompact"));
     gtk_box_pack_start(GTK_BOX(vbox), menubar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox), toolbar, FALSE, FALSE, 0);
 

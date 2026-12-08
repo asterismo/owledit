@@ -9,6 +9,7 @@
  */
 #include <locale.h>
 #include "owledit.h"
+#include "tbstyle.h"
 
 #ifndef DATADIR
 #define DATADIR "/usr/local/share"
@@ -57,6 +58,7 @@ main(int argc, char **argv)
     }
 
     gtk_init(&argc, &argv);
+    tbstyle_init("owledit");   /* barra normal o compacta */
     g_set_application_name(OWL_NAME);
     g_set_prgname("owledit");
 
