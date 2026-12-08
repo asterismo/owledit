@@ -47,20 +47,46 @@ doc_apply_font(OwlDoc *d)
     name = g_strconcat("!", family, NULL);
     SSM(d, SCI_STYLESETFONT, STYLE_DEFAULT, name);
     SSM(d, SCI_STYLESETSIZEFRACTIONAL, STYLE_DEFAULT, size * SC_FONT_SIZE_MULTIPLIER / PANGO_SCALE);
-    SSM(d, SCI_STYLESETFORE, STYLE_DEFAULT, RGB(0x1c, 0x1c, 0x1c));
-    SSM(d, SCI_STYLESETBACK, STYLE_DEFAULT, RGB(0xff, 0xff, 0xff));
+    SSM(d, SCI_STYLESETFORE, STYLE_DEFAULT, prefs.dark ? RGB(0xee, 0xee, 0xec) : RGB(0x1c, 0x1c, 0x1c));
+    SSM(d, SCI_STYLESETBACK, STYLE_DEFAULT, prefs.dark ? RGB(0x2e, 0x34, 0x36) : RGB(0xff, 0xff, 0xff));
     SSM(d, SCI_STYLECLEARALL, 0, 0);
     /* números de línea en gris, al estilo de Geany con Clearlooks */
-    SSM(d, SCI_STYLESETFORE, STYLE_LINENUMBER, RGB(0x6a, 0x6a, 0x6a));
-    SSM(d, SCI_STYLESETBACK, STYLE_LINENUMBER, RGB(0xed, 0xec, 0xeb));
+    SSM(d, SCI_STYLESETFORE, STYLE_LINENUMBER, prefs.dark ? RGB(0x88, 0x8a, 0x85) : RGB(0x6a, 0x6a, 0x6a));
+    SSM(d, SCI_STYLESETBACK, STYLE_LINENUMBER, prefs.dark ? RGB(0x25, 0x2a, 0x2b) : RGB(0xed, 0xec, 0xeb));
     SSM(d, SCI_STYLESETFORE, STYLE_CONTROLCHAR, RGB(0xff, 0xff, 0xff));
     /* paréntesis: el compañero en azul y negrita; sin compañero, en rojo */
-    SSM(d, SCI_STYLESETFORE, STYLE_BRACELIGHT, RGB(0x00, 0x30, 0xc0));
-    SSM(d, SCI_STYLESETBACK, STYLE_BRACELIGHT, RGB(0xd8, 0xe6, 0xf8));
+    SSM(d, SCI_STYLESETFORE, STYLE_BRACELIGHT, prefs.dark ? RGB(0xfc, 0xe9, 0x4f) : RGB(0x00, 0x30, 0xc0));
+    SSM(d, SCI_STYLESETBACK, STYLE_BRACELIGHT, prefs.dark ? RGB(0x4a, 0x55, 0x3a) : RGB(0xd8, 0xe6, 0xf8));
     SSM(d, SCI_STYLESETBOLD, STYLE_BRACELIGHT, 1);
     SSM(d, SCI_STYLESETFORE, STYLE_BRACEBAD, RGB(0xff, 0xff, 0xff));
     SSM(d, SCI_STYLESETBACK, STYLE_BRACEBAD, RGB(0xd0, 0x30, 0x30));
-    SSM(d, SCI_STYLESETFORE, STYLE_INDENTGUIDE, RGB(0xc8, 0xc8, 0xc8));
+    SSM(d, SCI_STYLESETFORE, STYLE_INDENTGUIDE, prefs.dark ? RGB(0x55, 0x57, 0x53) : RGB(0xc8, 0xc8, 0xc8));
+    /* lo que no es un estilo: línea del cursor, selección, espacios… */
+    SSM(d, SCI_SETCARETLINEBACK, prefs.dark ? RGB(0x38, 0x3f, 0x42) : RGB(0xf1, 0xf4, 0xf8), 0);
+    SSM(d, SCI_SETCARETFORE, prefs.dark ? RGB(0xee, 0xee, 0xec) : RGB(0x00, 0x00, 0x00), 0);
+    SSM(d, SCI_SETSELBACK, prefs.dark, RGB(0x4a, 0x5d, 0x75));     /* claro: el de siempre */
+    SSM(d, SCI_SETADDITIONALSELBACK, prefs.dark ? RGB(0x3d, 0x4f, 0x63) : RGB(0xd4, 0xdd, 0xea), 0);
+    SSM(d, SCI_SETWHITESPACEFORE, 1, prefs.dark ? RGB(0x5c, 0x63, 0x66) : RGB(0xb4, 0xb4, 0xb4));
+    SSM(d, SCI_SETEDGECOLOUR, prefs.dark ? RGB(0x48, 0x50, 0x52) : RGB(0xe0, 0xdc, 0xd6), 0);
+    /* el margen del plegado y sus cajitas */
+    {
+        static const int folders[] = {
+            SC_MARKNUM_FOLDEROPEN, SC_MARKNUM_FOLDER, SC_MARKNUM_FOLDERSUB, SC_MARKNUM_FOLDERTAIL,
+            SC_MARKNUM_FOLDEREND, SC_MARKNUM_FOLDEROPENMID, SC_MARKNUM_FOLDERMIDTAIL,
+        };
+        int  bg = prefs.dark ? RGB(0x25, 0x2a, 0x2b) : RGB(0xf6, 0xf5, 0xf4);
+        int  fg = prefs.dark ? RGB(0x88, 0x8a, 0x85) : RGB(0x8a, 0x8a, 0x8a);
+        unsigned i;
+        SSM(d, SCI_SETFOLDMARGINCOLOUR, 1, bg);
+        SSM(d, SCI_SETFOLDMARGINHICOLOUR, 1, bg);
+        for (i = 0; i < G_N_ELEMENTS(folders); i++) {
+            SSM(d, SCI_MARKERSETFORE, folders[i], prefs.dark ? RGB(0x2e, 0x34, 0x36) : RGB(0xff, 0xff, 0xff));
+            SSM(d, SCI_MARKERSETBACK, folders[i], fg);
+        }
+    }
+    /* interlineado: los píxeles de más, mitad arriba y mitad abajo */
+    SSM(d, SCI_SETEXTRAASCENT, prefs.line_spacing / 2, 0);
+    SSM(d, SCI_SETEXTRADESCENT, prefs.line_spacing - prefs.line_spacing / 2, 0);
     g_free(name);
     pango_font_description_free(fd);
     d->margin_digits = 0;    /* que se vuelva a medir */
@@ -77,7 +103,30 @@ doc_apply_view(OwlDoc *d)
     SSM(d, SCI_SETVIEWEOL, prefs.show_eol, 0);
     SSM(d, SCI_SETVIEWWS, prefs.show_ws ? SCWS_VISIBLEALWAYS : SCWS_INVISIBLE, 0);
     SSM(d, SCI_SETINDENTATIONGUIDES, prefs.indent_guides ? SC_IV_LOOKBOTH : SC_IV_NONE, 0);
+    SSM(d, SCI_SETEDGEMODE, prefs.edge_column > 0 ? EDGE_LINE : EDGE_NONE, 0);
+    SSM(d, SCI_SETEDGECOLUMN, prefs.edge_column, 0);
+    doc_fold_margin(d);
     d->margin_digits = 0;
+}
+
+/* El margen del plegado: solo si está prendido y el tipo de archivo tiene
+ * bloques (en texto plano y en los archivos grandes no hay lexer). */
+void
+doc_fold_margin(OwlDoc *d)
+{
+    gboolean on = prefs.folding && !d->large && d->ft && !g_str_equal(d->ft->id, "text");
+    SSM(d, SCI_SETMARGINWIDTHN, 2, on ? 14 : 0);
+    if (!on)
+        SSM(d, SCI_FOLDALL, SC_FOLDACTION_EXPAND, 0);
+}
+
+/* sangría y tabulación de las preferencias, para lo que no dice otra cosa */
+void
+doc_apply_indent_defaults(OwlDoc *d)
+{
+    SSM(d, SCI_SETTABWIDTH, prefs.tab_width, 0);
+    SSM(d, SCI_SETUSETABS, prefs.indent_tabs, 0);
+    SSM(d, SCI_SETINDENT, prefs.indent_tabs ? 0 : prefs.indent_width, 0);
 }
 
 OwlDoc *
@@ -105,19 +154,30 @@ doc_new(OwlWindow *w)
     SSM(d, SCI_MARKERSETFORE, OWL_MARK, RGB(0x1f, 0x4f, 0x86));
     SSM(d, SCI_MARKERSETBACK, OWL_MARK, RGB(0x5b, 0x9b, 0xd9));
     SSM(d, SCI_MARKERSETBACKSELECTED, OWL_MARK, RGB(0x5b, 0x9b, 0xd9));
+    /* margen del plegado (Ver → Plegado de código): las cajitas [-] y [+] */
+    SSM(d, SCI_SETMARGINTYPEN, 2, SC_MARGIN_SYMBOL);
+    SSM(d, SCI_SETMARGINMASKN, 2, SC_MASK_FOLDERS);
+    SSM(d, SCI_SETMARGINSENSITIVEN, 2, 1);
+    SSM(d, SCI_SETMARGINCURSORN, 2, SC_CURSORARROW);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDEROPEN, SC_MARK_BOXMINUS);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDER, SC_MARK_BOXPLUS);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDERSUB, SC_MARK_VLINE);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDERTAIL, SC_MARK_LCORNER);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDEREND, SC_MARK_BOXPLUSCONNECTED);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDEROPENMID, SC_MARK_BOXMINUSCONNECTED);
+    SSM(d, SCI_MARKERDEFINE, SC_MARKNUM_FOLDERMIDTAIL, SC_MARK_TCORNER);
+    SSM(d, SCI_SETAUTOMATICFOLD, SC_AUTOMATICFOLD_SHOW | SC_AUTOMATICFOLD_CLICK | SC_AUTOMATICFOLD_CHANGE, 0);
+    SSM(d, SCI_SETFOLDFLAGS, SC_FOLDFLAG_LINEAFTER_CONTRACTED, 0);
     SSM(d, SCI_SETMARGINWIDTHN, 2, 0);
     SSM(d, SCI_SETMARGINLEFT, 0, 3);
     SSM(d, SCI_SETCARETLINEVISIBLE, 1, 0);
     SSM(d, SCI_SETCARETLINEVISIBLEALWAYS, 1, 0);
-    SSM(d, SCI_SETCARETLINEBACK, RGB(0xf1, 0xf4, 0xf8), 0);
     SSM(d, SCI_SETSCROLLWIDTH, 1, 0);
     SSM(d, SCI_SETSCROLLWIDTHTRACKING, 1, 0);
-    SSM(d, SCI_SETTABWIDTH, 4, 0);
     SSM(d, SCI_SETEOLMODE, SC_EOL_LF, 0);
     /* con el ajuste de línea, una flechita marca dónde se partió */
     SSM(d, SCI_SETWRAPVISUALFLAGS, SC_WRAPVISUALFLAG_END, 0);
     SSM(d, SCI_SETWRAPINDENTMODE, SC_WRAPINDENT_SAME, 0);
-    SSM(d, SCI_SETWHITESPACEFORE, 1, RGB(0xb4, 0xb4, 0xb4));
     doc_apply_view(d);
 
     /* Varias columnas, como en Geany: rectángulo con Ctrl+arrastrar (en
@@ -127,7 +187,6 @@ doc_new(OwlWindow *w)
     SSM(d, SCI_SETADDITIONALSELECTIONTYPING, 1, 0);
     SSM(d, SCI_SETMULTIPASTE, SC_MULTIPASTE_EACH, 0);
     SSM(d, SCI_SETVIRTUALSPACEOPTIONS, SCVS_RECTANGULARSELECTION, 0);
-    SSM(d, SCI_SETADDITIONALSELBACK, RGB(0xd4, 0xdd, 0xea), 0);
 
     /* coincidencias de la búsqueda: recuadro amarillo (indicador 8) */
     SSM(d, SCI_INDICSETSTYLE, 8, INDIC_ROUNDBOX);
@@ -145,7 +204,7 @@ doc_new(OwlWindow *w)
     /* Alt+Retroceso deshace en Scintilla: sorprende, como en Geany se quita */
     SSM(d, SCI_CLEARCMDKEY, SCK_BACK | (SCMOD_ALT << 16), 0);
     ft_apply(d, ft_by_id("text"));
-    SSM(d, SCI_SETUSETABS, 1, 0);
+    doc_apply_indent_defaults(d);
     /* Ctrl+L es «Ir a la línea», como en Geany (en Scintilla cortaba la línea) */
     SSM(d, SCI_CLEARCMDKEY, 'L' | (SCMOD_CTRL << 16), 0);
     return d;
@@ -674,7 +733,7 @@ doc_load_big(OwlDoc *d, const char *path, const char *enc, gboolean bom, GError 
     d->large = TRUE;
     /* lo que es de cada documento (no de la vista) hay que ponerlo de nuevo */
     SSM(d, SCI_SETCODEPAGE, SC_CP_UTF8, 0);
-    SSM(d, SCI_SETTABWIDTH, 4, 0);
+    SSM(d, SCI_SETTABWIDTH, prefs.tab_width, 0);
     SSM(d, SCI_SETEOLMODE, eol, 0);
     SSM(d, SCI_SETUNDOCOLLECTION, 1, 0);
     SSM(d, SCI_EMPTYUNDOBUFFER, 0, 0);
@@ -717,7 +776,7 @@ doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gb
         SSM(d, SCI_SETDOCPOINTER, 0, nd);
         SSM(d, SCI_RELEASEDOCUMENT, 0, nd);
         SSM(d, SCI_SETCODEPAGE, SC_CP_UTF8, 0);
-        SSM(d, SCI_SETTABWIDTH, 4, 0);
+        SSM(d, SCI_SETTABWIDTH, prefs.tab_width, 0);
         d->large = FALSE;
         keep_undo = FALSE;
     }

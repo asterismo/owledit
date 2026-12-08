@@ -55,6 +55,34 @@ static const Look looks[N_CLASSES] = {
     [C_FUNC]     = { RGB(0x00, 0x56, 0xa8), FALSE, FALSE, -1 },
 };
 
+/* los mismos, para el fondo oscuro (colores Tango, como las terminales) */
+static const Look looks_dark[N_CLASSES] = {
+    [C_DEFAULT]  = { RGB(0xee, 0xee, 0xec), FALSE, FALSE, -1 },
+    [C_COMMENT]  = { RGB(0xf0, 0x8c, 0x8c), FALSE, FALSE, -1 },   /* rojo suave */
+    [C_DOC]      = { RGB(0x9f, 0xb4, 0xef), FALSE, FALSE, -1 },
+    [C_NUMBER]   = { RGB(0x8a, 0xe2, 0x34), FALSE, FALSE, -1 },
+    [C_KEYWORD]  = { RGB(0x72, 0x9f, 0xcf), TRUE,  FALSE, -1 },
+    [C_TYPE]     = { RGB(0x8c, 0xc4, 0xff), TRUE,  FALSE, -1 },
+    [C_STRING]   = { RGB(0xfc, 0xaf, 0x3e), FALSE, FALSE, -1 },
+    [C_PREPROC]  = { RGB(0x34, 0xe2, 0xe2), FALSE, FALSE, -1 },
+    [C_OPERATOR] = { RGB(0xd3, 0xd7, 0xcf), FALSE, FALSE, -1 },
+    [C_REGEX]    = { RGB(0xad, 0x7f, 0xa8), FALSE, FALSE, -1 },
+    [C_TAG]      = { RGB(0x72, 0x9f, 0xcf), TRUE,  FALSE, -1 },
+    [C_ATTR]     = { RGB(0x34, 0xe2, 0xe2), FALSE, FALSE, -1 },
+    [C_ENTITY]   = { RGB(0xad, 0x7f, 0xa8), FALSE, FALSE, -1 },
+    [C_HEADING]  = { RGB(0x72, 0x9f, 0xcf), TRUE,  FALSE, -1 },
+    [C_EMPH]     = { RGB(0xee, 0xee, 0xec), FALSE, TRUE,  -1 },
+    [C_STRONG]   = { RGB(0xee, 0xee, 0xec), TRUE,  FALSE, -1 },
+    [C_CODE]     = { RGB(0xe9, 0xb9, 0x6e), FALSE, FALSE, -1 },
+    [C_VAR]      = { RGB(0xad, 0x7f, 0xa8), FALSE, FALSE, -1 },
+    [C_ERROR]    = { RGB(0xff, 0xff, 0xff), FALSE, FALSE, RGB(0xa4, 0x00, 0x00) },
+    [C_ADDED]    = { RGB(0x8a, 0xe2, 0x34), FALSE, FALSE, RGB(0x26, 0x3a, 0x1f) },
+    [C_DELETED]  = { RGB(0xef, 0x6a, 0x6a), FALSE, FALSE, RGB(0x46, 0x26, 0x26) },
+    [C_SECTION]  = { RGB(0x72, 0x9f, 0xcf), TRUE,  FALSE, -1 },
+    [C_KEY]      = { RGB(0x34, 0xe2, 0xe2), FALSE, FALSE, -1 },
+    [C_FUNC]     = { RGB(0x8c, 0xc4, 0xff), FALSE, FALSE, -1 },
+};
+
 typedef struct { int style, cls; } StyleMap;
 #define END { -1, 0 }
 
@@ -589,7 +617,7 @@ ft_apply_styles(OwlDoc *d)
     if (!d->ft || !d->ft->styles)
         return;
     for (m = d->ft->styles; m->style >= 0; m++) {
-        const Look *l = &looks[m->cls];
+        const Look *l = prefs.dark ? &looks_dark[m->cls] : &looks[m->cls];
         SSM(d, SCI_STYLESETFORE, m->style, l->fore);
         SSM(d, SCI_STYLESETBOLD, m->style, l->bold);
         SSM(d, SCI_STYLESETITALIC, m->style, l->italic);
@@ -615,6 +643,13 @@ ft_apply(OwlDoc *d, const OwlFileType *ft)
     /* sin marcar en gris el código de los #if que no corren: confunde */
     SSM(d, SCI_SETPROPERTY, "lexer.cpp.track.preprocessor", "0");
     SSM(d, SCI_SETPROPERTY, "lexer.cpp.allow.dollars", "0");
+    /* plegado: los lexers calculan los niveles solo si se lo piden */
+    SSM(d, SCI_SETPROPERTY, "fold", prefs.folding ? "1" : "0");
+    SSM(d, SCI_SETPROPERTY, "fold.compact", "0");
+    SSM(d, SCI_SETPROPERTY, "fold.comment", "1");
+    SSM(d, SCI_SETPROPERTY, "fold.preprocessor", "1");
+    SSM(d, SCI_SETPROPERTY, "fold.html", "1");
     doc_apply_font(d);            /* vuelve a poner los estilos base y llama a ft_apply_styles */
+    doc_fold_margin(d);
     SSM(d, SCI_COLOURISE, 0, -1);
 }

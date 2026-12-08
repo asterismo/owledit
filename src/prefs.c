@@ -60,6 +60,24 @@ prefs_load(void)
     prefs.indent_guides = get_bool(kf, "indent_guides", FALSE);
     prefs.overview   = get_bool(kf, "overview", TRUE);
     prefs.backup_delay = get_int(kf, "backup_delay", 10, 0, 3600);
+    prefs.folding    = get_bool(kf, "folding", TRUE);
+    prefs.dark       = get_bool(kf, "dark_colors", FALSE);
+    prefs.line_spacing = get_int(kf, "line_spacing", 0, 0, 20);
+    prefs.edge_column  = get_int(kf, "long_line_column", 0, 0, 500);
+    prefs.indent_tabs  = get_bool(kf, "indent_with_tabs", TRUE);
+    prefs.indent_width = get_int(kf, "indent_width", 4, 1, 16);
+    prefs.tab_width    = get_int(kf, "tab_width", 4, 1, 16);
+    prefs.restore_session = get_bool(kf, "restore_session", TRUE);
+    prefs.strip_trailing  = get_bool(kf, "strip_trailing_spaces", FALSE);
+    prefs.final_newline   = get_bool(kf, "final_newline", FALSE);
+    prefs.terminal        = get_bool(kf, "terminal", FALSE);
+    prefs.terminal_height = get_int(kf, "terminal_height", 160, 60, 3000);
+    g_free(prefs.terminal_font);
+    prefs.terminal_font = g_key_file_get_string(kf, "General", "terminal_font", NULL);
+    if (!prefs.terminal_font || !*prefs.terminal_font) {
+        g_free(prefs.terminal_font);
+        prefs.terminal_font = g_strdup("Monospace 10");
+    }
     g_free(prefs.font);
     prefs.font = g_key_file_get_string(kf, "General", "font", NULL);
     if (!prefs.font || !*prefs.font) {
@@ -94,6 +112,19 @@ prefs_save(void)
     g_key_file_set_boolean(kf, "General", "indent_guides", prefs.indent_guides);
     g_key_file_set_boolean(kf, "General", "overview", prefs.overview);
     g_key_file_set_integer(kf, "General", "backup_delay", prefs.backup_delay);
+    g_key_file_set_boolean(kf, "General", "folding", prefs.folding);
+    g_key_file_set_boolean(kf, "General", "dark_colors", prefs.dark);
+    g_key_file_set_integer(kf, "General", "line_spacing", prefs.line_spacing);
+    g_key_file_set_integer(kf, "General", "long_line_column", prefs.edge_column);
+    g_key_file_set_boolean(kf, "General", "indent_with_tabs", prefs.indent_tabs);
+    g_key_file_set_integer(kf, "General", "indent_width", prefs.indent_width);
+    g_key_file_set_integer(kf, "General", "tab_width", prefs.tab_width);
+    g_key_file_set_boolean(kf, "General", "restore_session", prefs.restore_session);
+    g_key_file_set_boolean(kf, "General", "strip_trailing_spaces", prefs.strip_trailing);
+    g_key_file_set_boolean(kf, "General", "final_newline", prefs.final_newline);
+    g_key_file_set_boolean(kf, "General", "terminal", prefs.terminal);
+    g_key_file_set_integer(kf, "General", "terminal_height", prefs.terminal_height);
+    g_key_file_set_string(kf, "General", "terminal_font", prefs.terminal_font);
     data = g_key_file_to_data(kf, &len, NULL);
     g_mkdir_with_parents(dir, 0700);
     util_write_atomic(path, data, len, NULL);

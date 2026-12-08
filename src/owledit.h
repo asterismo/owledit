@@ -28,7 +28,7 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.4.0"
+#define OWL_VERSION "0.5.0"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
@@ -114,6 +114,17 @@ struct _OwlWindow {
     char           *last_dir;     /* última carpeta de abrir/guardar */
     GtkWidget      *mod_label;    /* «Modificado», en la barra de estado */
     guint           disk_check_id;
+
+    /* la terminal de abajo (term.c) */
+    GtkWidget      *vpaned, *term_box, *term;
+    GPid            term_pid, term_shell;
+    gboolean        term_is_vte;
+    char           *term_dir;     /* donde creemos que está el shell */
+    gint64          term_expect_until;
+    guint           term_poll;
+    GtkWidget      *prefs_dialog;
+    GtkActionGroup *recent_actions;   /* Archivo → Recientes (se arma de nuevo) */
+    guint           recent_merge;
 };
 
 /* número de marcador de Scintilla para los marcadores de línea (Ctrl+M) */
@@ -136,6 +147,19 @@ typedef struct {
     gboolean indent_guides;  /* Ver: guías de sangría */
     gboolean overview;       /* Ver: marcas junto a la barra de desplazamiento */
     int      backup_delay;   /* segundos sin escribir antes de la copia de seguridad; 0: no */
+    gboolean folding;        /* Ver: plegado de código */
+    gboolean dark;           /* colores oscuros */
+    int      line_spacing;   /* píxeles de más entre líneas */
+    int      edge_column;    /* guía de línea larga; 0: sin guía */
+    gboolean indent_tabs;    /* sangría por defecto: tabulaciones o espacios */
+    int      indent_width;   /* espacios por nivel, si es con espacios */
+    int      tab_width;      /* cuánto mide una tabulación */
+    gboolean restore_session;    /* reabrir los documentos de la vez anterior */
+    gboolean strip_trailing;     /* al guardar: sacar espacios al final de las líneas */
+    gboolean final_newline;      /* al guardar: terminar con un salto de línea */
+    gboolean terminal;       /* la terminal estaba abierta */
+    int      terminal_height;
+    char    *terminal_font;
 } OwlPrefs;
 
 extern OwlPrefs prefs;
@@ -155,7 +179,8 @@ void       owl_window_sync_menus(OwlWindow *w);
 void       owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev);
 void       owl_window_flash(OwlWindow *w, const char *msg);   /* aviso unos segundos en la barra de estado */   /* tipo, codificación… del documento actual */
 gboolean   owl_window_close_doc(OwlWindow *w, OwlDoc *d);    /* FALSE si se canceló */
-void       owl_window_check_disk(OwlWindow *w);              /* ¿cambió algún archivo afuera? */
+void       owl_window_check_disk(OwlWindow *w);
+void       owl_window_recent_changed(OwlWindow *w);         /* rehacer el menú de recientes */              /* ¿cambió algún archivo afuera? */
 void       owl_window_reload(OwlWindow *w, OwlDoc *d);
 gboolean   owl_window_save(OwlWindow *w, OwlDoc *d);
 void       owl_window_quit(OwlWindow *w);
@@ -189,6 +214,8 @@ const char *doc_eol_name(OwlDoc *d);
 const char *doc_encoding_label(OwlDoc *d);
 void     doc_apply_font(OwlDoc *d);
 void     doc_apply_view(OwlDoc *d);      /* opciones de Ver de prefs */
+void     doc_apply_indent_defaults(OwlDoc *d);
+void     doc_fold_margin(OwlDoc *d);   /* sangría de prefs para lo nuevo */
 sptr_t   doc_send(OwlDoc *d, unsigned int msg, uptr_t wp, sptr_t lp);
 #define SSM(d, m, w, l) doc_send((d), (m), (uptr_t)(w), (sptr_t)(l))
 
@@ -228,6 +255,8 @@ void edit_change_case(OwlDoc *d, gboolean upper);
 void edit_indent(OwlDoc *d, int dir);
 void edit_join_lines(OwlDoc *d);
 void edit_paste(OwlDoc *d);
+void edit_before_save(OwlDoc *d);    /* espacios finales y salto final, según prefs */
+void edit_fold(OwlDoc *d, int how);   /* -1 plegar todo, 1 desplegar todo, 0 este bloque */
 
 /* ---- overview.c ---------------------------------------------------- */
 GtkWidget *overview_new(OwlDoc *d);
@@ -244,6 +273,30 @@ void       search_replace_all(OwlWindow *w);
 void       search_refresh_later(OwlWindow *w);
 void       search_clear_marks(OwlWindow *w);
 gboolean   search_marks_on(OwlWindow *w);
+
+/* ---- term.c (la terminal de abajo, F4) ----------------------------- */
+void     term_toggle(OwlWindow *w);
+void     term_set_visible(OwlWindow *w, gboolean on);
+void     term_follow(OwlWindow *w, const char *dir);   /* ir a la carpeta del documento */
+gboolean term_key(OwlWindow *w, GdkEventKey *ev);
+gboolean term_has_focus(OwlWindow *w);
+void     term_apply_font(OwlWindow *w);
+void     term_destroy(OwlWindow *w);
+const char *term_kind(void);                          /* «vte» o «xterm» */
+void     owl_window_terminal_shown(OwlWindow *w, gboolean on);
+
+/* ---- session.c (documentos de la vez anterior y recientes) -------- */
+void     session_save(OwlWindow *w);
+int      session_restore(OwlWindow *w);             /* cuántos abrió */
+void     recent_add(OwlDoc *d);                     /* al abrir o cerrar: recuerda dónde estaba */
+gboolean recent_apply(OwlDoc *d);                   /* vuelve al cursor y los marcadores */
+char   **recent_list(int *n);                       /* rutas, la más nueva primero */
+void     recent_forget(const char *path);
+void     recent_clear(void);
+
+/* ---- prefsdlg.c --------------------------------------------------- */
+void     prefs_dialog(OwlWindow *w);
+void     owl_window_apply_prefs(OwlWindow *w);     /* a todos los documentos */
 
 /* ---- dialogs.c ---------------------------------------------------- */
 void     dialog_about(OwlWindow *w);
