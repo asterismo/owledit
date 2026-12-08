@@ -154,6 +154,7 @@ doc_new(OwlWindow *w)
 void
 doc_free(OwlDoc *d)
 {
+    backup_doc_forget(d);
     g_free(d->path);
     g_free(d->name);
     g_free(d->dir);
@@ -172,6 +173,40 @@ doc_set_path(OwlDoc *d, const char *path)
     d->name = util_display_name(p);
     d->dir  = util_display_dir(p);
     d->untitled = 0;
+}
+
+/* Cómo está el archivo en el disco: para darse cuenta si otro programa lo
+ * cambia o lo borra mientras está abierto. */
+static gint64
+mtime_ns(const struct stat *st)
+{
+    return (gint64)st->st_mtim.tv_sec * 1000000000 + st->st_mtim.tv_nsec;
+}
+
+void
+doc_remember_disk(OwlDoc *d)
+{
+    struct stat st;
+    d->disk_known = d->path && g_stat(d->path, &st) == 0;
+    if (d->disk_known) {
+        d->disk_ino   = (guint64)st.st_ino;
+        d->disk_size  = (guint64)st.st_size;
+        d->disk_mtime = mtime_ns(&st);
+    }
+}
+
+int
+doc_disk_state(OwlDoc *d)
+{
+    struct stat st;
+    if (!d->path || !d->disk_known)
+        return OWL_DISK_SAME;
+    if (g_stat(d->path, &st) != 0)
+        return errno == ENOENT ? OWL_DISK_GONE : OWL_DISK_SAME;
+    if ((guint64)st.st_ino != d->disk_ino || (guint64)st.st_size != d->disk_size ||
+        mtime_ns(&st) != d->disk_mtime)
+        return OWL_DISK_CHANGED;
+    return OWL_DISK_SAME;
 }
 
 gboolean
@@ -655,6 +690,8 @@ doc_load_big(OwlDoc *d, const char *path, const char *enc, gboolean bom, GError 
     ft_apply(d, ft_by_id("text"));
     doc_apply_view(d);
     edit_detect_indent(d);
+    doc_remember_disk(d);
+    backup_doc_reset(d);
     return TRUE;
 }
 
@@ -722,6 +759,8 @@ doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gb
     d->readonly = access(d->path, W_OK) != 0;   /* path puede ser el d->path viejo, ya liberado */
     if (!keep_undo)
         doc_detect(d);
+    doc_remember_disk(d);
+    backup_doc_reset(d);
     return TRUE;
 }
 
@@ -812,8 +851,11 @@ doc_save(OwlDoc *d, const char *path, GError **err)
             doc_detect(d);
     }
     d->meta_changed = FALSE;
+    /* antes del punto de guardado: el aviso de Scintilla borra la copia */
+    doc_remember_disk(d);
     SSM(d, SCI_SETSAVEPOINT, 0, 0);
     d->modified = FALSE;
     d->readonly = FALSE;
+    backup_doc_reset(d);
     return TRUE;
 }

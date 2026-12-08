@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: owledit\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/owledit/issues\n"
-"POT-Creation-Date: 2026-12-08 12:46-0300\n"
+"POT-Creation-Date: 2026-12-08 13:35-0300\n"
 "PO-Revision-Date: 2026-12-08 00:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Spanish\n"
@@ -16,287 +16,727 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/dialogs.c:24
-msgid "License: GNU GPL version 3 or later"
-msgstr "Licencia: GNU GPL versión 3 o posterior"
-
-#: src/dialogs.c:25
+#: src/main.c:56
+#, c-format
 msgid ""
-"The owl never loses a letter.\n"
-"A simple text editor in GTK2."
+"Usage: %s [FILE ...]\n"
+"\n"
+"Opens each file in its own tab. A file that does not exist yet\n"
+"is created when you save it.\n"
+"F1 inside the program shows every keyboard shortcut.\n"
 msgstr ""
-"El búho no pierde ni una letra.\n"
-"Un editor de texto simple en GTK2."
+"Uso: %s [ARCHIVO ...]\n"
+"\n"
+"Abre cada archivo en su propia pestaña. Un archivo que todavía no existe\n"
+"se crea al guardarlo.\n"
+"Dentro del programa, F1 muestra todos los atajos de teclado.\n"
 
-#: src/dialogs.c:27
-msgid "Editing component: Scintilla 5.6.9 and Lexilla 5.5.5, by Neil Hodgson."
-msgstr ""
-"Componente de edición: Scintilla 5.6.9 y Lexilla 5.5.5, de Neil Hodgson."
+#: src/tbstyle.c:222 src/window.c:1358
+msgid "_Compact Toolbar"
+msgstr "Barra de _herramientas compacta"
 
-#: src/dialogs.c:71
-msgid "Select several columns (a rectangle)"
-msgstr "Elegir varias columnas (un rectángulo)"
+#: src/tbstyle.c:226 src/window.c:1358
+msgid "Only small icons in the toolbar, without the names"
+msgstr "Solo íconos chicos en la barra, sin los nombres"
 
-#: src/dialogs.c:71
-msgid "Ctrl+drag, or Alt+Shift+arrows"
-msgstr "Ctrl+arrastrar, o Alt+Mayús+flechas"
-
-#: src/dialogs.c:72
-msgid "Type in every line of the rectangle at once"
-msgstr "Escribir en todas las líneas del rectángulo a la vez"
-
-#: src/dialogs.c:72
-msgid "type with a rectangle selected"
-msgstr "escribir con un rectángulo elegido"
-
-#: src/dialogs.c:73
-msgid "Delete the line"
-msgstr "Borrar la línea"
-
-#: src/dialogs.c:73
-msgid "Ctrl+Shift+L"
-msgstr "Ctrl+Mayús+L"
-
-#: src/dialogs.c:74
-msgid "Swap the line with the one above"
-msgstr "Cambiar la línea con la de arriba"
-
-#: src/dialogs.c:75
-msgid "Delete the previous / next word"
-msgstr "Borrar la palabra anterior / siguiente"
-
-#: src/dialogs.c:75
-msgid "Ctrl+Backspace / Ctrl+Delete"
-msgstr "Ctrl+Retroceso / Ctrl+Supr"
-
-#: src/dialogs.c:76
-msgid "Overwrite mode"
-msgstr "Modo sobrescribir"
-
-#: src/dialogs.c:76
-msgid "Insert"
-msgstr "Insert"
-
-#: src/dialogs.c:77
-msgid "Back to a single cursor"
-msgstr "Volver a un solo cursor"
-
-#: src/dialogs.c:78
-msgid "Paste a copied line on every cursor"
-msgstr "Pegar una línea copiada en cada cursor"
-
-#: src/dialogs.c:78
-msgid "Ctrl+V with several cursors or a rectangle"
-msgstr "Ctrl+V con varios cursores o un rectángulo"
-
-#: src/dialogs.c:79
-msgid "Indent or unindent the selected lines"
-msgstr "Sangrar o desangrar las líneas elegidas"
-
-#: src/dialogs.c:79
-msgid "Tab / Shift+Tab"
-msgstr "Tab / Mayús+Tab"
-
-#: src/dialogs.c:80 src/window.c:1254
-msgid "Redo"
-msgstr "Rehacer"
-
-#: src/dialogs.c:80
-msgid "Ctrl+Shift+Z"
-msgstr "Ctrl+Mayús+Z"
-
-#: src/dialogs.c:81
-msgid "Zoom"
-msgstr "Zoom"
-
-#: src/dialogs.c:81
-msgid "Ctrl+wheel"
-msgstr "Ctrl+rueda"
-
-#: src/dialogs.c:82
-msgid "Set or remove a marker"
-msgstr "Poner o sacar un marcador"
-
-#: src/dialogs.c:82
-msgid "Click in the margin, right of the line numbers"
-msgstr "Clic en el margen, a la derecha de los números"
-
-#: src/dialogs.c:83
-msgid "Select whole lines"
-msgstr "Elegir líneas enteras"
-
-#: src/dialogs.c:83
-msgid "Drag over the line numbers"
-msgstr "Arrastrar sobre los números de línea"
-
-#: src/dialogs.c:84
-msgid "In the find box: next / previous match"
-msgstr "En la caja de buscar: coincidencia siguiente / anterior"
-
-#: src/dialogs.c:84
-msgid "Enter / Shift+Enter"
-msgstr "Enter / Mayús+Enter"
-
-#: src/dialogs.c:85
-msgid "In the replace box: replace / replace all"
-msgstr "En la caja de reemplazar: reemplazar / reemplazar todo"
-
-#: src/dialogs.c:85
-msgid "Enter / Ctrl+Enter"
-msgstr "Enter / Ctrl+Enter"
-
-#: src/dialogs.c:86
-msgid "Close the find bar, or turn off the highlighting"
-msgstr "Cerrar la barra de búsqueda, o apagar el resaltado"
-
-#: src/dialogs.c:87
-msgid "Find options: case, word, regular expression, all documents, selection"
-msgstr ""
-"Opciones de búsqueda: mayúsculas, palabra, expresión regular, todos los "
-"documentos, selección"
-
-#: src/dialogs.c:87
-msgid "Alt + the underlined letter"
-msgstr "Alt + la letra subrayada"
-
-#: src/dialogs.c:88
-msgid "Go to a place in the file"
-msgstr "Ir a un lugar del archivo"
-
-#: src/dialogs.c:88
-msgid "Click on the strip beside the scroll bar"
-msgstr "Clic en la franja junto a la barra de desplazamiento"
-
-#: src/dialogs.c:89
-msgid "Go to document 1…9"
-msgstr "Ir al documento 1…9"
-
-#: src/dialogs.c:90
-msgid "Next / previous document"
-msgstr "Documento siguiente / anterior"
-
-#: src/dialogs.c:90
-msgid "Ctrl+Tab / Ctrl+Shift+Tab"
-msgstr "Ctrl+Tab / Ctrl+Mayús+Tab"
-
-#: src/dialogs.c:91
-msgid "Close a document"
-msgstr "Cerrar un documento"
-
-#: src/dialogs.c:91
-msgid "Middle click on its tab"
-msgstr "Clic del medio en su pestaña"
-
-#: src/dialogs.c:92
-msgid "Close the document (in the side panel)"
-msgstr "Cerrar el documento (en el panel lateral)"
-
-#: src/dialogs.c:92
-msgid "Delete"
-msgstr "Supr"
-
-#: src/dialogs.c:93
-msgid "Context menu"
-msgstr "Menú contextual"
-
-#: src/dialogs.c:93
-msgid "Right click, Menu key or Shift+F10"
-msgstr "Clic derecho, tecla Menú o Mayús+F10"
-
-#: src/dialogs.c:94 src/window.c:1244
-msgid "Open files"
-msgstr "Abrir archivos"
-
-#: src/dialogs.c:94
-msgid "Drop them on the text"
-msgstr "Soltarlos sobre el texto"
-
-#: src/dialogs.c:120
-msgid "Keyboard shortcuts — OwlEdit"
-msgstr "Atajos de teclado — OwlEdit"
-
-#: src/dialogs.c:128
-msgid "Action"
-msgstr "Acción"
-
-#: src/dialogs.c:131
-msgid "Shortcut"
-msgstr "Atajo"
-
-#: src/dialogs.c:168
-msgid "All files"
-msgstr "Todos los archivos"
-
-#: src/dialogs.c:172
-msgid "Text files"
-msgstr "Archivos de texto"
-
-#: src/dialogs.c:180
-msgid "Open Files"
-msgstr "Abrir archivos"
-
-#: src/dialogs.c:199
-msgid "Save As"
-msgstr "Guardar como"
-
-#: src/dialogs.c:211 src/dialogs.c:300 src/window.c:63 src/window.c:568
+#: src/window.c:64 src/window.c:597 src/dialogs.c:214 src/dialogs.c:303
+#: src/backup.c:505
 msgid "untitled"
 msgstr "sin título"
 
-#: src/dialogs.c:230
-msgid "Go to Line"
-msgstr "Ir a la línea"
+#: src/window.c:103
+msgid "(read-only)"
+msgstr "(solo lectura)"
 
-#: src/dialogs.c:236
+#: src/window.c:107
+msgid "Not saved yet"
+msgstr "Todavía no se guardó"
+
+#: src/window.c:139
+msgid "Modified"
+msgstr "Modificado"
+
+#: src/window.c:142
+msgid "The document has changes that are not saved yet"
+msgstr "El documento tiene cambios que todavía no se guardaron"
+
+#: src/window.c:168
 #, c-format
-msgid "_Line (1 to %ld):"
-msgstr "_Línea (1 a %ld):"
+msgid "Line %ld of %ld, column %ld"
+msgstr "Línea %ld de %ld, columna %ld"
 
-#: src/dialogs.c:270
-msgid "Font of the Text"
-msgstr "Fuente del texto"
-
-#: src/dialogs.c:276
-msgid "The owl never loses a letter. 0123456789 (){}[] il1 O0"
-msgstr "El búho no pierde ni una letra. 0123456789 (){}[] il1 O0"
-
-#: src/dialogs.c:299
+#: src/window.c:174
 #, c-format
-msgid "Save the changes to «%s» before closing?"
-msgstr "¿Guardar los cambios de «%s» antes de cerrar?"
+msgid "%ld cursor"
+msgid_plural "%ld cursors"
+msgstr[0] "%ld cursor"
+msgstr[1] "%ld cursores"
 
-#: src/dialogs.c:304
-msgid "If you don't save, the changes will be lost."
-msgstr "Si no los guardás, los cambios se pierden."
+#: src/window.c:180
+#, c-format
+msgid "%ld character selected"
+msgid_plural "%ld characters selected"
+msgstr[0] "%ld carácter elegido"
+msgstr[1] "%ld caracteres elegidos"
 
-#: src/dialogs.c:306
-msgid "Close _without Saving"
-msgstr "Cerrar _sin guardar"
+#: src/window.c:184
+msgid "OVR"
+msgstr "SOB"
 
-#: src/document.c:358 src/document.c:369 src/document.c:598 src/document.c:632
+#: src/window.c:184
+msgid "INS"
+msgstr "INS"
+
+#: src/window.c:187
+#, c-format
+msgid "Tabs (%ld)"
+msgstr "Tabulaciones (%ld)"
+
+#: src/window.c:189
+#, c-format
+msgid "Spaces (%ld)"
+msgstr "Espacios (%ld)"
+
+#: src/window.c:191
+msgid "read-only"
+msgstr "solo lectura"
+
+#: src/window.c:193
+msgid "large file: no colors"
+msgstr "archivo grande: sin colores"
+
+#: src/window.c:292 src/backup.c:1025
+msgid "not saved yet"
+msgstr "todavía sin guardar"
+
+#: src/window.c:400
+msgid "Close document"
+msgstr "Cerrar el documento"
+
+#: src/window.c:596
+#, c-format
+msgid "untitled %d"
+msgstr "sin título %d"
+
+#: src/window.c:666
+#, c-format
+msgid "«%s» is too big (%s)"
+msgstr "«%s» es demasiado grande (%s)"
+
+#: src/window.c:667
+msgid ""
+"On a 32-bit system OwlEdit opens files of up to 1.5 GB. To look at it, split "
+"it with «split» or use «less»."
+msgstr ""
+"En un sistema de 32 bits OwlEdit abre archivos de hasta 1,5 GB. Para "
+"mirarlo, partilo con «split» o usá «less»."
+
+#: src/window.c:676
+#, c-format
+msgid ""
+"It needs about %s of memory and there are %s free. Opening it may make the "
+"computer very slow while it uses the swap."
+msgstr ""
+"Necesita unos %s de memoria y hay %s libres. Abrirlo puede poner la "
+"computadora muy lenta mientras usa la swap."
+
+#: src/window.c:679
+#, c-format
+msgid "«%s» is very big"
+msgstr "«%s» es muy grande"
+
+#: src/window.c:680
+msgid "_Open Anyway"
+msgstr "_Abrir igual"
+
+#: src/window.c:747
+#, c-format
+msgid "Opening «%s» (%s)…"
+msgstr "Abriendo «%s» (%s)…"
+
+#: src/window.c:808
+#, c-format
+msgid "«%s» is a folder"
+msgstr "«%s» es una carpeta"
+
+#: src/window.c:809
+msgid "OwlEdit opens files. To browse folders, use a file manager."
+msgstr ""
+"OwlEdit abre archivos. Para recorrer carpetas, usá un administrador de "
+"archivos."
+
+#: src/window.c:837
+#, c-format
+msgid "Could not open «%s»"
+msgstr "No se pudo abrir «%s»"
+
+#: src/window.c:886
+#, c-format
+msgid "The text does not fit in %s"
+msgstr "El texto no entra en %s"
+
+#: src/window.c:888
+msgid ""
+"It has characters that this encoding does not have. Save it as UTF-8 instead?"
+msgstr "Tiene caracteres que esa codificación no tiene. ¿Guardarlo en UTF-8?"
+
+#: src/window.c:889
+msgid "Save as _UTF-8"
+msgstr "Guardar en _UTF-8"
+
+#: src/window.c:899
+#, c-format
+msgid "Could not save «%s»"
+msgstr "No se pudo guardar «%s»"
+
+#: src/window.c:1028 src/window.c:1066
+msgid "Discard the changes and reload?"
+msgstr "¿Descartar los cambios y recargar?"
+
+#: src/window.c:1029 src/window.c:1067
+msgid ""
+"The file is read again from the disk. You can still get the changes back "
+"with Undo."
+msgstr ""
+"Se vuelve a leer el archivo del disco. Los cambios se pueden recuperar con "
+"Deshacer."
+
+#: src/window.c:1030 src/window.c:1068 src/window.c:1287 src/window.c:1786
+msgid "_Reload"
+msgstr "_Recargar"
+
+#: src/window.c:1041
+msgid "Could not reload the file"
+msgstr "No se pudo recargar el archivo"
+
+#: src/window.c:1079
+#, c-format
+msgid "Could not read the file as %s"
+msgstr "No se pudo leer el archivo como %s"
+
+#: src/window.c:1275
+msgid "_File"
+msgstr "_Archivo"
+
+#: src/window.c:1276
+msgid "_Edit"
+msgstr "_Editar"
+
+#: src/window.c:1277
+msgid "_View"
+msgstr "_Ver"
+
+#: src/window.c:1278
+msgid "_Documents"
+msgstr "_Documentos"
+
+#: src/window.c:1279
+msgid "_Search"
+msgstr "_Buscar"
+
+#: src/window.c:1280
+msgid "_Help"
+msgstr "Ay_uda"
+
+#: src/window.c:1282
+msgid "_New"
+msgstr "_Nuevo"
+
+#: src/window.c:1282
+msgid "New document"
+msgstr "Documento nuevo"
+
+#: src/window.c:1283
+msgid "_Open…"
+msgstr "_Abrir…"
+
+#: src/window.c:1283 src/dialogs.c:94
+msgid "Open files"
+msgstr "Abrir archivos"
+
+#: src/window.c:1284
+msgid "_Save"
+msgstr "_Guardar"
+
+#: src/window.c:1284
+msgid "Save the document"
+msgstr "Guardar el documento"
+
+#: src/window.c:1285
+msgid "Save _As…"
+msgstr "Guardar _como…"
+
+#: src/window.c:1286
+msgid "Save A_ll"
+msgstr "Guardar _todo"
+
+#: src/window.c:1286
+msgid "Save every modified document"
+msgstr "Guardar todos los documentos con cambios"
+
+#: src/window.c:1287
+msgid "Read the file again from the disk"
+msgstr "Volver a leer el archivo del disco"
+
+#
+#: src/window.c:1288
+msgid "Reco_ver Documents…"
+msgstr "Recu_perar documentos…"
+
+#: src/window.c:1289
+msgid ""
+"Get back the changes of documents that were not saved when OwlEdit closed "
+"unexpectedly"
+msgstr ""
+"Traer de vuelta los cambios de documentos que no se guardaron cuando OwlEdit "
+"se cerró de golpe"
+
+#: src/window.c:1290
+msgid "_Close"
+msgstr "_Cerrar"
+
+#: src/window.c:1290
+msgid "Close the document"
+msgstr "Cerrar el documento"
+
+#: src/window.c:1291
+msgid "Close All Docu_ments"
+msgstr "Cerrar todos los docu_mentos"
+
+#: src/window.c:1292
+msgid "_Quit"
+msgstr "_Salir"
+
+#: src/window.c:1294
+msgid "_Undo"
+msgstr "_Deshacer"
+
+#: src/window.c:1294
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/window.c:1295
+msgid "_Redo"
+msgstr "_Rehacer"
+
+#: src/window.c:1295 src/dialogs.c:80
+msgid "Redo"
+msgstr "Rehacer"
+
+#: src/window.c:1296
+msgid "Cu_t"
+msgstr "Cor_tar"
+
+#: src/window.c:1297
+msgid "_Copy"
+msgstr "_Copiar"
+
+#: src/window.c:1298
+msgid "_Paste"
+msgstr "_Pegar"
+
+#: src/window.c:1299
+msgid "Select _All"
+msgstr "Seleccionar t_odo"
+
+#: src/window.c:1300
+msgid "_Lines"
+msgstr "_Líneas"
+
+#: src/window.c:1301
+msgid "_Comment or Uncomment"
+msgstr "Co_mentar o descomentar"
+
+#: src/window.c:1301
+msgid "Comment out the selected lines, or undo it"
+msgstr "Comentar las líneas elegidas, o quitarles el comentario"
+
+#: src/window.c:1302
+msgid "_Duplicate"
+msgstr "_Duplicar"
+
+#: src/window.c:1302
+msgid "Duplicate the line or the selection"
+msgstr "Duplicar la línea o la selección"
+
+#: src/window.c:1303
+msgid "De_lete Line"
+msgstr "_Borrar la línea"
+
+#: src/window.c:1304
+msgid "Move _Up"
+msgstr "_Subir"
+
+#: src/window.c:1304
+msgid "Move the lines up"
+msgstr "Subir las líneas"
+
+#: src/window.c:1305
+msgid "Move Do_wn"
+msgstr "Ba_jar"
+
+#: src/window.c:1305
+msgid "Move the lines down"
+msgstr "Bajar las líneas"
+
+#: src/window.c:1306
+msgid "_Join Lines"
+msgstr "_Unir líneas"
+
+#: src/window.c:1307
+msgid "_Increase Indentation"
+msgstr "_Aumentar la sangría"
+
+#: src/window.c:1308
+msgid "Decrease I_ndentation"
+msgstr "Reducir la _sangría"
+
+#: src/window.c:1309
+msgid "_UPPERCASE"
+msgstr "MA_YÚSCULAS"
+
+#: src/window.c:1309
+msgid "The selection or the word, in uppercase"
+msgstr "La selección o la palabra, en mayúsculas"
+
+#: src/window.c:1310
+msgid "l_owercase"
+msgstr "minúsc_ulas"
+
+#: src/window.c:1310
+msgid "The selection or the word, in lowercase"
+msgstr "La selección o la palabra, en minúsculas"
+
+#: src/window.c:1311
+msgid "Add a Cursor Abo_ve"
+msgstr "Agregar un cursor arri_ba"
+
+#: src/window.c:1311
+msgid "Add a cursor on the line above, in the same column"
+msgstr "Agregar un cursor en la línea de arriba, en la misma columna"
+
+#: src/window.c:1312
+msgid "Add a Cursor Bel_ow"
+msgstr "Agregar un cursor aba_jo"
+
+#: src/window.c:1312
+msgid "Add a cursor on the line below, in the same column"
+msgstr "Agregar un cursor en la línea de abajo, en la misma columna"
+
+#: src/window.c:1313
+msgid "_Font…"
+msgstr "Fuen_te…"
+
+#: src/window.c:1313
+msgid "Choose the font of the text"
+msgstr "Elegir la fuente y el tamaño del texto"
+
+#: src/window.c:1314
+msgid "File _Type"
+msgstr "_Tipo de archivo"
+
+#: src/window.c:1315
+msgid "_Encoding"
+msgstr "_Codificación"
+
+#: src/window.c:1316
+msgid "Line E_ndings"
+msgstr "_Fin de línea"
+
+#: src/window.c:1317
+msgid "_Indentation"
+msgstr "Sa_ngría"
+
+#: src/window.c:1318
+msgid "_Read Again with This Encoding"
+msgstr "_Volver a leer con esta codificación"
+
+#: src/window.c:1319
+msgid "Read the file from the disk again, as the encoding chosen above"
+msgstr "Volver a leer el archivo del disco, con la codificación elegida arriba"
+
+#: src/window.c:1320
+msgid "Choose the File _Type…"
+msgstr "_Elegir el tipo de archivo…"
+
+#: src/window.c:1320
+msgid "Change the highlighting of this document"
+msgstr "Cambiar los colores de este documento"
+
+#: src/window.c:1322
+msgid "Zoom _In"
+msgstr "_Agrandar"
+
+#: src/window.c:1323
+msgid "Zoom _Out"
+msgstr "A_chicar"
+
+#: src/window.c:1324
+msgid "_Normal Size"
+msgstr "Tamaño _normal"
+
+#: src/window.c:1326
+msgid "_Find…"
+msgstr "B_uscar…"
+
+#: src/window.c:1326
+msgid "Find text in the document"
+msgstr "Buscar texto en el documento"
+
+#: src/window.c:1327
+msgid "Find _Next"
+msgstr "Buscar si_guiente"
+
+#: src/window.c:1328
+msgid "Find _Previous"
+msgstr "Buscar a_nterior"
+
+#: src/window.c:1329
+msgid "Find the _Word under the Cursor"
+msgstr "Buscar la _palabra del cursor"
+
+#: src/window.c:1329
+msgid "Find the next place where the word (or the selection) appears"
+msgstr "Buscar el próximo lugar donde aparece la palabra (o lo elegido)"
+
+#: src/window.c:1330
+msgid "_Highlight All"
+msgstr "Resaltar _todo"
+
+#: src/window.c:1330
+msgid ""
+"Highlight every place where the word (or the selection) appears, without "
+"moving; Esc turns it off"
+msgstr ""
+"Resaltar todos los lugares donde aparece la palabra (o lo elegido), sin "
+"moverse; Esc lo apaga"
+
+#: src/window.c:1331
+msgid "Find in _All Documents…"
+msgstr "Buscar en todos los _documentos…"
+
+#: src/window.c:1332
+msgid "_Replace…"
+msgstr "R_eemplazar…"
+
+#: src/window.c:1332
+msgid "Find and replace"
+msgstr "Buscar y reemplazar"
+
+#: src/window.c:1333
+msgid "Replace A_ll"
+msgstr "Reemplazar t_odo"
+
+#: src/window.c:1333
+msgid "Replace every match (in the selection if that option is on)"
+msgstr ""
+"Reemplazar todas las coincidencias (en la selección, si esa opción está "
+"marcada)"
+
+#: src/window.c:1334
+msgid "_Go to Line…"
+msgstr "_Ir a la línea…"
+
+#: src/window.c:1334
+msgid "Jump to a line number"
+msgstr "Saltar a un número de línea"
+
+#: src/window.c:1336
+msgid "Set or Remove a _Marker"
+msgstr "Poner o sacar un _marcador"
+
+#: src/window.c:1336
+msgid "Mark this line to come back to it later"
+msgstr "Marcar esta línea para volver después"
+
+#: src/window.c:1337
+msgid "Ne_xt Marker"
+msgstr "Marcador _siguiente"
+
+#: src/window.c:1338
+msgid "Pre_vious Marker"
+msgstr "Marcador _anterior"
+
+#: src/window.c:1339
+msgid "_Remove All Markers"
+msgstr "_Borrar todos los marcadores"
+
+#: src/window.c:1341
+msgid "_Next Document"
+msgstr "Documento _siguiente"
+
+#: src/window.c:1342
+msgid "_Previous Document"
+msgstr "Documento _anterior"
+
+#: src/window.c:1343
+msgid "Go to the Document _List"
+msgstr "Ir a la _lista de documentos"
+
+#: src/window.c:1345
+msgid "_Keyboard Shortcuts"
+msgstr "_Atajos de teclado"
+
+#: src/window.c:1346
+msgid "_About"
+msgstr "Acerca _de"
+
+#: src/window.c:1350
+msgid "Tabs in the _Side Panel"
+msgstr "Pestañas en el panel _lateral"
+
+#: src/window.c:1350
+msgid "Show the documents as a list on the left"
+msgstr "Mostrar los documentos en una lista a la izquierda"
+
+#: src/window.c:1351
+msgid "_Fullscreen"
+msgstr "_Pantalla completa"
+
+#: src/window.c:1352
+msgid "Line _Numbers"
+msgstr "Nú_meros de línea"
+
+#: src/window.c:1353
+msgid "_Wrap Long Lines"
+msgstr "Aj_ustar las líneas largas"
+
+#: src/window.c:1353
+msgid "Break long lines to fit the window"
+msgstr "Partir las líneas largas para que entren en la ventana"
+
+#: src/window.c:1354
+msgid "Show Line _Endings"
+msgstr "Mostrar _fin de línea"
+
+#: src/window.c:1355
+msgid "Show _Spaces and Tabs"
+msgstr "Mostrar _espacios y tabulaciones"
+
+#: src/window.c:1356
+msgid "_Marks beside the Scroll Bar"
+msgstr "Marcas junto a la _barra de desplazamiento"
+
+#: src/window.c:1356
+msgid ""
+"Show where the search matches and the markers are, beside the scroll bar"
+msgstr ""
+"Mostrar dónde están las coincidencias y los marcadores, junto a la barra de "
+"desplazamiento"
+
+#: src/window.c:1357
+msgid "Indentation _Guides"
+msgstr "_Guías de sangría"
+
+#: src/window.c:1357
+msgid "Vertical lines at each indentation level"
+msgstr "Líneas verticales en cada nivel de sangría"
+
+#: src/window.c:1465
+msgid "UTF-8 with BOM"
+msgstr "UTF-8 con BOM"
+
+#: src/window.c:1466
+msgid "Windows-1252 (Western, Windows)"
+msgstr "Windows-1252 (occidental, Windows)"
+
+#: src/window.c:1467
+msgid "ISO-8859-1 (Latin-1)"
+msgstr "ISO-8859-1 (Latin-1)"
+
+#: src/window.c:1468
+msgid "ISO-8859-15 (Latin-9, with €)"
+msgstr "ISO-8859-15 (Latin-9, con €)"
+
+#: src/window.c:1494
+msgid "Large files are shown without colors, to save memory"
+msgstr "Los archivos grandes se muestran sin colores, para ahorrar memoria"
+
+#: src/window.c:1586
+msgid "LF (Linux, macOS)"
+msgstr "LF (Linux, macOS)"
+
+#: src/window.c:1587
+msgid "CRLF (Windows)"
+msgstr "CRLF (Windows)"
+
+#: src/window.c:1588
+msgid "CR (old Macs)"
+msgstr "CR (Mac antiguas)"
+
+#: src/window.c:1595
+msgid "_Tabs"
+msgstr "_Tabulaciones"
+
+#: src/window.c:1596
+msgid "_Spaces"
+msgstr "_Espacios"
+
+#: src/window.c:1604
+#, c-format
+msgid "Width _%d"
+msgstr "Ancho _%d"
+
+#: src/window.c:1774
+#, c-format
+msgid ""
+"<b>«%s» is no longer on the disk.</b> It was deleted or moved by another "
+"program. Save it again so as not to lose it."
+msgstr ""
+"<b>«%s» ya no está en el disco.</b> Otro programa lo borró o lo movió. "
+"Guardalo de nuevo para no perderlo."
+
+#: src/window.c:1776
+#, c-format
+msgid ""
+"<b>«%s» changed on the disk</b>, and it also has changes here that are not "
+"saved. Reloading discards them (Undo gets them back)."
+msgstr ""
+"<b>«%s» cambió en el disco</b>, y acá también tiene cambios sin guardar. "
+"Recargar los descarta (con Deshacer vuelven)."
+
+#: src/window.c:1778
+#, c-format
+msgid "<b>«%s» changed on the disk.</b> Another program modified it."
+msgstr "<b>«%s» cambió en el disco.</b> Otro programa lo modificó."
+
+#
+#: src/window.c:1784
+msgid "Save _Again"
+msgstr "_Guardar de nuevo"
+
+#: src/window.c:1787
+msgid "_Ignore"
+msgstr "_Ignorar"
+
+#: src/window.c:1899
+msgid "Save All"
+msgstr "Guardar todo"
+
+#: src/document.c:393 src/document.c:404 src/document.c:633 src/document.c:667
 #, c-format
 msgid "The file is not valid %s."
 msgstr "El archivo no es %s válido."
 
-#: src/document.c:461
+#: src/document.c:496
 #, c-format
 msgid "Conversion from %s is not supported"
 msgstr "No se puede convertir desde %s"
 
-#: src/document.c:483 src/document.c:518 src/document.c:533
+#: src/document.c:518 src/document.c:553 src/document.c:568
 msgid "Not enough memory"
 msgstr "No alcanza la memoria"
 
-#: src/document.c:544
+#: src/document.c:579
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: src/document.c:763
+#: src/document.c:802
 #, c-format
 msgid "Conversion to %s is not supported"
 msgstr "No se puede convertir a %s"
 
-#: src/document.c:778
+#: src/document.c:817
 #, c-format
 msgid "Some characters cannot be written in %s"
 msgstr "Hay caracteres que no se pueden escribir en %s"
@@ -316,29 +756,6 @@ msgstr "Traducción (gettext)"
 #: src/filetypes.c:443
 msgid "Shell"
 msgstr "Shell"
-
-#: src/main.c:24
-#, c-format
-msgid ""
-"Usage: %s [FILE ...]\n"
-"\n"
-"Opens each file in its own tab. A file that does not exist yet\n"
-"is created when you save it.\n"
-"F1 inside the program shows every keyboard shortcut.\n"
-msgstr ""
-"Uso: %s [ARCHIVO ...]\n"
-"\n"
-"Abre cada archivo en su propia pestaña. Un archivo que todavía no existe\n"
-"se crea al guardarlo.\n"
-"Dentro del programa, F1 muestra todos los atajos de teclado.\n"
-
-#: src/overview.c:160
-msgid ""
-"Search matches (orange), markers (blue) and the cursor line. Click to go "
-"there."
-msgstr ""
-"Coincidencias de la búsqueda (naranja), marcadores (azul) y la línea del "
-"cursor. Un clic lleva ahí."
 
 #: src/search.c:272 src/search.c:384
 msgid "Invalid regular expression"
@@ -497,13 +914,283 @@ msgstr "Expresiones regulares compatibles con Perl (PCRE), como en GLib"
 msgid "Replace All only inside the selected text"
 msgstr "Reemplazar todo solo adentro del texto elegido"
 
-#: src/tbstyle.c:222 src/window.c:1317
-msgid "_Compact Toolbar"
-msgstr "Barra de _herramientas compacta"
+#: src/overview.c:160
+msgid ""
+"Search matches (orange), markers (blue) and the cursor line. Click to go "
+"there."
+msgstr ""
+"Coincidencias de la búsqueda (naranja), marcadores (azul) y la línea del "
+"cursor. Un clic lleva ahí."
 
-#: src/tbstyle.c:226 src/window.c:1317
-msgid "Only small icons in the toolbar, without the names"
-msgstr "Solo íconos chicos en la barra, sin los nombres"
+#: src/dialogs.c:24
+msgid "License: GNU GPL version 3 or later"
+msgstr "Licencia: GNU GPL versión 3 o posterior"
+
+#: src/dialogs.c:25
+msgid ""
+"The owl never loses a letter.\n"
+"A simple text editor in GTK2."
+msgstr ""
+"El búho no pierde ni una letra.\n"
+"Un editor de texto simple en GTK2."
+
+#: src/dialogs.c:27
+msgid "Editing component: Scintilla 5.6.9 and Lexilla 5.5.5, by Neil Hodgson."
+msgstr ""
+"Componente de edición: Scintilla 5.6.9 y Lexilla 5.5.5, de Neil Hodgson."
+
+#: src/dialogs.c:71
+msgid "Select several columns (a rectangle)"
+msgstr "Elegir varias columnas (un rectángulo)"
+
+#: src/dialogs.c:71
+msgid "Ctrl+drag, or Alt+Shift+arrows"
+msgstr "Ctrl+arrastrar, o Alt+Mayús+flechas"
+
+#: src/dialogs.c:72
+msgid "Type in every line of the rectangle at once"
+msgstr "Escribir en todas las líneas del rectángulo a la vez"
+
+#: src/dialogs.c:72
+msgid "type with a rectangle selected"
+msgstr "escribir con un rectángulo elegido"
+
+#: src/dialogs.c:73
+msgid "Delete the line"
+msgstr "Borrar la línea"
+
+#: src/dialogs.c:73
+msgid "Ctrl+Shift+L"
+msgstr "Ctrl+Mayús+L"
+
+#: src/dialogs.c:74
+msgid "Swap the line with the one above"
+msgstr "Cambiar la línea con la de arriba"
+
+#: src/dialogs.c:75
+msgid "Delete the previous / next word"
+msgstr "Borrar la palabra anterior / siguiente"
+
+#: src/dialogs.c:75
+msgid "Ctrl+Backspace / Ctrl+Delete"
+msgstr "Ctrl+Retroceso / Ctrl+Supr"
+
+#: src/dialogs.c:76
+msgid "Overwrite mode"
+msgstr "Modo sobrescribir"
+
+#: src/dialogs.c:76
+msgid "Insert"
+msgstr "Insert"
+
+#: src/dialogs.c:77
+msgid "Back to a single cursor"
+msgstr "Volver a un solo cursor"
+
+#: src/dialogs.c:78
+msgid "Paste a copied line on every cursor"
+msgstr "Pegar una línea copiada en cada cursor"
+
+#: src/dialogs.c:78
+msgid "Ctrl+V with several cursors or a rectangle"
+msgstr "Ctrl+V con varios cursores o un rectángulo"
+
+#: src/dialogs.c:79
+msgid "Indent or unindent the selected lines"
+msgstr "Sangrar o desangrar las líneas elegidas"
+
+#: src/dialogs.c:79
+msgid "Tab / Shift+Tab"
+msgstr "Tab / Mayús+Tab"
+
+#: src/dialogs.c:80
+msgid "Ctrl+Shift+Z"
+msgstr "Ctrl+Mayús+Z"
+
+#: src/dialogs.c:81
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/dialogs.c:81
+msgid "Ctrl+wheel"
+msgstr "Ctrl+rueda"
+
+#: src/dialogs.c:82
+msgid "Set or remove a marker"
+msgstr "Poner o sacar un marcador"
+
+#: src/dialogs.c:82
+msgid "Click in the margin, right of the line numbers"
+msgstr "Clic en el margen, a la derecha de los números"
+
+#: src/dialogs.c:83
+msgid "Select whole lines"
+msgstr "Elegir líneas enteras"
+
+#: src/dialogs.c:83
+msgid "Drag over the line numbers"
+msgstr "Arrastrar sobre los números de línea"
+
+#: src/dialogs.c:84
+msgid "In the find box: next / previous match"
+msgstr "En la caja de buscar: coincidencia siguiente / anterior"
+
+#: src/dialogs.c:84
+msgid "Enter / Shift+Enter"
+msgstr "Enter / Mayús+Enter"
+
+#: src/dialogs.c:85
+msgid "In the replace box: replace / replace all"
+msgstr "En la caja de reemplazar: reemplazar / reemplazar todo"
+
+#: src/dialogs.c:85
+msgid "Enter / Ctrl+Enter"
+msgstr "Enter / Ctrl+Enter"
+
+#: src/dialogs.c:86
+msgid "Close the find bar, or turn off the highlighting"
+msgstr "Cerrar la barra de búsqueda, o apagar el resaltado"
+
+#: src/dialogs.c:87
+msgid "Find options: case, word, regular expression, all documents, selection"
+msgstr ""
+"Opciones de búsqueda: mayúsculas, palabra, expresión regular, todos los "
+"documentos, selección"
+
+#: src/dialogs.c:87
+msgid "Alt + the underlined letter"
+msgstr "Alt + la letra subrayada"
+
+#: src/dialogs.c:88
+msgid "Go to a place in the file"
+msgstr "Ir a un lugar del archivo"
+
+#: src/dialogs.c:88
+msgid "Click on the strip beside the scroll bar"
+msgstr "Clic en la franja junto a la barra de desplazamiento"
+
+#: src/dialogs.c:89
+msgid "Go to document 1…9"
+msgstr "Ir al documento 1…9"
+
+#: src/dialogs.c:90
+msgid "Next / previous document"
+msgstr "Documento siguiente / anterior"
+
+#: src/dialogs.c:90
+msgid "Ctrl+Tab / Ctrl+Shift+Tab"
+msgstr "Ctrl+Tab / Ctrl+Mayús+Tab"
+
+#: src/dialogs.c:91
+msgid "Close a document"
+msgstr "Cerrar un documento"
+
+#: src/dialogs.c:91
+msgid "Middle click on its tab"
+msgstr "Clic del medio en su pestaña"
+
+#: src/dialogs.c:92
+msgid "Close the document (in the side panel)"
+msgstr "Cerrar el documento (en el panel lateral)"
+
+#: src/dialogs.c:92
+msgid "Delete"
+msgstr "Supr"
+
+#: src/dialogs.c:93
+msgid "Context menu"
+msgstr "Menú contextual"
+
+#: src/dialogs.c:93
+msgid "Right click, Menu key or Shift+F10"
+msgstr "Clic derecho, tecla Menú o Mayús+F10"
+
+#: src/dialogs.c:94
+msgid "Drop them on the text"
+msgstr "Soltarlos sobre el texto"
+
+#: src/dialogs.c:95
+msgid "The file changed on the disk: reload / ignore"
+msgstr "El archivo cambió en el disco: recargar / ignorar"
+
+#: src/dialogs.c:95
+msgid "Alt+R / Alt+I (in the notice above the text)"
+msgstr "Alt+R / Alt+I (en el aviso arriba del texto)"
+
+#: src/dialogs.c:96
+msgid "The file was deleted from the disk: save it again"
+msgstr "El archivo se borró del disco: guardarlo de nuevo"
+
+#: src/dialogs.c:96
+msgid "Alt+A (in the notice above the text)"
+msgstr "Alt+G (en el aviso arriba del texto)"
+
+#: src/dialogs.c:97
+msgid "Recover documents: check or uncheck one"
+msgstr "Recuperar documentos: tildar o destildar uno"
+
+#
+#: src/dialogs.c:97
+msgid "Space"
+msgstr "Espacio"
+
+#: src/dialogs.c:123
+msgid "Keyboard shortcuts — OwlEdit"
+msgstr "Atajos de teclado — OwlEdit"
+
+#: src/dialogs.c:131
+msgid "Action"
+msgstr "Acción"
+
+#: src/dialogs.c:134
+msgid "Shortcut"
+msgstr "Atajo"
+
+#: src/dialogs.c:171
+msgid "All files"
+msgstr "Todos los archivos"
+
+#: src/dialogs.c:175
+msgid "Text files"
+msgstr "Archivos de texto"
+
+#: src/dialogs.c:183
+msgid "Open Files"
+msgstr "Abrir archivos"
+
+#: src/dialogs.c:202
+msgid "Save As"
+msgstr "Guardar como"
+
+#: src/dialogs.c:233
+msgid "Go to Line"
+msgstr "Ir a la línea"
+
+#: src/dialogs.c:239
+#, c-format
+msgid "_Line (1 to %ld):"
+msgstr "_Línea (1 a %ld):"
+
+#: src/dialogs.c:273
+msgid "Font of the Text"
+msgstr "Fuente del texto"
+
+#: src/dialogs.c:279
+msgid "The owl never loses a letter. 0123456789 (){}[] il1 O0"
+msgstr "El búho no pierde ni una letra. 0123456789 (){}[] il1 O0"
+
+#: src/dialogs.c:302
+#, c-format
+msgid "Save the changes to «%s» before closing?"
+msgstr "¿Guardar los cambios de «%s» antes de cerrar?"
+
+#: src/dialogs.c:307
+msgid "If you don't save, the changes will be lost."
+msgstr "Si no los guardás, los cambios se pierden."
+
+#: src/dialogs.c:309
+msgid "Close _without Saving"
+msgstr "Cerrar _sin guardar"
 
 #: src/util.c:68 src/util.c:77 src/util.c:87 src/util.c:91 src/util.c:170
 #: src/util.c:180
@@ -523,610 +1210,145 @@ msgstr "No se pudo escribir en"
 msgid "Could not replace"
 msgstr "No se pudo reemplazar"
 
-#: src/window.c:102
-msgid "(read-only)"
-msgstr "(solo lectura)"
+#: src/backup.c:89
+msgid "no backup copies"
+msgstr "sin copias de seguridad"
 
-#: src/window.c:106
-msgid "Not saved yet"
-msgstr "Todavía no se guardó"
-
-#: src/window.c:148
+#: src/backup.c:281
 #, c-format
-msgid "Line %ld of %ld, column %ld"
-msgstr "Línea %ld de %ld, columna %ld"
+msgid "Could not write the backup copy: %s"
+msgstr "No se pudo escribir la copia de seguridad: %s"
 
-#: src/window.c:154
-#, c-format
-msgid "%ld cursor"
-msgid_plural "%ld cursors"
-msgstr[0] "%ld cursor"
-msgstr[1] "%ld cursores"
+#: src/backup.c:606
+msgid "The list of changes is damaged."
+msgstr "La lista de cambios está dañada."
 
-#: src/window.c:160
-#, c-format
-msgid "%ld character selected"
-msgid_plural "%ld characters selected"
-msgstr[0] "%ld carácter elegido"
-msgstr[1] "%ld caracteres elegidos"
-
-#: src/window.c:164
-msgid "OVR"
-msgstr "SOB"
-
-#: src/window.c:164
-msgid "INS"
-msgstr "INS"
-
-#: src/window.c:167
-#, c-format
-msgid "Tabs (%ld)"
-msgstr "Tabulaciones (%ld)"
-
-#: src/window.c:169
-#, c-format
-msgid "Spaces (%ld)"
-msgstr "Espacios (%ld)"
-
-#: src/window.c:171
-msgid "read-only"
-msgstr "solo lectura"
-
-#: src/window.c:173
-msgid "large file: no colors"
-msgstr "archivo grande: sin colores"
-
-#: src/window.c:271
-msgid "not saved yet"
-msgstr "todavía sin guardar"
-
-#: src/window.c:379
-msgid "Close document"
-msgstr "Cerrar el documento"
-
-#: src/window.c:567
-#, c-format
-msgid "untitled %d"
-msgstr "sin título %d"
-
-#: src/window.c:633
-#, c-format
-msgid "«%s» is too big (%s)"
-msgstr "«%s» es demasiado grande (%s)"
-
-#: src/window.c:634
+#: src/backup.c:622
 msgid ""
-"On a 32-bit system OwlEdit opens files of up to 1.5 GB. To look at it, split "
-"it with «split» or use «less»."
+"The file changed on the disk after the copy, so the list of changes cannot "
+"be applied."
 msgstr ""
-"En un sistema de 32 bits OwlEdit abre archivos de hasta 1,5 GB. Para "
-"mirarlo, partilo con «split» o usá «less»."
+"El archivo cambió en el disco después de la copia, así que la lista de "
+"cambios no se puede aplicar."
 
-#: src/window.c:643
+#: src/backup.c:634
+msgid "The file is already open with changes."
+msgstr "El archivo ya está abierto y con cambios."
+
+#
+#: src/backup.c:745 src/backup.c:780
+msgid "Could not compare"
+msgstr "No se pudo comparar"
+
+#: src/backup.c:773
 #, c-format
+msgid "%s (on the disk)"
+msgstr "%s (en el disco)"
+
+#: src/backup.c:774
+#, c-format
+msgid "%s (backup copy)"
+msgstr "%s (copia de seguridad)"
+
+#: src/backup.c:781
+msgid "The «diff» program failed."
+msgstr "Falló el programa «diff»."
+
+#: src/backup.c:787
+msgid "Differences"
+msgstr "Diferencias"
+
+#: src/backup.c:804
+msgid "The backup copy is the same as the file on the disk."
+msgstr "La copia de seguridad es igual al archivo del disco."
+
+#: src/backup.c:865
+msgid "today %H:%M"
+msgstr "hoy %H:%M"
+
+#: src/backup.c:878
+msgid "Never saved"
+msgstr "Nunca se guardó"
+
+#: src/backup.c:879
+msgid "The file changed after the copy"
+msgstr "El archivo cambió después de la copia"
+
+#
+#: src/backup.c:880
+msgid "The file is no longer on the disk"
+msgstr "El archivo ya no está en el disco"
+
+#: src/backup.c:881
+msgid "Cannot be applied: the file changed"
+msgstr "No se puede aplicar: el archivo cambió"
+
+#
+#: src/backup.c:882
+msgid "Large file: list of changes"
+msgstr "Archivo grande: lista de cambios"
+
+#: src/backup.c:982
+msgid "There are no backup copies to recover"
+msgstr "No hay copias de seguridad para recuperar"
+
+#
+#: src/backup.c:987
+msgid "Recover Documents"
+msgstr "Recuperar documentos"
+
+#: src/backup.c:989
+msgid "Show Di_fferences"
+msgstr "Ver di_ferencias"
+
+#: src/backup.c:990
+msgid "Decide _Later"
+msgstr "Decidir _más tarde"
+
+#: src/backup.c:991
+msgid "_Discard"
+msgstr "_Descartar"
+
+#: src/backup.c:992
+msgid "_Recover"
+msgstr "_Recuperar"
+
+#: src/backup.c:1007
+msgid "OwlEdit closed before these changes were saved"
+msgstr "OwlEdit se cerró antes de que se guardaran estos cambios"
+
+#: src/backup.c:1008
 msgid ""
-"It needs about %s of memory and there are %s free. Opening it may make the "
-"computer very slow while it uses the swap."
+"There are backup copies of them. Check the documents you want back: they "
+"open with the changes, not saved yet. With Undo you go back to the file as "
+"it is on the disk."
 msgstr ""
-"Necesita unos %s de memoria y hay %s libres. Abrirlo puede poner la "
-"computadora muy lenta mientras usa la swap."
+"Hay copias de seguridad. Tildá los documentos que querés recuperar: se abren "
+"con los cambios, todavía sin guardar. Con Deshacer volvés al archivo como "
+"está en el disco."
 
-#: src/window.c:646
+#
+#: src/backup.c:1042
+msgid "Document"
+msgstr "Documento"
+
+#: src/backup.c:1046
+msgid "Copy From"
+msgstr "Copia de"
+
+#: src/backup.c:1051
+msgid "Note"
+msgstr "Nota"
+
+#: src/backup.c:1088
+msgid "Delete the backup copies of the checked documents?"
+msgstr "¿Borrar las copias de seguridad de los documentos tildados?"
+
+#: src/backup.c:1091
+msgid "Those changes are lost for good."
+msgstr "Esos cambios se pierden para siempre."
+
+#: src/backup.c:1122
 #, c-format
-msgid "«%s» is very big"
-msgstr "«%s» es muy grande"
-
-#: src/window.c:647
-msgid "_Open Anyway"
-msgstr "_Abrir igual"
-
-#: src/window.c:714
-#, c-format
-msgid "Opening «%s» (%s)…"
-msgstr "Abriendo «%s» (%s)…"
-
-#: src/window.c:775
-#, c-format
-msgid "«%s» is a folder"
-msgstr "«%s» es una carpeta"
-
-#: src/window.c:776
-msgid "OwlEdit opens files. To browse folders, use a file manager."
-msgstr ""
-"OwlEdit abre archivos. Para recorrer carpetas, usá un administrador de "
-"archivos."
-
-#: src/window.c:804
-#, c-format
-msgid "Could not open «%s»"
-msgstr "No se pudo abrir «%s»"
-
-#: src/window.c:853
-#, c-format
-msgid "The text does not fit in %s"
-msgstr "El texto no entra en %s"
-
-#: src/window.c:855
-msgid ""
-"It has characters that this encoding does not have. Save it as UTF-8 instead?"
-msgstr "Tiene caracteres que esa codificación no tiene. ¿Guardarlo en UTF-8?"
-
-#: src/window.c:856
-msgid "Save as _UTF-8"
-msgstr "Guardar en _UTF-8"
-
-#: src/window.c:866
-#, c-format
-msgid "Could not save «%s»"
-msgstr "No se pudo guardar «%s»"
-
-#: src/window.c:990 src/window.c:1027
-msgid "Discard the changes and reload?"
-msgstr "¿Descartar los cambios y recargar?"
-
-#: src/window.c:991 src/window.c:1028
-msgid ""
-"The file is read again from the disk. You can still get the changes back "
-"with Undo."
-msgstr ""
-"Se vuelve a leer el archivo del disco. Los cambios se pueden recuperar con "
-"Deshacer."
-
-#: src/window.c:992 src/window.c:1029 src/window.c:1248
-msgid "_Reload"
-msgstr "_Recargar"
-
-#: src/window.c:1003
-msgid "Could not reload the file"
-msgstr "No se pudo recargar el archivo"
-
-#: src/window.c:1040
-#, c-format
-msgid "Could not read the file as %s"
-msgstr "No se pudo leer el archivo como %s"
-
-#: src/window.c:1236
-msgid "_File"
-msgstr "_Archivo"
-
-#: src/window.c:1237
-msgid "_Edit"
-msgstr "_Editar"
-
-#: src/window.c:1238
-msgid "_View"
-msgstr "_Ver"
-
-#: src/window.c:1239
-msgid "_Documents"
-msgstr "_Documentos"
-
-#: src/window.c:1240
-msgid "_Search"
-msgstr "_Buscar"
-
-#: src/window.c:1241
-msgid "_Help"
-msgstr "Ay_uda"
-
-#: src/window.c:1243
-msgid "_New"
-msgstr "_Nuevo"
-
-#: src/window.c:1243
-msgid "New document"
-msgstr "Documento nuevo"
-
-#: src/window.c:1244
-msgid "_Open…"
-msgstr "_Abrir…"
-
-#: src/window.c:1245
-msgid "_Save"
-msgstr "_Guardar"
-
-#: src/window.c:1245
-msgid "Save the document"
-msgstr "Guardar el documento"
-
-#: src/window.c:1246
-msgid "Save _As…"
-msgstr "Guardar _como…"
-
-#: src/window.c:1247
-msgid "Save A_ll"
-msgstr "Guardar _todo"
-
-#: src/window.c:1247
-msgid "Save every modified document"
-msgstr "Guardar todos los documentos con cambios"
-
-#: src/window.c:1248
-msgid "Read the file again from the disk"
-msgstr "Volver a leer el archivo del disco"
-
-#: src/window.c:1249
-msgid "_Close"
-msgstr "_Cerrar"
-
-#: src/window.c:1249
-msgid "Close the document"
-msgstr "Cerrar el documento"
-
-#: src/window.c:1250
-msgid "Close All Docu_ments"
-msgstr "Cerrar todos los docu_mentos"
-
-#: src/window.c:1251
-msgid "_Quit"
-msgstr "_Salir"
-
-#: src/window.c:1253
-msgid "_Undo"
-msgstr "_Deshacer"
-
-#: src/window.c:1253
-msgid "Undo"
-msgstr "Deshacer"
-
-#: src/window.c:1254
-msgid "_Redo"
-msgstr "_Rehacer"
-
-#: src/window.c:1255
-msgid "Cu_t"
-msgstr "Cor_tar"
-
-#: src/window.c:1256
-msgid "_Copy"
-msgstr "_Copiar"
-
-#: src/window.c:1257
-msgid "_Paste"
-msgstr "_Pegar"
-
-#: src/window.c:1258
-msgid "Select _All"
-msgstr "Seleccionar t_odo"
-
-#: src/window.c:1259
-msgid "_Lines"
-msgstr "_Líneas"
-
-#: src/window.c:1260
-msgid "_Comment or Uncomment"
-msgstr "Co_mentar o descomentar"
-
-#: src/window.c:1260
-msgid "Comment out the selected lines, or undo it"
-msgstr "Comentar las líneas elegidas, o quitarles el comentario"
-
-#: src/window.c:1261
-msgid "_Duplicate"
-msgstr "_Duplicar"
-
-#: src/window.c:1261
-msgid "Duplicate the line or the selection"
-msgstr "Duplicar la línea o la selección"
-
-#: src/window.c:1262
-msgid "De_lete Line"
-msgstr "_Borrar la línea"
-
-#: src/window.c:1263
-msgid "Move _Up"
-msgstr "_Subir"
-
-#: src/window.c:1263
-msgid "Move the lines up"
-msgstr "Subir las líneas"
-
-#: src/window.c:1264
-msgid "Move Do_wn"
-msgstr "Ba_jar"
-
-#: src/window.c:1264
-msgid "Move the lines down"
-msgstr "Bajar las líneas"
-
-#: src/window.c:1265
-msgid "_Join Lines"
-msgstr "_Unir líneas"
-
-#: src/window.c:1266
-msgid "_Increase Indentation"
-msgstr "_Aumentar la sangría"
-
-#: src/window.c:1267
-msgid "Decrease I_ndentation"
-msgstr "Reducir la _sangría"
-
-#: src/window.c:1268
-msgid "_UPPERCASE"
-msgstr "MA_YÚSCULAS"
-
-#: src/window.c:1268
-msgid "The selection or the word, in uppercase"
-msgstr "La selección o la palabra, en mayúsculas"
-
-#: src/window.c:1269
-msgid "l_owercase"
-msgstr "minúsc_ulas"
-
-#: src/window.c:1269
-msgid "The selection or the word, in lowercase"
-msgstr "La selección o la palabra, en minúsculas"
-
-#: src/window.c:1270
-msgid "Add a Cursor Abo_ve"
-msgstr "Agregar un cursor arri_ba"
-
-#: src/window.c:1270
-msgid "Add a cursor on the line above, in the same column"
-msgstr "Agregar un cursor en la línea de arriba, en la misma columna"
-
-#: src/window.c:1271
-msgid "Add a Cursor Bel_ow"
-msgstr "Agregar un cursor aba_jo"
-
-#: src/window.c:1271
-msgid "Add a cursor on the line below, in the same column"
-msgstr "Agregar un cursor en la línea de abajo, en la misma columna"
-
-#: src/window.c:1272
-msgid "_Font…"
-msgstr "Fuen_te…"
-
-#: src/window.c:1272
-msgid "Choose the font of the text"
-msgstr "Elegir la fuente y el tamaño del texto"
-
-#: src/window.c:1273
-msgid "File _Type"
-msgstr "_Tipo de archivo"
-
-#: src/window.c:1274
-msgid "_Encoding"
-msgstr "_Codificación"
-
-#: src/window.c:1275
-msgid "Line E_ndings"
-msgstr "_Fin de línea"
-
-#: src/window.c:1276
-msgid "_Indentation"
-msgstr "Sa_ngría"
-
-#: src/window.c:1277
-msgid "_Read Again with This Encoding"
-msgstr "_Volver a leer con esta codificación"
-
-#: src/window.c:1278
-msgid "Read the file from the disk again, as the encoding chosen above"
-msgstr "Volver a leer el archivo del disco, con la codificación elegida arriba"
-
-#: src/window.c:1279
-msgid "Choose the File _Type…"
-msgstr "_Elegir el tipo de archivo…"
-
-#: src/window.c:1279
-msgid "Change the highlighting of this document"
-msgstr "Cambiar los colores de este documento"
-
-#: src/window.c:1281
-msgid "Zoom _In"
-msgstr "_Agrandar"
-
-#: src/window.c:1282
-msgid "Zoom _Out"
-msgstr "A_chicar"
-
-#: src/window.c:1283
-msgid "_Normal Size"
-msgstr "Tamaño _normal"
-
-#: src/window.c:1285
-msgid "_Find…"
-msgstr "B_uscar…"
-
-#: src/window.c:1285
-msgid "Find text in the document"
-msgstr "Buscar texto en el documento"
-
-#: src/window.c:1286
-msgid "Find _Next"
-msgstr "Buscar si_guiente"
-
-#: src/window.c:1287
-msgid "Find _Previous"
-msgstr "Buscar a_nterior"
-
-#: src/window.c:1288
-msgid "Find the _Word under the Cursor"
-msgstr "Buscar la _palabra del cursor"
-
-#: src/window.c:1288
-msgid "Find the next place where the word (or the selection) appears"
-msgstr "Buscar el próximo lugar donde aparece la palabra (o lo elegido)"
-
-#: src/window.c:1289
-msgid "_Highlight All"
-msgstr "Resaltar _todo"
-
-#: src/window.c:1289
-msgid ""
-"Highlight every place where the word (or the selection) appears, without "
-"moving; Esc turns it off"
-msgstr ""
-"Resaltar todos los lugares donde aparece la palabra (o lo elegido), sin "
-"moverse; Esc lo apaga"
-
-#: src/window.c:1290
-msgid "Find in _All Documents…"
-msgstr "Buscar en todos los _documentos…"
-
-#: src/window.c:1291
-msgid "_Replace…"
-msgstr "R_eemplazar…"
-
-#: src/window.c:1291
-msgid "Find and replace"
-msgstr "Buscar y reemplazar"
-
-#: src/window.c:1292
-msgid "Replace A_ll"
-msgstr "Reemplazar t_odo"
-
-#: src/window.c:1292
-msgid "Replace every match (in the selection if that option is on)"
-msgstr ""
-"Reemplazar todas las coincidencias (en la selección, si esa opción está "
-"marcada)"
-
-#: src/window.c:1293
-msgid "_Go to Line…"
-msgstr "_Ir a la línea…"
-
-#: src/window.c:1293
-msgid "Jump to a line number"
-msgstr "Saltar a un número de línea"
-
-#: src/window.c:1295
-msgid "Set or Remove a _Marker"
-msgstr "Poner o sacar un _marcador"
-
-#: src/window.c:1295
-msgid "Mark this line to come back to it later"
-msgstr "Marcar esta línea para volver después"
-
-#: src/window.c:1296
-msgid "Ne_xt Marker"
-msgstr "Marcador _siguiente"
-
-#: src/window.c:1297
-msgid "Pre_vious Marker"
-msgstr "Marcador _anterior"
-
-#: src/window.c:1298
-msgid "_Remove All Markers"
-msgstr "_Borrar todos los marcadores"
-
-#: src/window.c:1300
-msgid "_Next Document"
-msgstr "Documento _siguiente"
-
-#: src/window.c:1301
-msgid "_Previous Document"
-msgstr "Documento _anterior"
-
-#: src/window.c:1302
-msgid "Go to the Document _List"
-msgstr "Ir a la _lista de documentos"
-
-#: src/window.c:1304
-msgid "_Keyboard Shortcuts"
-msgstr "_Atajos de teclado"
-
-#: src/window.c:1305
-msgid "_About"
-msgstr "Acerca _de"
-
-#: src/window.c:1309
-msgid "Tabs in the _Side Panel"
-msgstr "Pestañas en el panel _lateral"
-
-#: src/window.c:1309
-msgid "Show the documents as a list on the left"
-msgstr "Mostrar los documentos en una lista a la izquierda"
-
-#: src/window.c:1310
-msgid "_Fullscreen"
-msgstr "_Pantalla completa"
-
-#: src/window.c:1311
-msgid "Line _Numbers"
-msgstr "Nú_meros de línea"
-
-#: src/window.c:1312
-msgid "_Wrap Long Lines"
-msgstr "Aj_ustar las líneas largas"
-
-#: src/window.c:1312
-msgid "Break long lines to fit the window"
-msgstr "Partir las líneas largas para que entren en la ventana"
-
-#: src/window.c:1313
-msgid "Show Line _Endings"
-msgstr "Mostrar _fin de línea"
-
-#: src/window.c:1314
-msgid "Show _Spaces and Tabs"
-msgstr "Mostrar _espacios y tabulaciones"
-
-#: src/window.c:1315
-msgid "_Marks beside the Scroll Bar"
-msgstr "Marcas junto a la _barra de desplazamiento"
-
-#: src/window.c:1315
-msgid ""
-"Show where the search matches and the markers are, beside the scroll bar"
-msgstr ""
-"Mostrar dónde están las coincidencias y los marcadores, junto a la barra de "
-"desplazamiento"
-
-#: src/window.c:1316
-msgid "Indentation _Guides"
-msgstr "_Guías de sangría"
-
-#: src/window.c:1316
-msgid "Vertical lines at each indentation level"
-msgstr "Líneas verticales en cada nivel de sangría"
-
-#: src/window.c:1424
-msgid "UTF-8 with BOM"
-msgstr "UTF-8 con BOM"
-
-#: src/window.c:1425
-msgid "Windows-1252 (Western, Windows)"
-msgstr "Windows-1252 (occidental, Windows)"
-
-#: src/window.c:1426
-msgid "ISO-8859-1 (Latin-1)"
-msgstr "ISO-8859-1 (Latin-1)"
-
-#: src/window.c:1427
-msgid "ISO-8859-15 (Latin-9, with €)"
-msgstr "ISO-8859-15 (Latin-9, con €)"
-
-#: src/window.c:1453
-msgid "Large files are shown without colors, to save memory"
-msgstr "Los archivos grandes se muestran sin colores, para ahorrar memoria"
-
-#: src/window.c:1544
-msgid "LF (Linux, macOS)"
-msgstr "LF (Linux, macOS)"
-
-#: src/window.c:1545
-msgid "CRLF (Windows)"
-msgstr "CRLF (Windows)"
-
-#: src/window.c:1546
-msgid "CR (old Macs)"
-msgstr "CR (Mac antiguas)"
-
-#: src/window.c:1553
-msgid "_Tabs"
-msgstr "_Tabulaciones"
-
-#: src/window.c:1554
-msgid "_Spaces"
-msgstr "_Espacios"
-
-#: src/window.c:1562
-#, c-format
-msgid "Width _%d"
-msgstr "Ancho _%d"
-
-#: src/window.c:1724
-msgid "Save All"
-msgstr "Guardar todo"
+msgid "Could not recover «%s»"
+msgstr "No se pudo recuperar «%s»"

@@ -19,6 +19,7 @@
 static void update_actions(OwlWindow *w);
 static void side_refresh(OwlWindow *w);
 static void toggle_mark(OwlDoc *d, sptr_t line);
+static void disk_bar_update(OwlDoc *d);
 
 /* ---------------------------------------------------------------------
  * documentos
@@ -87,7 +88,7 @@ tab_markup(OwlDoc *d)
     char *esc = g_markup_escape_text(doc_title(d), -1);
     char *m;
     if (d->modified)
-        m = g_strdup_printf("<span foreground='" MODIFIED_COLOR "'>*%s</span>", esc);
+        m = g_strdup_printf("<span foreground='" MODIFIED_COLOR "' weight='bold'>*%s</span>", esc);
     else
         m = g_strdup(esc);
     g_free(esc);
@@ -123,6 +124,25 @@ owl_window_doc_changed(OwlWindow *w, OwlDoc *d)
         update_actions(w);
         owl_window_update_status(w);
         owl_window_sync_menus(w);
+    }
+}
+
+/* «Modificado» en rojo en la barra de estado, para el documento actual */
+static void
+update_mod_label(OwlWindow *w)
+{
+    OwlDoc *d = owl_window_current(w);
+    if (!w->mod_label)
+        return;
+    if (d && d->modified) {
+        char *m = g_markup_printf_escaped("<span foreground='" MODIFIED_COLOR "' weight='bold'>%s</span>",
+                                          _("Modified"));
+        gtk_label_set_markup(GTK_LABEL(w->mod_label), m);
+        g_free(m);
+        gtk_widget_set_tooltip_text(w->mod_label, _("The document has changes that are not saved yet"));
+    } else {
+        gtk_label_set_text(GTK_LABEL(w->mod_label), "");
+        gtk_widget_set_tooltip_text(w->mod_label, NULL);
     }
 }
 
@@ -172,6 +192,7 @@ owl_window_update_status(OwlWindow *w)
     if (d->large)
         g_string_append_printf(s, "     %s", _("large file: no colors"));
 
+    update_mod_label(w);
     ctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "pos");
     gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), ctx);
     if (w->flash_msg) {
@@ -387,9 +408,14 @@ make_tab(OwlDoc *d)
     return ev;
 }
 
+static gboolean check_disk_idle(gpointer data);
+
 static void
 on_page_switched(GtkNotebook *nb, gpointer page, guint num, OwlWindow *w)
 {
+    /* al cambiar de documento, también se mira si cambió en el disco */
+    if (!w->disk_check_id)
+        w->disk_check_id = g_idle_add(check_disk_idle, w);
     owl_window_sync_menus(w);
     if (w->search)
         search_refresh_later(w);
@@ -435,6 +461,9 @@ on_sci_notify(GtkWidget *sci, gint unused, SCNotification *n, OwlDoc *d)
         d->sci_modified = n->nmhdr.code == SCN_SAVEPOINTLEFT;
         d->modified = d->sci_modified || d->meta_changed;
         owl_window_doc_changed(w, d);
+        break;
+    case SCN_MODIFIED:
+        backup_doc_modified(d, n);
         break;
     case SCN_CHARADDED:
         edit_auto_indent(d, n->ch);
@@ -571,13 +600,17 @@ owl_window_add_doc(OwlWindow *w, OwlDoc *d, gboolean focus)
     g_signal_connect(d->sci, "button-press-event", G_CALLBACK(on_sci_button), d);
     g_signal_connect(d->sci, "popup-menu", G_CALLBACK(on_sci_popup_key), d);
     g_signal_connect(d->sci, "key-press-event", G_CALLBACK(on_sci_key), d);
-    /* la página: el texto y, a la derecha, la franja con las marcas */
-    d->page = gtk_hbox_new(FALSE, 0);
+    /* la página: arriba, si hace falta, el aviso de que el archivo cambió
+     * en el disco; abajo el texto y, a la derecha, la franja con las marcas */
+    d->page = gtk_vbox_new(FALSE, 0);
+    d->body = gtk_hbox_new(FALSE, 0);
     d->overview = overview_new(d);
-    gtk_box_pack_start(GTK_BOX(d->page), d->sci, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(d->page), d->overview, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(d->body), d->sci, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(d->body), d->overview, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(d->page), d->body, TRUE, TRUE, 0);
     g_object_set_data(G_OBJECT(d->page), "owl-doc", d);
     gtk_widget_show(d->sci);
+    gtk_widget_show(d->body);
     gtk_widget_set_visible(d->overview, prefs.overview);
     gtk_widget_show(d->page);
 
@@ -872,6 +905,7 @@ save_doc(OwlWindow *w, OwlDoc *d, gboolean save_as)
         g_free(w->last_dir);
         w->last_dir = g_path_get_dirname(path);
         owl_window_doc_changed(w, d);
+        disk_bar_update(d);
     }
     g_free(path);
     return ok;
@@ -939,6 +973,7 @@ owl_window_quit(OwlWindow *w)
         return;
     }
     prefs_save();
+    backup_end();
     gtk_main_quit();
 }
 
@@ -960,6 +995,8 @@ a_open(GtkAction *a, OwlWindow *w)
 }
 
 static void a_save(GtkAction *a, OwlWindow *w)    { CUR_OR_RETURN(d); save_doc(w, d, FALSE); }
+gboolean owl_window_save(OwlWindow *w, OwlDoc *d) { return save_doc(w, d, FALSE); }
+static void a_recover(GtkAction *a, OwlWindow *w) { backup_recover(w, TRUE); }
 static void a_save_as(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); save_doc(w, d, TRUE); }
 
 static void
@@ -978,11 +1015,12 @@ a_save_all(GtkAction *a, OwlWindow *w)
     g_list_free(docs);
 }
 
-static void
-a_reload(GtkAction *a, OwlWindow *w)
+static void a_reload(GtkAction *a, OwlWindow *w) { CUR_OR_RETURN(d); owl_window_reload(w, d); }
+
+void
+owl_window_reload(OwlWindow *w, OwlDoc *d)
 {
     GError *err = NULL;
-    CUR_OR_RETURN(d);
 
     if (!d->path || !g_file_test(d->path, G_FILE_TEST_EXISTS))
         return;
@@ -1007,6 +1045,7 @@ a_reload(GtkAction *a, OwlWindow *w)
         g_free(enc);
     }
     owl_window_doc_changed(w, d);
+    disk_bar_update(d);
 }
 
 /* vuelve a leer el archivo con la codificación elegida en el menú
@@ -1246,6 +1285,8 @@ static const GtkActionEntry entries[] = {
     { "SaveAs",   GTK_STOCK_SAVE_AS, N_("Save _As…"),    "<control><shift>S", NULL, G_CALLBACK(a_save_as) },
     { "SaveAll",  "document-save-all", N_("Save A_ll"),  "<control><alt>S", N_("Save every modified document"), G_CALLBACK(a_save_all) },
     { "Reload",   GTK_STOCK_REVERT_TO_SAVED, N_("_Reload"), "<control>R", N_("Read the file again from the disk"), G_CALLBACK(a_reload) },
+    { "Recover",  "document-revert", N_("Reco_ver Documents…"), "<control><alt>R",
+      N_("Get back the changes of documents that were not saved when OwlEdit closed unexpectedly"), G_CALLBACK(a_recover) },
     { "Close",    GTK_STOCK_CLOSE,   N_("_Close"),       "<control>W", N_("Close the document"), G_CALLBACK(a_close) },
     { "CloseAll", NULL,              N_("Close All Docu_ments"), "<control><shift>W", NULL, G_CALLBACK(a_close_all) },
     { "Quit",     GTK_STOCK_QUIT,    N_("_Quit"),        "<control>Q", NULL, G_CALLBACK(a_quit) },
@@ -1319,7 +1360,7 @@ static const GtkToggleActionEntry toggles[] = {
 
 /* orden de la lista de F1 (los encabezados de menú no van) */
 const char *owl_action_order[] = {
-    "New", "Open", "Save", "SaveAs", "SaveAll", "Reload", "Close", "CloseAll", "Quit",
+    "New", "Open", "Save", "SaveAs", "SaveAll", "Reload", "Recover", "Close", "CloseAll", "Quit",
     "Undo", "Redo", "Cut", "Copy", "Paste", "SelectAll",
     "Comment", "Duplicate", "DeleteLine", "MoveUp", "MoveDown", "Join", "Indent", "Unindent",
     "Upper", "Lower", "CaretUp", "CaretDown",
@@ -1338,7 +1379,7 @@ static const char *ui_xml =
 "  <menu action='FileMenu'>"
 "   <menuitem action='New'/><menuitem action='Open'/>"
 "   <separator/><menuitem action='Save'/><menuitem action='SaveAs'/><menuitem action='SaveAll'/>"
-"   <separator/><menuitem action='Reload'/>"
+"   <separator/><menuitem action='Reload'/><menuitem action='Recover'/>"
 "   <separator/><menuitem action='Close'/><menuitem action='CloseAll'/><menuitem action='Quit'/>"
 "  </menu>"
 "  <menu action='EditMenu'>"
@@ -1473,6 +1514,7 @@ on_enc_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
     d->meta_changed = TRUE;
     d->modified = TRUE;
     owl_window_doc_changed(w, d);
+    backup_schedule(d);
 }
 
 static void
@@ -1679,6 +1721,139 @@ on_window_state(GtkWidget *win, GdkEventWindowState *ev, OwlWindow *w)
  * armado de la ventana
  * ------------------------------------------------------------------ */
 
+/* ---------------------------------------------------------------------
+ * el archivo cambió (o se borró) en el disco mientras estaba abierto
+ * ------------------------------------------------------------------ */
+
+enum { DISK_RELOAD = 1, DISK_SAVE, DISK_IGNORE };
+
+static void
+disk_bar_hide(OwlDoc *d)
+{
+    if (d->infobar) {
+        gtk_widget_destroy(d->infobar);
+        d->infobar = NULL;
+    }
+    d->info_kind = OWL_DISK_SAME;
+}
+
+static void
+on_disk_bar(GtkInfoBar *bar, int resp, OwlDoc *d)
+{
+    OwlWindow *w = d->win;
+
+    switch_to(w, d);
+    if (resp == DISK_RELOAD) {
+        owl_window_reload(w, d);     /* si había cambios, pregunta */
+    } else if (resp == DISK_SAVE) {
+        if (owl_window_save(w, d))
+            disk_bar_hide(d);
+    } else {
+        /* que no vuelva a preguntar por este mismo cambio */
+        if (d->info_kind == OWL_DISK_GONE)
+            d->disk_known = FALSE;
+        else
+            doc_remember_disk(d);
+        disk_bar_hide(d);
+    }
+    if (d->sci && owl_window_current(w) == d)
+        gtk_widget_grab_focus(d->sci);
+}
+
+static void
+disk_bar_show(OwlDoc *d, int kind)
+{
+    GtkWidget *bar, *label, *area;
+    char      *m, *name;
+
+    if (d->infobar && d->info_kind == kind)
+        return;
+    disk_bar_hide(d);
+    name = g_markup_escape_text(d->name ? d->name : "", -1);
+    if (kind == OWL_DISK_GONE)
+        m = g_strdup_printf(_("<b>«%s» is no longer on the disk.</b> It was deleted or moved by another program. Save it again so as not to lose it."), name);
+    else if (d->modified)
+        m = g_strdup_printf(_("<b>«%s» changed on the disk</b>, and it also has changes here that are not saved. Reloading discards them (Undo gets them back)."), name);
+    else
+        m = g_strdup_printf(_("<b>«%s» changed on the disk.</b> Another program modified it."), name);
+    g_free(name);
+
+    bar = gtk_info_bar_new();
+    gtk_info_bar_set_message_type(GTK_INFO_BAR(bar), GTK_MESSAGE_WARNING);
+    if (kind == OWL_DISK_GONE)
+        gtk_info_bar_add_button(GTK_INFO_BAR(bar), _("Save _Again"), DISK_SAVE);
+    else
+        gtk_info_bar_add_button(GTK_INFO_BAR(bar), _("_Reload"), DISK_RELOAD);
+    gtk_info_bar_add_button(GTK_INFO_BAR(bar), _("_Ignore"), DISK_IGNORE);
+    /* los botones uno al lado del otro: el aviso ocupa una sola línea */
+    gtk_orientable_set_orientation(GTK_ORIENTABLE(gtk_info_bar_get_action_area(GTK_INFO_BAR(bar))),
+                                   GTK_ORIENTATION_HORIZONTAL);
+    label = gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(label), m);
+    gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
+    gtk_misc_set_alignment(GTK_MISC(label), 0.0, 0.5);
+    g_free(m);
+    area = gtk_info_bar_get_content_area(GTK_INFO_BAR(bar));
+    gtk_box_pack_start(GTK_BOX(area),
+                       gtk_image_new_from_stock(kind == OWL_DISK_GONE ? GTK_STOCK_DELETE : GTK_STOCK_REFRESH,
+                                                GTK_ICON_SIZE_BUTTON), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(area), label, TRUE, TRUE, 0);
+    g_signal_connect(bar, "response", G_CALLBACK(on_disk_bar), d);
+    gtk_box_pack_start(GTK_BOX(d->page), bar, FALSE, FALSE, 0);
+    gtk_widget_show_all(bar);
+    d->infobar = bar;
+    d->info_kind = kind;
+
+    if (kind == OWL_DISK_GONE && !d->meta_changed) {
+        /* lo que hay en el editor ya no está en ningún lado: queda con cambios */
+        d->meta_changed = TRUE;
+        d->modified = TRUE;
+        owl_window_doc_changed(d->win, d);
+    }
+}
+
+/* después de recargar o guardar: si ya coincide con el disco, el aviso se va */
+static void
+disk_bar_update(OwlDoc *d)
+{
+    if (d->infobar && doc_disk_state(d) == OWL_DISK_SAME && d->disk_known)
+        disk_bar_hide(d);
+}
+
+void
+owl_window_check_disk(OwlWindow *w)
+{
+    GList *docs = owl_window_docs(w), *l;
+    for (l = docs; l; l = l->next) {
+        OwlDoc *d = l->data;
+        int     st = doc_disk_state(d);
+        if (st != OWL_DISK_SAME)
+            disk_bar_show(d, st);
+        else
+            disk_bar_update(d);
+    }
+    g_list_free(docs);
+}
+
+static gboolean
+check_disk_idle(gpointer data)
+{
+    OwlWindow *w = data;
+    w->disk_check_id = 0;
+    owl_window_check_disk(w);
+    return FALSE;
+}
+
+/* al volver a la ventana (por ejemplo, desde otro programa que cambió el
+ * archivo) se mira si algo cambió */
+static gboolean
+on_focus_in(GtkWidget *win, GdkEventFocus *ev, OwlWindow *w)
+{
+    if (!w->disk_check_id)
+        w->disk_check_id = g_idle_add(check_disk_idle, w);
+    return FALSE;
+}
+
 OwlWindow *
 owl_window_new(void)
 {
@@ -1776,12 +1951,16 @@ owl_window_new(void)
     gtk_box_pack_start(GTK_BOX(vbox), search_bar_new(w), FALSE, FALSE, 0);
 
     w->statusbar = gtk_statusbar_new();
+    w->mod_label = gtk_label_new(NULL);
+    gtk_label_set_width_chars(GTK_LABEL(w->mod_label), 11);
+    gtk_box_pack_end(GTK_BOX(w->statusbar), w->mod_label, FALSE, FALSE, 4);
     gtk_box_pack_start(GTK_BOX(vbox), w->statusbar, FALSE, FALSE, 0);
     gtk_container_add(GTK_CONTAINER(w->win), vbox);
 
     g_signal_connect(w->win, "key-press-event", G_CALLBACK(on_key_press), w);
     g_signal_connect(w->win, "delete-event", G_CALLBACK(on_delete), w);
     g_signal_connect(w->win, "window-state-event", G_CALLBACK(on_window_state), w);
+    g_signal_connect(w->win, "focus-in-event", G_CALLBACK(on_focus_in), w);
 
     gtk_widget_show_all(vbox);
     w->side_tabs = prefs.side_tabs;

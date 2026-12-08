@@ -28,7 +28,7 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.3.1"
+#define OWL_VERSION "0.4.0"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
@@ -72,6 +72,24 @@ struct _OwlDoc {
     gboolean    sci_modified;     /* según el punto de guardado de Scintilla */
     gboolean    meta_changed;     /* cambió la codificación (hay que guardar) */
     gboolean    large;            /* archivo grande: sin colores, leído por partes */
+    GtkWidget  *body;             /* el texto y la franja (d->page también tiene el aviso) */
+
+    /* cómo estaba el archivo en el disco al abrirlo o guardarlo (disk.c) */
+    gboolean    disk_known;
+    guint64     disk_ino, disk_size;
+    gint64      disk_mtime;       /* en nanosegundos */
+    GtkWidget  *infobar;          /* «cambió en el disco»; NULL si no se ve */
+    int         info_kind;        /* OWL_DISK_* que muestra el aviso */
+
+    /* copia de seguridad (backup.c) */
+    int         backup_n;         /* número de la copia en la sesión (0: ninguna todavía) */
+    guint       backup_timer;
+    gint64      backup_first;     /* cuándo empezaron los cambios todavía sin copiar */
+    gboolean    backup_on_disk;   /* hay archivos de copia escritos */
+    GString    *journal;          /* archivos grandes: cambios que faltan escribir al diario */
+    gboolean    journal_open;     /* el diario ya tiene su encabezado en el disco */
+    guint64     jbase_ino, jbase_size;   /* el archivo sobre el que se aplica el diario */
+    gint64      jbase_mtime;
 };
 
 /* ---- la ventana --------------------------------------------------- */
@@ -94,6 +112,8 @@ struct _OwlWindow {
     char           *flash_msg;
     int             next_untitled;
     char           *last_dir;     /* última carpeta de abrir/guardar */
+    GtkWidget      *mod_label;    /* «Modificado», en la barra de estado */
+    guint           disk_check_id;
 };
 
 /* número de marcador de Scintilla para los marcadores de línea (Ctrl+M) */
@@ -115,6 +135,7 @@ typedef struct {
     gboolean show_ws;        /* Ver: espacios y tabulaciones visibles */
     gboolean indent_guides;  /* Ver: guías de sangría */
     gboolean overview;       /* Ver: marcas junto a la barra de desplazamiento */
+    int      backup_delay;   /* segundos sin escribir antes de la copia de seguridad; 0: no */
 } OwlPrefs;
 
 extern OwlPrefs prefs;
@@ -134,6 +155,9 @@ void       owl_window_sync_menus(OwlWindow *w);
 void       owl_window_popup(OwlWindow *w, const char *path, GdkEventButton *ev);
 void       owl_window_flash(OwlWindow *w, const char *msg);   /* aviso unos segundos en la barra de estado */   /* tipo, codificación… del documento actual */
 gboolean   owl_window_close_doc(OwlWindow *w, OwlDoc *d);    /* FALSE si se canceló */
+void       owl_window_check_disk(OwlWindow *w);              /* ¿cambió algún archivo afuera? */
+void       owl_window_reload(OwlWindow *w, OwlDoc *d);
+gboolean   owl_window_save(OwlWindow *w, OwlDoc *d);
 void       owl_window_quit(OwlWindow *w);
 
 /* ---- document.c --------------------------------------------------- */
@@ -167,6 +191,21 @@ void     doc_apply_font(OwlDoc *d);
 void     doc_apply_view(OwlDoc *d);      /* opciones de Ver de prefs */
 sptr_t   doc_send(OwlDoc *d, unsigned int msg, uptr_t wp, sptr_t lp);
 #define SSM(d, m, w, l) doc_send((d), (m), (uptr_t)(w), (sptr_t)(l))
+
+/* cómo está el archivo en el disco comparado con lo que se abrió */
+enum { OWL_DISK_SAME, OWL_DISK_CHANGED, OWL_DISK_GONE };
+void     doc_remember_disk(OwlDoc *d);
+int      doc_disk_state(OwlDoc *d);
+
+/* ---- backup.c (copias de seguridad en ~/.cache/owledit) ----------- */
+void     backup_init(void);                 /* al arrancar: la carpeta de esta sesión */
+void     backup_end(void);                  /* al salir bien: se borra todo */
+void     backup_doc_modified(OwlDoc *d, const SCNotification *n);   /* SCN_MODIFIED */
+void     backup_schedule(OwlDoc *d);        /* hay cambios: copia dentro de unos segundos */
+void     backup_doc_reset(OwlDoc *d);       /* se abrió o guardó: la copia ya no sirve */
+void     backup_doc_forget(OwlDoc *d);      /* se cerró el documento */
+void     backup_flush_all(OwlWindow *w);    /* ya mismo (al recibir SIGTERM) */
+void     backup_recover(OwlWindow *w, gboolean asked);   /* diálogo para recuperar */
 
 /* ---- filetypes.c --------------------------------------------------- */
 int                ft_count(void);
