@@ -52,9 +52,17 @@ doc_apply_font(OwlDoc *d)
     SSM(d, SCI_STYLESETFORE, STYLE_LINENUMBER, RGB(0x6a, 0x6a, 0x6a));
     SSM(d, SCI_STYLESETBACK, STYLE_LINENUMBER, RGB(0xed, 0xec, 0xeb));
     SSM(d, SCI_STYLESETFORE, STYLE_CONTROLCHAR, RGB(0xff, 0xff, 0xff));
+    /* paréntesis: el compañero en azul y negrita; sin compañero, en rojo */
+    SSM(d, SCI_STYLESETFORE, STYLE_BRACELIGHT, RGB(0x00, 0x30, 0xc0));
+    SSM(d, SCI_STYLESETBACK, STYLE_BRACELIGHT, RGB(0xd8, 0xe6, 0xf8));
+    SSM(d, SCI_STYLESETBOLD, STYLE_BRACELIGHT, 1);
+    SSM(d, SCI_STYLESETFORE, STYLE_BRACEBAD, RGB(0xff, 0xff, 0xff));
+    SSM(d, SCI_STYLESETBACK, STYLE_BRACEBAD, RGB(0xd0, 0x30, 0x30));
+    SSM(d, SCI_STYLESETFORE, STYLE_INDENTGUIDE, RGB(0xc8, 0xc8, 0xc8));
     g_free(name);
     pango_font_description_free(fd);
     d->margin_digits = 0;    /* que se vuelva a medir */
+    ft_apply_styles(d);
 }
 
 /* Ver: ajuste de línea, fin de línea y espacios visibles (los números
@@ -65,6 +73,7 @@ doc_apply_view(OwlDoc *d)
     SSM(d, SCI_SETWRAPMODE, prefs.wrap ? SC_WRAP_WORD : SC_WRAP_NONE, 0);
     SSM(d, SCI_SETVIEWEOL, prefs.show_eol, 0);
     SSM(d, SCI_SETVIEWWS, prefs.show_ws ? SCWS_VISIBLEALWAYS : SCWS_INVISIBLE, 0);
+    SSM(d, SCI_SETINDENTATIONGUIDES, prefs.indent_guides ? SC_IV_LOOKBOTH : SC_IV_NONE, 0);
     d->margin_digits = 0;
 }
 
@@ -119,6 +128,8 @@ doc_new(OwlWindow *w)
 
     /* Alt+Retroceso deshace en Scintilla: sorprende, como en Geany se quita */
     SSM(d, SCI_CLEARCMDKEY, SCK_BACK | (SCMOD_ALT << 16), 0);
+    ft_apply(d, ft_by_id("text"));
+    SSM(d, SCI_SETUSETABS, 1, 0);
     /* Ctrl+L es «Ir a la línea», como en Geany (en Scintilla cortaba la línea) */
     SSM(d, SCI_CLEARCMDKEY, 'L' | (SCMOD_CTRL << 16), 0);
     return d;
@@ -137,12 +148,13 @@ doc_free(OwlDoc *d)
 void
 doc_set_path(OwlDoc *d, const char *path)
 {
+    char *p = g_strdup(path);     /* antes de liberar: path puede ser d->path */
     g_free(d->path);
     g_free(d->name);
     g_free(d->dir);
-    d->path = g_strdup(path);
-    d->name = util_display_name(path);
-    d->dir  = util_display_dir(path);
+    d->path = p;
+    d->name = util_display_name(p);
+    d->dir  = util_display_dir(p);
     d->untitled = 0;
 }
 
@@ -150,6 +162,30 @@ gboolean
 doc_is_pristine(OwlDoc *d)
 {
     return d->path == NULL && !d->modified && SSM(d, SCI_GETLENGTH, 0, 0) == 0;
+}
+
+/* la primera línea del texto (para reconocer «#!/bin/sh» o «<?xml») */
+static char *
+first_line(OwlDoc *d)
+{
+    sptr_t end = MIN(SSM(d, SCI_GETLINEENDPOSITION, 0, 0), 200);
+    struct Sci_TextRangeFull tr;
+    char  *buf = g_malloc((gsize)end + 1);
+    tr.chrg.cpMin = 0;
+    tr.chrg.cpMax = end;
+    tr.lpstrText  = buf;
+    SSM(d, SCI_GETTEXTRANGEFULL, 0, &tr);
+    return buf;
+}
+
+/* tipo de archivo y sangría según el nombre y el contenido */
+void
+doc_detect(OwlDoc *d)
+{
+    char *fl = first_line(d);
+    ft_apply(d, ft_detect(d->path, fl));
+    edit_detect_indent(d);
+    g_free(fl);
 }
 
 gboolean
@@ -286,9 +322,50 @@ to_utf8(OwlDoc *d, char *buf, gsize len, gsize *out_len)
     return buf;
 }
 
-/* Carga el archivo. Con keep_undo (Recargar), el cambio se puede deshacer. */
+/* Lee buf con una codificación elegida a mano (sacando su BOM, si lo
+ * tiene). NULL si los bytes no son válidos en esa codificación. */
+static char *
+forced_utf8(OwlDoc *d, char *buf, gsize len, const char *enc, gboolean bom, gsize *out_len, GError **err)
+{
+    gsize  skip = 0;
+    char  *u;
+
+    if (!g_ascii_strcasecmp(enc, "UTF-8") && len >= 3 && !memcmp(buf, "\xEF\xBB\xBF", 3))
+        skip = 3;
+    else if (!g_ascii_strcasecmp(enc, "UTF-16LE") && len >= 2 && !memcmp(buf, "\xFF\xFE", 2))
+        skip = 2;
+    else if (!g_ascii_strcasecmp(enc, "UTF-16BE") && len >= 2 && !memcmp(buf, "\xFE\xFF", 2))
+        skip = 2;
+    if (!g_ascii_strcasecmp(enc, "UTF-8")) {
+        if (!valid_utf8(buf + skip, len - skip)) {
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING,
+                        _("The file is not valid %s."), enc);
+            return NULL;
+        }
+        u = g_memdup2(buf + skip, len - skip + 1);
+        u[len - skip] = '\0';
+        *out_len = len - skip;
+    } else {
+        GError *ce = NULL;
+        u = g_convert(buf + skip, (gssize)(len - skip), "UTF-8", enc, NULL, out_len, &ce);
+        if (!u) {
+            g_set_error(err, OWL_DOC_ERROR, OWL_DOC_ERROR_ENCODING,
+                        _("The file is not valid %s."), enc);
+            g_error_free(ce);
+            return NULL;
+        }
+    }
+    g_free(d->encoding);
+    d->encoding = g_strdup(enc);
+    d->bom = bom;
+    g_free(buf);
+    return u;
+}
+
+/* Carga el archivo. Con keep_undo (Recargar), el cambio se puede deshacer.
+ * Con enc, se lee con esa codificación en vez de adivinarla. */
 gboolean
-doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err)
+doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gboolean bom, GError **err)
 {
     char  *buf, *text;
     gsize  len, tlen;
@@ -296,7 +373,15 @@ doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err)
 
     if (!g_file_get_contents(path, &buf, &len, err))
         return FALSE;
-    text = to_utf8(d, buf, len, &tlen);
+    if (enc) {
+        text = forced_utf8(d, buf, len, enc, bom, &tlen, err);
+        if (!text) {
+            g_free(buf);
+            return FALSE;
+        }
+    } else {
+        text = to_utf8(d, buf, len, &tlen);
+    }
 
     if (keep_undo) {
         line  = (int)SSM(d, SCI_LINEFROMPOSITION, SSM(d, SCI_GETCURRENTPOS, 0, 0), 0);
@@ -322,8 +407,17 @@ doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err)
 
     doc_set_path(d, path);
     d->modified = FALSE;
-    d->readonly = access(path, W_OK) != 0;
+    d->meta_changed = FALSE;
+    d->readonly = access(d->path, W_OK) != 0;   /* path puede ser el d->path viejo, ya liberado */
+    if (!keep_undo)
+        doc_detect(d);
     return TRUE;
+}
+
+gboolean
+doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err)
+{
+    return doc_load_as(d, path, keep_undo, NULL, FALSE, err);
 }
 
 /* Guarda en path (que puede ser otro, con «Guardar como»). Al guardar no
@@ -367,8 +461,13 @@ doc_save(OwlDoc *d, const char *path, GError **err)
     if (!ok)
         return FALSE;
 
-    if (g_strcmp0(path, d->path) != 0)
+    if (g_strcmp0(path, d->path) != 0) {
         doc_set_path(d, path);
+        /* «sin título» guardado como «algo.py»: ahora sí se sabe el tipo */
+        if (!d->ft || g_str_equal(d->ft->id, "text"))
+            doc_detect(d);
+    }
+    d->meta_changed = FALSE;
     SSM(d, SCI_SETSAVEPOINT, 0, 0);
     d->modified = FALSE;
     d->readonly = FALSE;

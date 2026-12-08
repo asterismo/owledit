@@ -70,12 +70,13 @@ dialog_shortcuts(OwlWindow *w)
     static const char *extra[][2] = {
         { N_("Select several columns (a rectangle)"), N_("Ctrl+drag, or Alt+Shift+arrows") },
         { N_("Type in every line of the rectangle at once"), N_("type with a rectangle selected") },
-        { N_("Duplicate the line or the selection"), "Ctrl+D" },
         { N_("Delete the line"), N_("Ctrl+Shift+L") },
         { N_("Swap the line with the one above"), "Ctrl+T" },
-        { N_("Lowercase"), "Ctrl+U" },
         { N_("Delete the previous / next word"), N_("Ctrl+Backspace / Ctrl+Delete") },
         { N_("Overwrite mode"), N_("Insert") },
+        { N_("Back to a single cursor"), "Esc" },
+        { N_("Paste a copied line on every cursor"), N_("Ctrl+V with several cursors or a rectangle") },
+        { N_("Indent or unindent the selected lines"), N_("Tab / Shift+Tab") },
         { N_("Redo"), N_("Ctrl+Shift+Z") },
         { N_("Zoom"), N_("Ctrl+wheel") },
         { N_("Set or remove a marker"), N_("Click in the margin, right of the line numbers") },
@@ -253,6 +254,33 @@ dialog_goto_line(OwlWindow *w, OwlDoc *d)
     g_free(txt);
     gtk_widget_destroy(dlg);
     gtk_widget_grab_focus(d->sci);
+    return ok;
+}
+
+/* ---------- fuente ---------- */
+
+gboolean
+dialog_font(OwlWindow *w)
+{
+    GtkWidget *d = gtk_font_selection_dialog_new(_("Font of the Text"));
+    gboolean   ok;
+
+    gtk_window_set_transient_for(GTK_WINDOW(d), GTK_WINDOW(w->win));
+    gtk_font_selection_dialog_set_font_name(GTK_FONT_SELECTION_DIALOG(d), prefs.font);
+    gtk_font_selection_dialog_set_preview_text(GTK_FONT_SELECTION_DIALOG(d),
+        _("The owl never loses a letter. 0123456789 (){}[] il1 O0"));
+    ok = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK;
+    if (ok) {
+        char *f = gtk_font_selection_dialog_get_font_name(GTK_FONT_SELECTION_DIALOG(d));
+        if (f && *f) {
+            g_free(prefs.font);
+            prefs.font = f;
+        } else {
+            g_free(f);
+            ok = FALSE;
+        }
+    }
+    gtk_widget_destroy(d);
     return ok;
 }
 
