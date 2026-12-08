@@ -28,7 +28,7 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.3.0"
+#define OWL_VERSION "0.3.1"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
@@ -71,6 +71,7 @@ struct _OwlDoc {
     const OwlFileType *ft;
     gboolean    sci_modified;     /* según el punto de guardado de Scintilla */
     gboolean    meta_changed;     /* cambió la codificación (hay que guardar) */
+    gboolean    large;            /* archivo grande: sin colores, leído por partes */
 };
 
 /* ---- la ventana --------------------------------------------------- */
@@ -140,6 +141,16 @@ OwlDoc  *doc_new(OwlWindow *w);
 void     doc_free(OwlDoc *d);
 gboolean doc_load(OwlDoc *d, const char *path, gboolean keep_undo, GError **err);
 gboolean doc_load_as(OwlDoc *d, const char *path, gboolean keep_undo, const char *enc, gboolean bom, GError **err);
+
+/* Archivos grandes (desde 50 MB): se leen por partes directo a Scintilla,
+ * sin copia intermedia ni colores. El progreso se informa con este gancho
+ * (lo pone la ventana); si devuelve FALSE, se cancela la carga. */
+#ifndef OWL_LARGE_FILE        /* se puede cambiar al compilar, para probar */
+#define OWL_LARGE_FILE ((goffset)50 * 1024 * 1024)
+#endif
+typedef gboolean (*OwlProgress)(double fraction, gpointer data);
+void     doc_set_progress_hook(OwlProgress cb, gpointer data);
+enum { OWL_DOC_ERROR_CANCELLED = 10, OWL_DOC_ERROR_TOO_BIG };
 gboolean doc_save(OwlDoc *d, const char *path, GError **err);
 
 /* error de doc_save cuando el texto no entra en la codificación del archivo */
@@ -209,6 +220,9 @@ gboolean dialog_confirm(OwlWindow *w, const char *primary, const char *secondary
 
 /* ---- util.c ------------------------------------------------------- */
 gboolean util_write_atomic(const char *path, const char *data, gsize len, GError **err);
+typedef gboolean (*OwlWriteFn)(int fd, gpointer data, GError **err);
+gboolean util_write_atomic_with(const char *path, OwlWriteFn fn, gpointer data, GError **err);
+gboolean util_write_all(int fd, const char *data, gsize len);
 char    *util_display_dir(const char *path);           /* «~/algo» en UTF-8 */
 char    *util_display_name(const char *path);
 

@@ -9,6 +9,8 @@
  * versión posterior. Se distribuye SIN NINGUNA GARANTÍA. Ver COPYING.
  */
 #include <string.h>
+#include <sys/stat.h>
+#include <glib/gstdio.h>
 #include "owledit.h"
 
 #define MODIFIED_COLOR "#c4161c"
@@ -166,6 +168,8 @@ owl_window_update_status(OwlWindow *w)
         g_string_append_printf(s, _("Spaces (%ld)"), (long)SSM(d, SCI_GETINDENT, 0, 0));
     if (d->readonly)
         g_string_append_printf(s, "     %s", _("read-only"));
+    if (d->large)
+        g_string_append_printf(s, "     %s", _("large file: no colors"));
 
     ctx = gtk_statusbar_get_context_id(GTK_STATUSBAR(w->statusbar), "pos");
     gtk_statusbar_pop(GTK_STATUSBAR(w->statusbar), ctx);
@@ -438,6 +442,9 @@ on_sci_notify(GtkWidget *sci, gint unused, SCNotification *n, OwlDoc *d)
         update_margin(d);
         if (n->updated & (SC_UPDATE_CONTENT | SC_UPDATE_SELECTION | SC_UPDATE_V_SCROLL))
             overview_update(d);
+        /* en los grandes se resalta solo lo que se ve: al desplazarse, de nuevo */
+        if (d->large && (n->updated & SC_UPDATE_V_SCROLL) && d == owl_window_current(w))
+            search_refresh_later(w);
         if (n->updated & (SC_UPDATE_SELECTION | SC_UPDATE_CONTENT))
             edit_brace_match(d);
         if (d == owl_window_current(w)) {
@@ -591,6 +598,152 @@ owl_window_new_doc(OwlWindow *w)
     return d;
 }
 
+/* ---------------------------------------------------------------------
+ * archivos grandes: memoria libre y ventana de progreso
+ * ------------------------------------------------------------------ */
+
+/* memoria que se puede usar sin echar mano de la swap (MemAvailable) */
+static goffset
+mem_available(void)
+{
+    char   *txt = NULL;
+    goffset kb = -1;
+    if (g_file_get_contents("/proc/meminfo", &txt, NULL, NULL)) {
+        const char *p = strstr(txt, "MemAvailable:");
+        if (p)
+            kb = g_ascii_strtoll(p + 13, NULL, 10);
+        g_free(txt);
+    }
+    return kb < 0 ? -1 : kb * 1024;
+}
+
+/* Antes de abrir uno grande: ¿entra? FALSE si no hay que abrirlo. */
+static gboolean
+large_file_ok(OwlWindow *w, const char *path, goffset size)
+{
+    char   *disp = g_filename_display_name(path), *sz = g_format_size((guint64)size), *msg;
+    goffset avail = mem_available();
+    gboolean ok = TRUE;
+
+#if GLIB_SIZEOF_VOID_P == 4
+    /* en 32 bits un programa tiene unos 3 GB de direcciones, y el texto
+     * tiene que ir en un solo bloque */
+    if (size > (goffset)1536 * 1024 * 1024) {
+        msg = g_strdup_printf(_("«%s» is too big (%s)"), disp, sz);
+        dialog_error(w, msg, _("On a 32-bit system OwlEdit opens files of up to 1.5 GB. "
+                               "To look at it, split it with «split» or use «less»."));
+        g_free(msg); g_free(disp); g_free(sz);
+        return FALSE;
+    }
+#endif
+    /* hace falta un poco más que el archivo (el índice de líneas y el margen) */
+    if (avail >= 0 && size + size / 10 + (goffset)64 * 1024 * 1024 > avail) {
+        char *fr = g_format_size((guint64)avail);
+        char *sec = g_strdup_printf(_("It needs about %s of memory and there are %s free. "
+                                      "Opening it may make the computer very slow while it uses "
+                                      "the swap."), sz, fr);
+        msg = g_strdup_printf(_("«%s» is very big"), disp);
+        ok = dialog_confirm(w, msg, sec, _("_Open Anyway"), GTK_STOCK_OPEN);
+        g_free(fr); g_free(sec); g_free(msg);
+    }
+    g_free(disp);
+    g_free(sz);
+    return ok;
+}
+
+typedef struct {
+    GtkWidget *win, *bar;
+    gboolean   cancel;
+    double     last;
+} Progress;
+
+static void
+on_progress_cancel(GtkWidget *b, Progress *p)
+{
+    p->cancel = TRUE;
+}
+
+static gboolean
+on_progress_delete(GtkWidget *wid, GdkEvent *ev, Progress *p)
+{
+    p->cancel = TRUE;
+    return TRUE;
+}
+
+/* lo llama document.c en cada tramo leído; mantiene viva la ventana */
+static gboolean
+progress_step(double f, gpointer data)
+{
+    Progress *p = data;
+    if (f - p->last >= 0.01 || f >= 1.0) {
+        char *t = g_strdup_printf("%d %%", (int)(f * 100));
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(p->bar), CLAMP(f, 0.0, 1.0));
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(p->bar), t);
+        g_free(t);
+        p->last = f;
+    }
+    while (gtk_events_pending())
+        gtk_main_iteration();
+    return !p->cancel;
+}
+
+/* para los archivos grandes: una ventanita con la barra y «Cancelar» */
+static Progress *
+progress_begin(OwlWindow *w, const char *path)
+{
+    struct stat st;
+    Progress   *p;
+    GtkWidget  *box, *lab, *btn, *bb;
+    char       *name, *txt;
+
+    if (g_stat(path, &st) != 0 || st.st_size < OWL_LARGE_FILE)
+        return NULL;
+    p = g_new0(Progress, 1);
+    p->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title(GTK_WINDOW(p->win), OWL_NAME);
+    gtk_window_set_transient_for(GTK_WINDOW(p->win), GTK_WINDOW(w->win));
+    gtk_window_set_modal(GTK_WINDOW(p->win), TRUE);
+    gtk_window_set_position(GTK_WINDOW(p->win), GTK_WIN_POS_CENTER_ON_PARENT);
+    gtk_window_set_resizable(GTK_WINDOW(p->win), FALSE);
+    box = gtk_vbox_new(FALSE, 8);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 12);
+    name = util_display_name(path);
+    {
+        char *sz = g_format_size((guint64)st.st_size);
+        txt = g_strdup_printf(_("Opening «%s» (%s)…"), name, sz);
+        g_free(sz);
+    }
+    lab = gtk_label_new(txt);
+    p->bar = gtk_progress_bar_new();
+    gtk_widget_set_size_request(p->bar, 320, -1);
+    bb = gtk_hbutton_box_new();
+    gtk_button_box_set_layout(GTK_BUTTON_BOX(bb), GTK_BUTTONBOX_END);
+    btn = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+    gtk_container_add(GTK_CONTAINER(bb), btn);
+    gtk_box_pack_start(GTK_BOX(box), lab, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), p->bar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), bb, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(p->win), box);
+    g_signal_connect(btn, "clicked", G_CALLBACK(on_progress_cancel), p);
+    g_signal_connect(p->win, "delete-event", G_CALLBACK(on_progress_delete), p);
+    gtk_widget_show_all(p->win);
+    g_free(name);
+    g_free(txt);
+    doc_set_progress_hook(progress_step, p);
+    progress_step(0.0, p);
+    return p;
+}
+
+static void
+progress_end(Progress *p)
+{
+    doc_set_progress_hook(NULL, NULL);
+    if (!p)
+        return;
+    gtk_widget_destroy(p->win);
+    g_free(p);
+}
+
 /* Abre un archivo, o pasa a su pestaña si ya está abierto. Si no existe,
  * queda un documento vacío con ese nombre, que se crea al guardar. */
 OwlDoc *
@@ -626,7 +779,26 @@ owl_window_open(OwlWindow *w, const char *path, gboolean focus)
 
     d = doc_new(w);
     if (g_file_test(abs, G_FILE_TEST_EXISTS)) {
-        if (!doc_load(d, abs, FALSE, &err)) {
+        struct stat st;
+        Progress   *prog;
+        gboolean    loaded;
+        if (g_stat(abs, &st) == 0 && st.st_size >= OWL_LARGE_FILE && !large_file_ok(w, abs, st.st_size)) {
+            gtk_widget_destroy(d->sci);
+            doc_free(d);
+            g_free(abs);
+            return NULL;
+        }
+        prog = progress_begin(w, abs);
+        loaded = doc_load(d, abs, FALSE, &err);
+        progress_end(prog);
+        if (!loaded && g_error_matches(err, OWL_DOC_ERROR, OWL_DOC_ERROR_CANCELLED)) {
+            g_error_free(err);
+            gtk_widget_destroy(d->sci);
+            doc_free(d);
+            g_free(abs);
+            return NULL;
+        }
+        if (!loaded) {
             char *disp = g_filename_display_name(abs);
             char *msg  = g_strdup_printf(_("Could not open «%s»"), disp);
             dialog_error(w, msg, err->message);
@@ -823,7 +995,9 @@ a_reload(GtkAction *a, OwlWindow *w)
     {
         char    *path = g_strdup(d->path), *enc = g_strdup(d->encoding);
         gboolean bom  = d->bom, ok;
+        Progress *prog = progress_begin(w, path);
         ok = doc_load_as(d, path, TRUE, enc, bom, NULL) || doc_load(d, path, TRUE, &err);
+        progress_end(prog);
         if (!ok) {
             dialog_error(w, _("Could not reload the file"), err->message);
             g_error_free(err);
@@ -841,7 +1015,7 @@ a_reload_as(GtkAction *a, OwlWindow *w)
 {
     GError *err = NULL;
     char   *enc, *path;
-    gboolean bom;
+    gboolean bom, ok;
     CUR_OR_RETURN(d);
 
     if (!d->path || !g_file_test(d->path, G_FILE_TEST_EXISTS)) {
@@ -856,7 +1030,12 @@ a_reload_as(GtkAction *a, OwlWindow *w)
     enc = g_strdup(d->encoding);
     bom = d->bom;
     path = g_strdup(d->path);
-    if (!doc_load_as(d, path, TRUE, enc, bom, &err)) {
+    {
+        Progress *prog = progress_begin(w, path);
+        ok = doc_load_as(d, path, TRUE, enc, bom, &err);
+        progress_end(prog);
+    }
+    if (!ok) {
         char *msg = g_strdup_printf(_("Could not read the file as %s"), doc_encoding_label(d));
         dialog_error(w, msg, err->message);
         g_free(msg);
@@ -1267,6 +1446,10 @@ on_ft_changed(GtkRadioAction *a, GtkRadioAction *cur, OwlWindow *w)
     if (w->sync_guard || !d)
         return;
     ft_apply(d, ft_nth(gtk_radio_action_get_current_value(cur)));
+    if (d->large) {
+        owl_window_flash(w, _("Large files are shown without colors, to save memory"));
+        owl_window_sync_menus(w);
+    }
     update_margin(d);
     owl_window_update_status(w);
 }

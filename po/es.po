@@ -210,6 +210,24 @@ msgstr "Cerrar _sin guardar"
 msgid "The file is not valid %s."
 msgstr "El archivo no es %s válido."
 
+#, c-format
+msgid "Conversion from %s is not supported"
+msgstr "No se puede convertir desde %s"
+
+msgid "Not enough memory"
+msgstr "No alcanza la memoria"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#, c-format
+msgid "Conversion to %s is not supported"
+msgstr "No se puede convertir a %s"
+
+#, c-format
+msgid "Some characters cannot be written in %s"
+msgstr "Hay caracteres que no se pueden escribir en %s"
+
 msgid "Plain Text"
 msgstr "Texto plano"
 
@@ -242,8 +260,17 @@ msgstr "Coincidencias de la búsqueda (naranja), marcadores (azul) y la línea d
 msgid "Invalid regular expression"
 msgstr "Expresión regular inválida"
 
+msgid "None on screen"
+msgstr "Ninguna en pantalla"
+
 msgid "Not found"
 msgstr "No se encontró"
+
+#, c-format
+msgid "%d on screen"
+msgid_plural "%d on screen"
+msgstr[0] "%d en pantalla"
+msgstr[1] "%d en pantalla"
 
 #, c-format
 msgid "%d of %d"
@@ -294,6 +321,9 @@ msgid "Replaced %d match"
 msgid_plural "Replaced %d matches"
 msgstr[0] "Se reemplazó %d coincidencia"
 msgstr[1] "Se reemplazaron %d coincidencias"
+
+msgid "Enter to search"
+msgstr "Enter para buscar"
 
 msgid "Find:"
 msgstr "Buscar:"
@@ -398,6 +428,9 @@ msgstr "Espacios (%ld)"
 msgid "read-only"
 msgstr "solo lectura"
 
+msgid "large file: no colors"
+msgstr "archivo grande: sin colores"
+
 msgid "not saved yet"
 msgstr "todavía sin guardar"
 
@@ -407,6 +440,28 @@ msgstr "Cerrar el documento"
 #, c-format
 msgid "untitled %d"
 msgstr "sin título %d"
+
+#, c-format
+msgid "«%s» is too big (%s)"
+msgstr "«%s» es demasiado grande (%s)"
+
+msgid "On a 32-bit system OwlEdit opens files of up to 1.5 GB. To look at it, split it with «split» or use «less»."
+msgstr "En un sistema de 32 bits OwlEdit abre archivos de hasta 1,5 GB. Para mirarlo, partilo con «split» o usá «less»."
+
+#, c-format
+msgid "It needs about %s of memory and there are %s free. Opening it may make the computer very slow while it uses the swap."
+msgstr "Necesita unos %s de memoria y hay %s libres. Abrirlo puede poner la computadora muy lenta mientras usa la swap."
+
+#, c-format
+msgid "«%s» is very big"
+msgstr "«%s» es muy grande"
+
+msgid "_Open Anyway"
+msgstr "_Abrir igual"
+
+#, c-format
+msgid "Opening «%s» (%s)…"
+msgstr "Abriendo «%s» (%s)…"
 
 #, c-format
 msgid "«%s» is a folder"
@@ -751,6 +806,9 @@ msgstr "ISO-8859-1 (Latin-1)"
 
 msgid "ISO-8859-15 (Latin-9, with €)"
 msgstr "ISO-8859-15 (Latin-9, con €)"
+
+msgid "Large files are shown without colors, to save memory"
+msgstr "Los archivos grandes se muestran sin colores, para ahorrar memoria"
 
 msgid "LF (Linux, macOS)"
 msgstr "LF (Linux, macOS)"

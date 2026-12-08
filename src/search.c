@@ -160,9 +160,26 @@ find_forward(OwlDoc *d, GRegex *re, sptr_t from, sptr_t hi, sptr_t skip_empty_at
     return ok;
 }
 
-/* Última coincidencia que empieza antes de before (desde lo). */
+static gboolean find_backward_range(OwlDoc *d, GRegex *re, sptr_t lo, sptr_t before, Match *m);
+
+/* Última coincidencia que empieza antes de before (desde lo). En textos
+ * grandes se mira por tramos de 2 MB hacia atrás, para no recorrer todo
+ * el archivo desde el principio en cada Mayús+F3. */
 static gboolean
 find_backward(OwlDoc *d, GRegex *re, sptr_t lo, sptr_t before, Match *m)
+{
+    const sptr_t win = 2 * 1024 * 1024;
+    while (before - lo > win) {
+        sptr_t wlo = before - win;
+        if (find_backward_range(d, re, wlo, before, m))
+            return TRUE;
+        before = wlo;
+    }
+    return find_backward_range(d, re, lo, before, m);
+}
+
+static gboolean
+find_backward_range(OwlDoc *d, GRegex *re, sptr_t lo, sptr_t before, Match *m)
 {
     Match    cur;
     sptr_t   from = lo, len;
@@ -268,6 +285,13 @@ refresh_marks(OwlSearch *s)
         from = lo;
         len = hi;
     }
+    if (d->large) {
+        /* en los grandes, solo lo que está en pantalla (y un poco más) */
+        sptr_t first = SSM(d, SCI_DOCLINEFROMVISIBLE, SSM(d, SCI_GETFIRSTVISIBLELINE, 0, 0), 0);
+        sptr_t last  = first + SSM(d, SCI_LINESONSCREEN, 0, 0) + 50;
+        from = MAX(from, SSM(d, SCI_POSITIONFROMLINE, MAX(0, first - 50), 0));
+        len  = MIN(len, SSM(d, SCI_GETLINEENDPOSITION, MIN(last, SSM(d, SCI_GETLINECOUNT, 0, 0) - 1), 0));
+    }
     SSM(d, SCI_SETINDICATORCURRENT, IND_FIND, 0);
     while (from <= len && find_forward(d, re, from, len, -1, &m)) {
         n++;
@@ -286,10 +310,14 @@ refresh_marks(OwlSearch *s)
     }
     g_regex_unref(re);
     overview_update(d);
-    s->marks_on = n > 0;
-    entry_not_found(s, n == 0);
-    if (n == 0)
+    s->marks_on = n > 0 || d->large;
+    entry_not_found(s, n == 0 && !d->large);
+    if (n == 0 && d->large)
+        msg = g_strdup(_("None on screen"));
+    else if (n == 0)
         msg = g_strdup(_("Not found"));
+    else if (d->large)
+        msg = g_strdup_printf(ngettext("%d on screen", "%d on screen", n), n);
     else if (cur > 0)
         msg = g_strdup_printf(_("%d of %d"), cur, n);
     else
@@ -746,9 +774,17 @@ search_show(OwlWindow *w, gboolean replace, gboolean alldocs)
 static void
 on_find_changed(GtkEditable *e, OwlSearch *s)
 {
+    OwlDoc *d = owl_window_current(s->w);
     if (!*pattern_text(s)) {
         entry_not_found(s, FALSE);
         search_clear_marks(s->w);
+        return;
+    }
+    /* en un archivo grande, buscar en cada tecla recorrería cientos de MB:
+     * se busca al apretar Enter */
+    if (d && d->large) {
+        entry_not_found(s, FALSE);
+        set_count(s, _("Enter to search"));
         return;
     }
     find(s, 1, TRUE);
