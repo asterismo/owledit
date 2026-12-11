@@ -28,7 +28,7 @@
 #define N_(s) (s)
 
 #define OWL_NAME    "OwlEdit"
-#define OWL_VERSION "0.5.0"
+#define OWL_VERSION "0.5.1"
 #define OWL_URL     "https://github.com/asterismo/owledit"
 
 typedef struct _OwlWindow OwlWindow;
@@ -293,6 +293,11 @@ gboolean recent_apply(OwlDoc *d);                   /* vuelve al cursor y los ma
 char   **recent_list(int *n);                       /* rutas, la más nueva primero */
 void     recent_forget(const char *path);
 void     recent_clear(void);
+
+/* ---- single.c (una sola ventana por pantalla) ------------------------ */
+gboolean single_forward(int argc, char **argv);   /* TRUE: se los pasó a otro OwlEdit */
+void     single_listen(OwlWindow *w);
+void     single_end(void);
 
 /* ---- prefsdlg.c --------------------------------------------------- */
 void     prefs_dialog(OwlWindow *w);
