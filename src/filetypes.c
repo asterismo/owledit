@@ -185,31 +185,6 @@ static const StyleMap st_make[] = {
     END
 };
 
-static const StyleMap st_cmake[] = {
-    { SCE_CMAKE_COMMENT, C_COMMENT }, { SCE_CMAKE_STRINGDQ, C_STRING },
-    { SCE_CMAKE_STRINGLQ, C_STRING }, { SCE_CMAKE_STRINGRQ, C_STRING },
-    { SCE_CMAKE_COMMANDS, C_KEYWORD }, { SCE_CMAKE_PARAMETERS, C_TYPE },
-    { SCE_CMAKE_VARIABLE, C_VAR }, { SCE_CMAKE_USERDEFINED, C_FUNC },
-    { SCE_CMAKE_WHILEDEF, C_KEYWORD }, { SCE_CMAKE_FOREACHDEF, C_KEYWORD },
-    { SCE_CMAKE_IFDEFINEDEF, C_KEYWORD }, { SCE_CMAKE_MACRODEF, C_KEYWORD },
-    { SCE_CMAKE_STRINGVAR, C_VAR }, { SCE_CMAKE_NUMBER, C_NUMBER },
-    END
-};
-
-static const StyleMap st_props[] = {
-    { SCE_PROPS_COMMENT, C_COMMENT }, { SCE_PROPS_SECTION, C_SECTION },
-    { SCE_PROPS_ASSIGNMENT, C_OPERATOR }, { SCE_PROPS_DEFVAL, C_STRING }, { SCE_PROPS_KEY, C_KEY },
-    END
-};
-
-static const StyleMap st_diff[] = {
-    { SCE_DIFF_COMMENT, C_COMMENT }, { SCE_DIFF_COMMAND, C_KEYWORD }, { SCE_DIFF_HEADER, C_SECTION },
-    { SCE_DIFF_POSITION, C_PREPROC }, { SCE_DIFF_DELETED, C_DELETED }, { SCE_DIFF_ADDED, C_ADDED },
-    { SCE_DIFF_CHANGED, C_TYPE }, { SCE_DIFF_PATCH_ADD, C_ADDED }, { SCE_DIFF_PATCH_DELETE, C_DELETED },
-    { SCE_DIFF_REMOVED_PATCH_ADD, C_ADDED }, { SCE_DIFF_REMOVED_PATCH_DELETE, C_DELETED },
-    END
-};
-
 static const StyleMap st_yaml[] = {
     { SCE_YAML_COMMENT, C_COMMENT }, { SCE_YAML_IDENTIFIER, C_KEY }, { SCE_YAML_KEYWORD, C_KEYWORD },
     { SCE_YAML_NUMBER, C_NUMBER }, { SCE_YAML_REFERENCE, C_VAR }, { SCE_YAML_DOCUMENT, C_SECTION },
@@ -222,28 +197,6 @@ static const StyleMap st_sql[] = {
     { SCE_SQL_COMMENTLINEDOC, C_DOC }, { SCE_SQL_NUMBER, C_NUMBER }, { SCE_SQL_WORD, C_KEYWORD },
     { SCE_SQL_WORD2, C_TYPE }, { SCE_SQL_STRING, C_STRING }, { SCE_SQL_CHARACTER, C_STRING },
     { SCE_SQL_OPERATOR, C_OPERATOR }, { SCE_SQL_QUOTEDIDENTIFIER, C_VAR },
-    END
-};
-
-static const StyleMap st_perl[] = {
-    { SCE_PL_COMMENTLINE, C_COMMENT }, { SCE_PL_POD, C_DOC }, { SCE_PL_POD_VERB, C_DOC },
-    { SCE_PL_NUMBER, C_NUMBER }, { SCE_PL_WORD, C_KEYWORD },
-    { SCE_PL_STRING, C_STRING }, { SCE_PL_CHARACTER, C_STRING }, { SCE_PL_STRING_Q, C_STRING },
-    { SCE_PL_STRING_QQ, C_STRING }, { SCE_PL_STRING_QX, C_STRING }, { SCE_PL_STRING_QW, C_STRING },
-    { SCE_PL_HERE_Q, C_STRING }, { SCE_PL_HERE_QQ, C_STRING }, { SCE_PL_HERE_DELIM, C_PREPROC },
-    { SCE_PL_PREPROCESSOR, C_PREPROC }, { SCE_PL_OPERATOR, C_OPERATOR }, { SCE_PL_PUNCTUATION, C_OPERATOR },
-    { SCE_PL_SCALAR, C_VAR }, { SCE_PL_ARRAY, C_VAR }, { SCE_PL_HASH, C_VAR },
-    { SCE_PL_REGEX, C_REGEX }, { SCE_PL_REGSUBST, C_REGEX }, { SCE_PL_STRING_QR, C_REGEX },
-    { SCE_PL_BACKTICKS, C_PREPROC }, { SCE_PL_DATASECTION, C_COMMENT }, { SCE_PL_ERROR, C_ERROR },
-    END
-};
-
-static const StyleMap st_lua[] = {
-    { SCE_LUA_COMMENT, C_COMMENT }, { SCE_LUA_COMMENTLINE, C_COMMENT }, { SCE_LUA_COMMENTDOC, C_DOC },
-    { SCE_LUA_NUMBER, C_NUMBER }, { SCE_LUA_WORD, C_KEYWORD }, { SCE_LUA_WORD2, C_FUNC },
-    { SCE_LUA_STRING, C_STRING }, { SCE_LUA_CHARACTER, C_STRING },
-    { SCE_LUA_LITERALSTRING, C_STRING }, { SCE_LUA_STRINGEOL, C_STRING },
-    { SCE_LUA_PREPROCESSOR, C_PREPROC }, { SCE_LUA_OPERATOR, C_OPERATOR }, { SCE_LUA_LABEL, C_PREPROC },
     END
 };
 
@@ -273,34 +226,6 @@ static const StyleMap st_fortran[] = {
     { SCE_F_OPERATOR2, C_KEYWORD }, { SCE_F_WORD, C_KEYWORD }, { SCE_F_WORD2, C_FUNC },
     { SCE_F_WORD3, C_TYPE }, { SCE_F_PREPROCESSOR, C_PREPROC }, { SCE_F_LABEL, C_PREPROC },
     { SCE_F_CONTINUATION, C_OPERATOR },
-    END
-};
-
-static const StyleMap st_pascal[] = {
-    { SCE_PAS_COMMENT, C_COMMENT }, { SCE_PAS_COMMENT2, C_COMMENT }, { SCE_PAS_COMMENTLINE, C_COMMENT },
-    { SCE_PAS_PREPROCESSOR, C_PREPROC }, { SCE_PAS_PREPROCESSOR2, C_PREPROC },
-    { SCE_PAS_NUMBER, C_NUMBER }, { SCE_PAS_HEXNUMBER, C_NUMBER }, { SCE_PAS_WORD, C_KEYWORD },
-    { SCE_PAS_STRING, C_STRING }, { SCE_PAS_STRINGEOL, C_STRING }, { SCE_PAS_CHARACTER, C_STRING },
-    { SCE_PAS_MULTILINESTRING, C_STRING }, { SCE_PAS_OPERATOR, C_OPERATOR }, { SCE_PAS_ASM, C_CODE },
-    END
-};
-
-static const StyleMap st_toml[] = {
-    { SCE_TOML_COMMENT, C_COMMENT }, { SCE_TOML_KEYWORD, C_KEYWORD }, { SCE_TOML_NUMBER, C_NUMBER },
-    { SCE_TOML_TABLE, C_SECTION }, { SCE_TOML_KEY, C_KEY }, { SCE_TOML_ERROR, C_ERROR },
-    { SCE_TOML_OPERATOR, C_OPERATOR }, { SCE_TOML_STRING_SQ, C_STRING }, { SCE_TOML_STRING_DQ, C_STRING },
-    { SCE_TOML_TRIPLE_STRING_SQ, C_STRING }, { SCE_TOML_TRIPLE_STRING_DQ, C_STRING },
-    { SCE_TOML_ESCAPECHAR, C_ENTITY }, { SCE_TOML_DATETIME, C_NUMBER }, { SCE_TOML_STRINGEOL, C_STRING },
-    END
-};
-
-static const StyleMap st_po[] = {
-    { SCE_PO_COMMENT, C_COMMENT }, { SCE_PO_PROGRAMMER_COMMENT, C_DOC }, { SCE_PO_REFERENCE, C_COMMENT },
-    { SCE_PO_FLAGS, C_PREPROC }, { SCE_PO_FUZZY, C_ERROR },
-    { SCE_PO_MSGID, C_KEYWORD }, { SCE_PO_MSGSTR, C_KEYWORD }, { SCE_PO_MSGCTXT, C_KEYWORD },
-    { SCE_PO_MSGID_TEXT, C_STRING }, { SCE_PO_MSGSTR_TEXT, C_NUMBER }, { SCE_PO_MSGCTXT_TEXT, C_STRING },
-    { SCE_PO_MSGID_TEXT_EOL, C_STRING }, { SCE_PO_MSGSTR_TEXT_EOL, C_NUMBER },
-    { SCE_PO_MSGCTXT_TEXT_EOL, C_STRING }, { SCE_PO_ERROR, C_ERROR },
     END
 };
 
@@ -381,17 +306,6 @@ static const char kw_sql[] =
 static const char ty_sql[] =
     "integer int smallint bigint real float double numeric decimal char varchar text date time "
     "timestamp boolean blob serial";
-static const char kw_perl[] =
-    "my our local sub if elsif else unless while until for foreach do last next redo return "
-    "use no require package and or not eq ne lt gt le ge cmp print printf open close die warn "
-    "defined undef exists delete keys values each push pop shift unshift split join map grep "
-    "sort reverse scalar wantarray qw";
-static const char kw_lua[] =
-    "and break do else elseif end false for function goto if in local nil not or repeat return "
-    "then true until while";
-static const char fn_lua[] =
-    "print pairs ipairs type tostring tonumber require error assert pcall select setmetatable "
-    "getmetatable string table math io os";
 static const char kw_rust[] =
     "as async await break const continue crate dyn else enum extern false fn for if impl in let "
     "loop match mod move mut pub ref return self Self static struct super trait true type "
@@ -405,19 +319,24 @@ static const char kw_fortran[] =
     "call return if then else elseif endif do enddo while select case default exit cycle stop "
     "print write read open close format type interface allocate deallocate result recursive "
     "pure elemental public private save data common equivalence go to continue";
-static const char kw_pascal[] =
-    "and array as asm begin case class const constructor destructor div do downto else end "
-    "except exports file finalization finally for function goto if implementation in inherited "
-    "initialization inline interface is label library mod nil not object of or out packed "
-    "procedure program property raise record repeat set shl shr string then threadvar to try "
-    "type unit until uses var while with xor true false";
-static const char kw_cmake[] =
-    "cmake_minimum_required project add_executable add_library target_link_libraries "
-    "target_include_directories include_directories find_package set if else elseif endif "
-    "foreach endforeach while endwhile function endfunction macro endmacro install option "
-    "message add_subdirectory add_definitions target_compile_options list string file";
+static const char kw_cs[] =
+    "abstract as async await base break case catch checked class const continue default delegate "
+    "do else enum event explicit extern false finally fixed for foreach get goto if implicit in "
+    "init interface internal is lock namespace new null operator out override params private "
+    "protected public readonly record ref return sealed set sizeof stackalloc static struct switch "
+    "this throw true try typeof unchecked unsafe using value var virtual volatile when where while "
+    "yield";
+static const char ty_cs[] =
+    "bool byte char decimal double dynamic float int long nint nuint object sbyte short string "
+    "uint ulong ushort void";
+static const char kw_go[] =
+    "break case chan const continue default defer else fallthrough for func go goto if import "
+    "interface map package range return select struct switch type var true false nil iota";
+static const char ty_go[] =
+    "any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune "
+    "string uint uint8 uint16 uint32 uint64 uintptr append cap clear close complex copy delete "
+    "imag len make max min new panic print println real recover";
 static const char kw_yaml[] = "true false yes no null on off";
-static const char kw_toml[] = "true false";
 
 /* ---- el catálogo -------------------------------------------------- */
 static const OwlFileType types[] = {
@@ -428,20 +347,18 @@ static const OwlFileType types[] = {
       "c;h;xpm", NULL, NULL },
     { "cpp",      "C++",          "cpp",       { kw_cpp, ty_cpp },         st_c,        "//",  "/*", "*/",  0,
       "cpp;cxx;cc;c++;hpp;hxx;hh;h++;ino", NULL, NULL },
-    { "cmake",    "CMake",        "cmake",     { kw_cmake },               st_cmake,    "#",   NULL, NULL,  0,
-      "cmake", "CMakeLists.txt", NULL },
+    { "csharp",   "C#",           "cpp",       { kw_cs, ty_cs },           st_c,        "//",  "/*", "*/",  4,
+      "cs;csx", NULL, NULL },
     { "css",      "CSS",          "css",       { kw_css },                 st_css,      NULL,  "/*", "*/",  0,
       "css;scss;less", NULL, NULL },
-    { "diff",     "Diff",         "diff",      { NULL },                   st_diff,     NULL,  NULL, NULL,  0,
-      "diff;patch;rej", NULL, NULL },
     { "fortran",  "Fortran",      "fortran",   { kw_fortran },             st_fortran,  "!",   NULL, NULL,  0,
       "f90;f95;f03;f08;F90;F95", NULL, NULL },
     { "f77",      "Fortran 77",   "f77",       { kw_fortran },             st_fortran,  "C",   NULL, NULL,  0,
       "f;for;f77;F;FOR;F77", NULL, NULL },
+    { "go",       "Go",           "cpp",       { kw_go, ty_go },           st_c,        "//",  "/*", "*/",  -1,
+      "go", NULL, NULL },
     { "html",     "HTML",         "hypertext", { NULL, kw_js_html, NULL, NULL, kw_php }, st_html, NULL, "<!--", "-->", 0,
       "html;htm;xhtml;shtml;tpl", NULL, NULL },
-    { "ini",      N_("Configuration (INI)"), "props", { NULL },           st_props,    "#",   NULL, NULL,  0,
-      "ini;conf;cfg;desktop;properties;service;rc;inf;reg", NULL, NULL },
     { "java",     "Java",         "cpp",       { kw_java, ty_java },       st_c,        "//",  "/*", "*/",  0,
       "java", NULL, NULL },
     { "js",       "JavaScript",   "cpp",       { kw_js },                  st_c,        "//",  "/*", "*/",  0,
@@ -450,20 +367,12 @@ static const OwlFileType types[] = {
       "json;geojson", NULL, NULL },
     { "latex",    "LaTeX",        "latex",     { NULL },                   st_latex,    "%",   NULL, NULL,  0,
       "tex;sty;cls;ltx;bib", NULL, NULL },
-    { "lua",      "Lua",          "lua",       { kw_lua, fn_lua },         st_lua,      "--",  NULL, NULL,  0,
-      "lua", NULL, "lua" },
     { "make",     "Makefile",     "makefile",  { NULL },                   st_make,     "#",   NULL, NULL,  -1,
       "mk;mak;make", "Makefile;makefile;GNUmakefile;Makefile.am;Makefile.in", "make" },
     { "markdown", "Markdown",     "markdown",  { NULL },                   st_markdown, NULL,  "<!--", "-->", 0,
       "md;markdown;mkd;mdown", "README;readme", NULL },
-    { "pascal",   "Pascal",       "pascal",    { kw_pascal },              st_pascal,   "//",  "{", "}",    0,
-      "pas;pp;inc;dpr;lpr", NULL, NULL },
-    { "perl",     "Perl",         "perl",      { kw_perl },                st_perl,     "#",   NULL, NULL,  0,
-      "pl;pm;t;pod", NULL, "perl" },
     { "php",      "PHP",          "hypertext", { NULL, kw_js_html, NULL, NULL, kw_php }, st_html, "//", "/*", "*/", 0,
       "php;php3;php4;php5;phtml", NULL, "php" },
-    { "po",       N_("Translation (gettext)"), "po", { NULL },             st_po,       "#",   NULL, NULL,  0,
-      "po;pot", NULL, NULL },
     { "python",   "Python",       "python",    { kw_python, ty_python },   st_python,   "#",   NULL, NULL,  4,
       "py;pyw;pyi", "SConstruct;SConscript;wscript", "python" },
     { "rust",     "Rust",         "rust",      { kw_rust, ty_rust },       st_rust,     "//",  "/*", "*/",  4,
@@ -473,8 +382,6 @@ static const OwlFileType types[] = {
       "doinst.sh;rc.local;PKGBUILD;configure", "sh;bash;ksh;zsh;dash;ash" },
     { "sql",      "SQL",          "sql",       { kw_sql, ty_sql },         st_sql,      "--",  "/*", "*/",  0,
       "sql", NULL, NULL },
-    { "toml",     "TOML",         "toml",      { kw_toml },                st_toml,     "#",   NULL, NULL,  0,
-      "toml", "Cargo.lock", NULL },
     { "xml",      "XML",          "xml",       { NULL },                   st_html,     NULL,  "<!--", "-->", 0,
       "xml;xsl;xslt;svg;xsd;ui;glade;rss;atom;plist;kml;gpx;xul", NULL, NULL },
     { "yaml",     "YAML",         "yaml",      { kw_yaml },                st_yaml,     "#",   NULL, NULL,  2,
@@ -595,10 +502,6 @@ ft_detect(const char *path, const char *first_line)
         if (g_str_has_prefix(first_line, "<?php")) {
             g_free(base);
             return ft_by_id("php");
-        }
-        if (g_str_has_prefix(first_line, "diff ") || g_str_has_prefix(first_line, "--- ")) {
-            g_free(base);
-            return ft_by_id("diff");
         }
     }
     g_free(base);

@@ -41,14 +41,19 @@ igual.
 
 ## Estado
 
-**Versión 0.5.0: etapa 5 de 6.** Ya sirve para editar texto y código: abrir,
+**Versión 0.5.1: etapa 5 de 6.** Ya sirve para editar texto y código: abrir,
 guardar, pestañas, colores según el lenguaje, varias columnas, buscar y
 reemplazar, marcadores, deshacer sin límite, copias de seguridad, terminal
 abajo, preferencias y archivos recientes. Falta el pulido para la 1.0 (ver
 *Plan*).
 
-## Qué hace (versión 0.5.0)
+## Qué hace (versión 0.5.1)
 
+- **Una sola ventana**: si OwlEdit ya está abierto, los archivos que se abren
+  después (desde CrowFiler, el menú o la terminal) entran como pestañas en
+  esa ventana, que se pone al frente. Hay una por pantalla; si OwlEdit se
+  había colgado, el siguiente arranca normal. `owledit -n` (o
+  `--new-window`) abre una ventana aparte.
 - **Pestañas**, una por documento, **arriba o en el panel lateral**
   (*Ver → Pestañas en el panel lateral*, *F9*):
   - Arriba, como en Geany: se reordenan arrastrándolas y cada una tiene su
@@ -63,11 +68,12 @@ abajo, preferencias y archivos recientes. Falta el pulido para la 1.0 (ver
   - Los documentos con cambios sin guardar se ven en rojo, con un `*`.
 - **Colores según el lenguaje** (al estilo de Geany: comentarios en rojo,
   palabras clave en azul y negrita, textos en naranja, números en verde):
-  C, C++, Java, JavaScript, JSON, Python, shell, HTML (con JavaScript y PHP
-  adentro), XML, CSS, Markdown, Makefile, CMake, INI, YAML, TOML, SQL, Perl,
-  Lua, LaTeX, Rust, Fortran, Pascal, diff y traducciones de gettext.
+  los 20 lenguajes más usados: C, C++, C#, Java, JavaScript (y TypeScript),
+  JSON, Go, Python, PHP, HTML (con JavaScript y PHP adentro), CSS, XML, SQL,
+  shell, Markdown, YAML, Rust, LaTeX, Makefile y Fortran (también 77). Los
+  demás archivos se abren igual, como texto plano.
   - El tipo se reconoce por la extensión, por el nombre (`Makefile`,
-    `CMakeLists.txt`, `.bashrc`, `*.SlackBuild`…) o por la primera línea
+    `.bashrc`, `*.SlackBuild`…) o por la primera línea
     (`#!/bin/sh`, `#!/usr/bin/env python3`, `<?xml`, `<!DOCTYPE html>`).
   - Se cambia en *Documentos → Tipo de archivo*, o con *Ctrl+Mayús+T*,
     que abre la lista al lado del cursor.
@@ -367,7 +373,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de OwlEdit con
 `slackbuild/owledit.SlackBuild` y lo instala con `upgradepkg`. Los paquetes
 quedan en `/tmp`. El SlackBuild detecta solo si la máquina es i586/i686
 (32 bits) o x86_64, y también sirve suelto, al estilo SlackBuilds.org, con
-`owledit-0.5.0.tar.gz` en `slackbuild/`.
+`owledit-0.5.1.tar.gz` en `slackbuild/`.
 
 Tanto `install.sh` como el SlackBuild compilan **de a un archivo**
 (`make -j1`): Scintilla está en C++ y compilar varios archivos a la vez en
@@ -519,6 +525,7 @@ src/backup.c    copias de seguridad en ~/.cache/owledit y el diálogo para
 src/term.c      la terminal de abajo (vte2 o xterm)
 src/session.c   los documentos de la vez anterior y los recientes
 src/prefsdlg.c  el diálogo de preferencias
+src/single.c    una sola ventana: los archivos nuevos van como pestañas
 src/util.c      guardado seguro (temporal + fsync + rename), nombres
 src/prefs.c     preferencias (~/.config/owledit/owledit.conf)
 ```

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: owledit\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/owledit/issues\n"
-"POT-Creation-Date: 2026-12-08 13:54-0300\n"
+"POT-Creation-Date: 2026-12-11 07:29-0300\n"
 "PO-Revision-Date: 2026-12-08 00:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Spanish\n"
@@ -19,17 +19,16 @@ msgstr ""
 #: src/main.c:64
 #, c-format
 msgid ""
-"Usage: %s [FILE ...]\n"
+"Usage: %s [-n] [FILE ...]\n"
 "\n"
 "Opens each file in its own tab. A file that does not exist yet\n"
-"is created when you save it.\n"
-"F1 inside the program shows every keyboard shortcut.\n"
-msgstr ""
-"Uso: %s [ARCHIVO ...]\n"
+"is created when you save it. If OwlEdit is already open, the\n"
+"files open as tabs in that window.\n"
 "\n"
-"Abre cada archivo en su propia pestaña. Un archivo que todavía no existe\n"
-"se crea al guardarlo.\n"
-"Dentro del programa, F1 muestra todos los atajos de teclado.\n"
+"  -n, --new-window   open a separate window\n"
+"\n"
+"F1 inside the program shows every keyboard shortcut.\n"
+msgstr "Uso: %s [-n] [ARCHIVO ...]\n\nAbre cada archivo en su pestaña. Un archivo que todavía no existe\nse crea al guardarlo. Si OwlEdit ya está abierto, los archivos\nse abren como pestañas en esa ventana.\n\n  -n, --new-window   abrir una ventana aparte\n\nF1 dentro del programa muestra todos los atajos de teclado.\n"
 
 #: src/tbstyle.c:222 src/window.c:1545
 msgid "_Compact Toolbar"
@@ -220,8 +219,8 @@ msgstr "No se pudo leer el archivo como %s"
 msgid "«%s» is no longer on the disk"
 msgstr "«%s» ya no está en el disco"
 
-#: src/window.c:1345
 #
+#: src/window.c:1345
 msgid "There are no recent files yet"
 msgstr "Todavía no hay archivos recientes"
 
@@ -289,8 +288,8 @@ msgstr "Guardar todos los documentos con cambios"
 msgid "Read the file again from the disk"
 msgstr "Volver a leer el archivo del disco"
 
-#: src/window.c:1465
 #
+#: src/window.c:1465
 msgid "Recent _Files"
 msgstr "Archivos rec_ientes"
 
@@ -459,8 +458,8 @@ msgstr "Fuen_te…"
 msgid "Choose the font of the text"
 msgstr "Elegir la fuente y el tamaño del texto"
 
-#: src/window.c:1495
 #
+#: src/window.c:1495
 msgid "Pr_eferences…"
 msgstr "Pre_ferencias…"
 
@@ -468,8 +467,8 @@ msgstr "Pre_ferencias…"
 msgid "Colors, spacing, indentation, saving, terminal…"
 msgstr "Colores, interlineado, sangría, guardado, terminal…"
 
-#: src/window.c:1496
 #
+#: src/window.c:1496
 msgid "Fold _All"
 msgstr "Plegar t_odo"
 
@@ -815,19 +814,11 @@ msgstr "No se puede convertir a %s"
 msgid "Some characters cannot be written in %s"
 msgstr "Hay caracteres que no se pueden escribir en %s"
 
-#: src/filetypes.c:425
+#: src/filetypes.c:344
 msgid "Plain Text"
 msgstr "Texto plano"
 
-#: src/filetypes.c:443
-msgid "Configuration (INI)"
-msgstr "Configuración (INI)"
-
-#: src/filetypes.c:465
-msgid "Translation (gettext)"
-msgstr "Traducción (gettext)"
-
-#: src/filetypes.c:471
+#: src/filetypes.c:380
 msgid "Shell"
 msgstr "Shell"
 
@@ -1212,8 +1203,8 @@ msgstr "Espacio"
 msgid "In the terminal: copy / paste"
 msgstr "En la terminal: copiar / pegar"
 
-#: src/dialogs.c:98
 #
+#: src/dialogs.c:98
 msgid "Ctrl+Shift+C / Ctrl+Shift+V"
 msgstr "Ctrl+Mayús+C / Ctrl+Mayús+V"
 
@@ -1225,8 +1216,8 @@ msgstr "Plegar o desplegar un bloque"
 msgid "Click the [-] or [+] box in the margin"
 msgstr "Clic en la cajita [-] o [+] del margen"
 
-#: src/dialogs.c:100
 #
+#: src/dialogs.c:100
 msgid "Open a recent file"
 msgstr "Abrir un archivo reciente"
 
@@ -1453,8 +1444,8 @@ msgstr "Esos cambios se pierden para siempre."
 msgid "Could not recover «%s»"
 msgstr "No se pudo recuperar «%s»"
 
-#: src/term.c:247 src/term.c:314
 #
+#: src/term.c:247 src/term.c:314
 msgid "Could not start the terminal"
 msgstr "No se pudo abrir la terminal"
 
@@ -1466,15 +1457,17 @@ msgstr "No hay terminal para mostrar"
 msgid ""
 "Install xterm, or compile OwlEdit with vte2 (VTE 0.28 for GTK2) for a built-"
 "in terminal."
-msgstr "Instalá xterm, o compilá OwlEdit con vte2 (VTE 0.28 para GTK2) para tener una terminal integrada."
+msgstr ""
+"Instalá xterm, o compilá OwlEdit con vte2 (VTE 0.28 para GTK2) para tener "
+"una terminal integrada."
 
-#: src/prefsdlg.c:216
 #
+#: src/prefsdlg.c:216
 msgid "Preferences"
 msgstr "Preferencias"
 
-#: src/prefsdlg.c:226
 #
+#: src/prefsdlg.c:226
 msgid "_Editor"
 msgstr "_Editor"
 
@@ -1514,8 +1507,8 @@ msgstr "_Guía de línea larga en la columna"
 msgid "Code f_olding"
 msgstr "_Plegado de código"
 
-#: src/prefsdlg.c:256
 #
+#: src/prefsdlg.c:256
 msgid "Indentation"
 msgstr "Sangría"
 
@@ -1523,13 +1516,13 @@ msgstr "Sangría"
 msgid "tabs"
 msgstr "tabulaciones"
 
-#: src/prefsdlg.c:259 src/prefsdlg.c:274
 #
+#: src/prefsdlg.c:259 src/prefsdlg.c:274
 msgid "spaces"
 msgstr "espacios"
 
-#: src/prefsdlg.c:266
 #
+#: src/prefsdlg.c:266
 msgid "_Indent with"
 msgstr "_Sangría con"
 
@@ -1546,10 +1539,13 @@ msgid ""
 "The indentation is used in new documents and in files that have no indented "
 "lines yet; otherwise OwlEdit uses what the file uses. Documents → "
 "Indentation changes it for one document."
-msgstr "La sangría se usa en los documentos nuevos y en los archivos que todavía no tienen líneas con sangría; si no, OwlEdit usa la del archivo. Documentos → Sangría la cambia para un documento."
+msgstr ""
+"La sangría se usa en los documentos nuevos y en los archivos que todavía no "
+"tienen líneas con sangría; si no, OwlEdit usa la del archivo. Documentos → "
+"Sangría la cambia para un documento."
 
-#: src/prefsdlg.c:280
 #
+#: src/prefsdlg.c:280
 msgid "_Files"
 msgstr "_Archivos"
 
@@ -1557,8 +1553,8 @@ msgstr "_Archivos"
 msgid "Starting"
 msgstr "Al arrancar"
 
-#: src/prefsdlg.c:282
 #
+#: src/prefsdlg.c:282
 msgid "_Open the documents of the last time"
 msgstr "Abrir los _documentos de la vez anterior"
 
@@ -1566,7 +1562,10 @@ msgstr "Abrir los _documentos de la vez anterior"
 msgid ""
 "Each file opens with the cursor and the markers where they were left. Large "
 "files are not opened again on their own: they stay in File → Recent Files."
-msgstr "Cada archivo se abre con el cursor y los marcadores donde quedaron. Los archivos grandes no se vuelven a abrir solos: quedan en Archivo → Archivos recientes."
+msgstr ""
+"Cada archivo se abre con el cursor y los marcadores donde quedaron. Los "
+"archivos grandes no se vuelven a abrir solos: quedan en Archivo → Archivos "
+"recientes."
 
 #: src/prefsdlg.c:286
 msgid "When Saving"
@@ -1580,8 +1579,8 @@ msgstr "Sacar los espacios y tabulaciones al _final de las líneas"
 msgid "End the file with a _new line"
 msgstr "Terminar el archivo con un salto de _línea"
 
-#: src/prefsdlg.c:291
 #
+#: src/prefsdlg.c:291
 msgid "Backup Copies"
 msgstr "Copias de seguridad"
 
@@ -1597,15 +1596,17 @@ msgstr "segundos después de dejar de escribir"
 msgid ""
 "In ~/.cache/owledit; after a crash or a power cut OwlEdit offers to recover "
 "them. 0 turns the copies off."
-msgstr "En ~/.cache/owledit; después de un cuelgue o un corte de luz, OwlEdit ofrece recuperarlos. Con 0 no se hacen copias."
+msgstr ""
+"En ~/.cache/owledit; después de un cuelgue o un corte de luz, OwlEdit ofrece "
+"recuperarlos. Con 0 no se hacen copias."
 
-#: src/prefsdlg.c:297
 #
+#: src/prefsdlg.c:297
 msgid "Recent Files"
 msgstr "Archivos recientes"
 
-#: src/prefsdlg.c:298
 #
+#: src/prefsdlg.c:298
 msgid "Clea_r the list of recent files"
 msgstr "_Borrar la lista de archivos recientes"
 
@@ -1613,8 +1614,8 @@ msgstr "_Borrar la lista de archivos recientes"
 msgid "Terminal (F4)"
 msgstr "Terminal (F4)"
 
-#: src/prefsdlg.c:309
 #
+#: src/prefsdlg.c:309
 msgid "Font of the Terminal"
 msgstr "Fuente de la terminal"
 
@@ -1627,15 +1628,17 @@ msgid ""
 "A real terminal inside the window (vte2). It starts in the folder of the "
 "document and goes to the folder of each document you switch to, when it is "
 "not running a program. Ctrl+Shift+C and Ctrl+Shift+V copy and paste."
-msgstr "Una terminal de verdad dentro de la ventana (vte2). Arranca en la carpeta del documento y va a la carpeta de cada documento al que cambiás, si no está corriendo un programa. Ctrl+Mayús+C y Ctrl+Mayús+V copian y pegan."
+msgstr ""
+"Una terminal de verdad dentro de la ventana (vte2). Arranca en la carpeta "
+"del documento y va a la carpeta de cada documento al que cambiás, si no está "
+"corriendo un programa. Ctrl+Mayús+C y Ctrl+Mayús+V copian y pegan."
 
 #: src/prefsdlg.c:317
 msgid ""
 "An xterm inside the window (OwlEdit was built without vte2). It starts in "
 "the folder of the document. A new font is used the next time the terminal "
 "opens."
-msgstr "Un xterm dentro de la ventana (OwlEdit se compiló sin vte2). Arranca en la carpeta del documento. Una fuente nueva se usa la próxima vez que se abre la terminal."
-
-#, fuzzy
-#~ msgid "_Font:"
-#~ msgstr "Fuen_te…"
+msgstr ""
+"Un xterm dentro de la ventana (OwlEdit se compiló sin vte2). Arranca en la "
+"carpeta del documento. Una fuente nueva se usa la próxima vez que se abre la "
+"terminal."

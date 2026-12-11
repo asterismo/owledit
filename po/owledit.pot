@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: owledit 0.5.0\n"
+"Project-Id-Version: owledit 0.5.1\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/owledit/issues\n"
-"POT-Creation-Date: 2026-12-08 13:58-0300\n"
+"POT-Creation-Date: 2026-12-11 07:29-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,10 +21,14 @@ msgstr ""
 #: src/main.c:64
 #, c-format
 msgid ""
-"Usage: %s [FILE ...]\n"
+"Usage: %s [-n] [FILE ...]\n"
 "\n"
 "Opens each file in its own tab. A file that does not exist yet\n"
-"is created when you save it.\n"
+"is created when you save it. If OwlEdit is already open, the\n"
+"files open as tabs in that window.\n"
+"\n"
+"  -n, --new-window   open a separate window\n"
+"\n"
 "F1 inside the program shows every keyboard shortcut.\n"
 msgstr ""
 
@@ -785,19 +789,11 @@ msgstr ""
 msgid "Some characters cannot be written in %s"
 msgstr ""
 
-#: src/filetypes.c:425
+#: src/filetypes.c:344
 msgid "Plain Text"
 msgstr ""
 
-#: src/filetypes.c:443
-msgid "Configuration (INI)"
-msgstr ""
-
-#: src/filetypes.c:465
-msgid "Translation (gettext)"
-msgstr ""
-
-#: src/filetypes.c:471
+#: src/filetypes.c:380
 msgid "Shell"
 msgstr ""
 

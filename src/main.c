@@ -61,9 +61,11 @@ offer_recovery(gpointer data)
 static void
 usage(const char *prog)
 {
-    g_print(_("Usage: %s [FILE ...]\n\n"
+    g_print(_("Usage: %s [-n] [FILE ...]\n\n"
               "Opens each file in its own tab. A file that does not exist yet\n"
-              "is created when you save it.\n"
+              "is created when you save it. If OwlEdit is already open, the\n"
+              "files open as tabs in that window.\n\n"
+              "  -n, --new-window   open a separate window\n\n"
               "F1 inside the program shows every keyboard shortcut.\n"), prog);
 }
 
@@ -72,7 +74,7 @@ main(int argc, char **argv)
 {
     OwlWindow *w;
     int        i, opened = 0;
-    gboolean   only_files = FALSE;
+    gboolean   only_files = FALSE, new_window = FALSE;
     OwlDoc    *first_arg = NULL;
 
     setlocale(LC_ALL, "");
@@ -92,6 +94,8 @@ main(int argc, char **argv)
             usage(argv[0]);
             return 0;
         }
+        if (g_str_equal(argv[i], "-n") || g_str_equal(argv[i], "--new-window"))
+            new_window = TRUE;
         if (g_str_equal(argv[i], "-v") || g_str_equal(argv[i], "--version")) {
             g_print("%s %s\n", OWL_NAME, OWL_VERSION);
             return 0;
@@ -99,6 +103,10 @@ main(int argc, char **argv)
     }
 
     gtk_init(&argc, &argv);
+    /* ¿ya hay un OwlEdit en esta pantalla? entonces los archivos van a él,
+     * como pestañas, y este termina acá */
+    if (!new_window && single_forward(argc, argv))
+        return 0;
     tbstyle_init("owledit");   /* barra normal o compacta */
     g_set_application_name(OWL_NAME);
     g_set_prgname("owledit");
@@ -122,6 +130,8 @@ main(int argc, char **argv)
             only_files = TRUE;
             continue;
         }
+        if (!only_files && (g_str_equal(argv[i], "-n") || g_str_equal(argv[i], "--new-window")))
+            continue;
         {
             OwlDoc *d = owl_window_open(w, argv[i], TRUE);
             if (d && opened++ == 0)
@@ -144,6 +154,8 @@ main(int argc, char **argv)
     g_unix_signal_add(SIGHUP, on_signal, w);
     g_unix_signal_add(SIGINT, on_signal, w);
     g_idle_add(offer_recovery, w);
+    single_listen(w);
     gtk_main();
+    single_end();
     return 0;
 }

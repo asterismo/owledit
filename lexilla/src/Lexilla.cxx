@@ -38,28 +38,20 @@ using namespace Lexilla;
 // Para sumar uno: copiar su LexXxx.cxx de Lexilla 5.5.5 a lexilla/lexers/
 // y agregar su módulo acá y en el Makefile.
 extern const LexerModule lmBash;
-extern const LexerModule lmCmake;
 extern const LexerModule lmCPP;
 extern const LexerModule lmCPPNoCase;
 extern const LexerModule lmCss;
-extern const LexerModule lmDiff;
 extern const LexerModule lmF77;
 extern const LexerModule lmFortran;
 extern const LexerModule lmHTML;
 extern const LexerModule lmLatex;
-extern const LexerModule lmLua;
 extern const LexerModule lmMake;
 extern const LexerModule lmMarkdown;
 extern const LexerModule lmNull;
-extern const LexerModule lmPascal;
-extern const LexerModule lmPerl;
 extern const LexerModule lmPHPSCRIPT;
-extern const LexerModule lmPO;
-extern const LexerModule lmProps;
 extern const LexerModule lmPython;
 extern const LexerModule lmRust;
 extern const LexerModule lmSQL;
-extern const LexerModule lmTOML;
 extern const LexerModule lmXML;
 extern const LexerModule lmYAML;
 
@@ -77,28 +69,20 @@ static void AddEachLexer() {
 
 	catalogueLexilla.AddLexerModules({
 		&lmBash,
-		&lmCmake,
 		&lmCPP,
 		&lmCPPNoCase,
 		&lmCss,
-		&lmDiff,
 		&lmF77,
 		&lmFortran,
 		&lmHTML,
 		&lmLatex,
-		&lmLua,
 		&lmMake,
 		&lmMarkdown,
 		&lmNull,
-		&lmPascal,
-		&lmPerl,
 		&lmPHPSCRIPT,
-		&lmPO,
-		&lmProps,
 		&lmPython,
 		&lmRust,
 		&lmSQL,
-		&lmTOML,
 		&lmXML,
 		&lmYAML,
 	});
